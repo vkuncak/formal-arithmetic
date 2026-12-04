@@ -24,3 +24,14 @@ private def tinyExplicit : Format := ⟨true, 2, 2, by decide, by decide⟩
 #guard (encodeFinite halfFormat false (-2)).map packFields == some 0xc000
 #guard (encodeFinite halfFormat false ((2 : Rat) ^ (-24 : Int))).map packFields == some 0x0001
 #guard (encodeFinite halfFormat false (1 / 3)).isNone
+
+private def roundTripAll (f : Format) : Bool :=
+  (List.range (2 ^ f.width)).all fun n =>
+    let original := unpackFields (f := f) (BitVec.ofNat f.width n)
+    match decodeFinite original with
+    | none => true
+    | some (sign, value) =>
+      (encodeFinite f sign value).map packFields == some (packFields (canonicalize original))
+
+#guard roundTripAll tinyImplicit
+#guard roundTripAll tinyExplicit

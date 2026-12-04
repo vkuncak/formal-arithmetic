@@ -1,0 +1,27 @@
+{
+  "chapter": "7",
+  "title": "IEEE-Compliant Square Root",
+  "subtitle": "Trial squaring, odd rounding, and the square-root bracket (§§7.1–7.3)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Float/TrialRoot.lean",
+      "title": "Trial squaring on a binary grid"
+    },
+    {
+      "path": "FormalArithmetic/Float/OddRoot.lean",
+      "title": "The extra odd root bit"
+    },
+    {
+      "path": "FormalArithmetic/Float/ScaledRoot.lean",
+      "title": "Normalization and rescaling by powers of two"
+    },
+    {
+      "path": "FormalArithmetic/Float/RootCompare.lean",
+      "title": "Comparing an odd root approximation with exact candidates"
+    },
+    {
+      "path": "FormalArithmetic/Float/RootRounding.lean",
+      "title": "Rounded square-root brackets for every mode"
+    }
+  ]
+}

@@ -102,7 +102,7 @@
     {
       "chapter": 5,
       "title": "Floating-Point Formats",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Field extraction and classification",
@@ -121,18 +121,24 @@
             "FormalArithmetic.Float.canonicalize_idempotent",
             "FormalArithmetic.Float.quietNaN_bit"
           ]
+        },
+        {
+          "title": "Completeness of exact normal and denormal encoding",
+          "theorems": [
+            "FormalArithmetic.Float.encode_normal_roundTrip",
+            "FormalArithmetic.Float.encode_denormal_roundTrip",
+            "FormalArithmetic.Float.encodeFinite_roundTrip"
+          ]
         }
       ],
-      "pending_items": [
-        "Completeness of exact normal and denormal encoding"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter05.json",
-      "summary": "Field extraction and classification, exact finite decoding, pseudo-denormal normalization, and an exact finite encoder checked against the decoder."
+      "summary": "Field extraction and classification with exact encoding and decoding, signed zero, pseudo-denormal canonicalization, and the NaN quieting operation."
     },
     {
       "chapter": 6,
       "title": "Rounding",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Exact rounding and bit-level decisions",
@@ -149,24 +155,58 @@
             "FormalArithmetic.Float.roundDenormal_eq_precision",
             "FormalArithmetic.Float.underflows_onGrid"
           ]
+        },
+        {
+          "title": "Arbitrary-rational round-to-odd composition",
+          "theorems": [
+            "FormalArithmetic.Float.roundGrid_odd_intermediate",
+            "FormalArithmetic.Float.roundPrecision_odd_intermediate"
+          ]
+        },
+        {
+          "title": "Optimized tininess and underflow comparisons",
+          "theorems": [
+            "FormalArithmetic.Float.roundFromInjected_correct",
+            "FormalArithmetic.Float.afterTinyFromMagnitude_correct",
+            "FormalArithmetic.Float.denormalTiny_threshold",
+            "FormalArithmetic.Float.tinyFromInjected_binary_correct",
+            "FormalArithmetic.Float.underflows_iff"
+          ]
         }
       ],
-      "pending_items": [
-        "Arbitrary-rational round-to-odd composition",
-        "Optimized tininess and underflow comparisons"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter06.json",
-      "summary": "Exact rounding for seven modes, symbolic guard/sticky and constant-injection proofs, denormal rounding, and underflow detection."
+      "summary": "Seven exact rounding modes, precision and denormal grids, guard/sticky and constant-injection decisions, odd intermediate rounding, and underflow checks."
     },
     {
       "chapter": 7,
       "title": "IEEE-Compliant Square Root",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Truncated and odd-rounded square root",
-        "Rounded square-root specification"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Truncated and odd-rounded square root",
+          "theorems": [
+            "FormalArithmetic.Float.trialRoot_bracket",
+            "FormalArithmetic.Float.oddRoot_compare",
+            "FormalArithmetic.Float.rootNormalized_bounds"
+          ]
+        },
+        {
+          "title": "Scaled square-comparison equivalence",
+          "theorems": [
+            "FormalArithmetic.Float.rootApprox_compare_exact"
+          ]
+        },
+        {
+          "title": "Rounded square-root bracket for all modes",
+          "theorems": [
+            "FormalArithmetic.Float.rootApprox_round_bracket"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter07.json",
+      "summary": "Trial squaring, odd rounding and scaling, with the verified rounded square-root bracket and exact comparison against positive representable candidates."
     },
     {
       "chapter": 8,
@@ -308,12 +348,30 @@
     {
       "chapter": 10,
       "title": "SRT Division and Square Root",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Division and square-root recurrences",
-        "Radix-4 and radix-8 selectors"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Division and square-root recurrences",
+          "theorems": [
+            "FormalArithmetic.SRT.divRun_represents",
+            "FormalArithmetic.SRT.root4_represents",
+            "FormalArithmetic.SRT.root8_represents"
+          ]
+        },
+        {
+          "title": "Radix-4 and radix-8 selectors",
+          "theorems": [
+            "FormalArithmetic.SRT.div4_error",
+            "FormalArithmetic.SRT.div8_error",
+            "FormalArithmetic.SRT.root4_squared_bounds",
+            "FormalArithmetic.SRT.root8_squared",
+            "FormalArithmetic.SRT.div4Prescaled_error"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter10.json",
+      "summary": "Exact decoding and certified selector tables give quotient and squared root brackets for every iteration of the radix-4 and radix-8 algorithms."
     },
     {
       "chapter": 11,

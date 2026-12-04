@@ -136,4 +136,124 @@ theorem roundFixedInjected_eq_roundFixed (mode : RoundingMode) (negative : Bool)
     rw [rem] at hflag
     exact congrArg (fun f => (_, f)) hflag
 
+/-!
+The variant above selects the nearest-even bias using the original retained bit.
+When an adder already produces a sum with a fixed nearest bias, that original
+bit need not be available. The injected remainder is zero precisely at a
+midpoint. At that midpoint, clearing the low bit of the injected quotient
+selects the even endpoint.
+-/
+
+/-- **Source:** Russinoff, Chapter 6, §6.5, Corollary 6.96 and §6.7, Lemma 6.110.
+**Definition:** Inject the book's mode-dependent constant, independent of the
+original quotient parity.
+**Rationale:** Nearest rounding always adds half a grid step.
+**Formalization:** The $k+1$ discarded bits have divisor $2^{k+1}$. -/
+def bookInjectionBias (mode : RoundingMode) (negative : Bool) (k : Nat) : Nat :=
+  injectionBias mode negative true (2 ^ k)
+
+/-- **Source:** Russinoff, Chapter 6, Corollary 6.96 and Lemma 6.110.
+**Definition:** Recover the rounded quotient and exactness from an injected word.
+**Rationale:** Only a nearest-even midpoint needs a quotient correction.
+**Formalization:** The input is already the sum of the magnitude and the book's
+bias. The operation keeps an unbounded quotient to preserve carry. -/
+def roundFromInjected (mode : RoundingMode) (negative : Bool) (k injected : Nat) : Nat × Bool :=
+  let quotient := injected >>> (k + 1)
+  let tail := injected % 2 ^ (k + 1)
+  let rounded := if mode = .nearestEven ∧ tail = 0 then quotient - quotient % 2 else quotient
+  (rounded, decide (tail ≠ bookInjectionBias mode negative k))
+
+private theorem split_shifted_residue (magnitude half : Nat) (positive : 0 < half) :
+    (magnitude + half) % (half * 2) = 0 ↔ magnitude % (half * 2) = half := by
+  have hbound := Nat.mod_lt magnitude (by omega : 0 < half * 2)
+  rw [← Nat.mod_add_mod magnitude (half * 2) half]
+  by_cases h : magnitude % (half * 2) + half < half * 2
+  · rw [Nat.mod_eq_of_lt h]
+    omega
+  · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+    omega
+
+private theorem nearestEvenFromInjected (negative : Bool) (magnitude k : Nat) :
+    roundFromInjected .nearestEven negative k
+      (magnitude + bookInjectionBias .nearestEven negative k) =
+      roundFixed .nearestEven negative magnitude (k + 1) := by
+  let half : Nat := 2 ^ k
+  let divisor : Nat := half * 2
+  let quotient := magnitude / divisor
+  let remainder := magnitude % divisor
+  let guard := magnitude.testBit k
+  let low := magnitude % half
+  have hp : 0 < half := Nat.two_pow_pos k
+  have hd : 0 < divisor := by dsimp [divisor]; omega
+  have hlow : low < half := Nat.mod_lt magnitude hp
+  have hrem : remainder = low + half * guard.toNat := by
+    change magnitude % (half * 2) = low + half * (magnitude.testBit k).toNat
+    rw [Nat.mod_mul, Nat.testBit_eq_decide_div_mod_eq]
+    change low + half * (magnitude / half % 2) =
+      low + half * (decide (magnitude / half % 2 = 1)).toNat
+    rcases Nat.mod_two_eq_zero_or_one (magnitude / half) with h | h <;> simp [h]
+  have qShifted : (magnitude + half) / divisor =
+      quotient + (decide (divisor ≤ remainder + half)).toNat := by
+    rw [injected_div magnitude half divisor hd]
+    change quotient + (remainder + half) / divisor = _
+    have hlt : remainder < divisor := Nat.mod_lt magnitude hd
+    have hne : remainder + half < 2 * divisor := by dsimp [divisor] at *; omega
+    rw [div_eq_decision hne]
+  have tailZero : (magnitude + half) % divisor = 0 ↔ remainder = half :=
+    split_shifted_residue magnitude half hp
+  have hodd (n : Nat) : n + 1 - (n + 1) % 2 = n + (n.testBit 0).toNat := by
+    rw [Nat.testBit_eq_decide_div_mod_eq]
+    simp only [Nat.pow_zero, Nat.div_one]
+    rw [Nat.add_mod n 1 2]
+    rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h] <;> omega
+  have hflag : decide ((magnitude + half) % divisor ≠ half) =
+      (guard || decide (low ≠ 0)) := by
+    have hb : half < divisor := by dsimp [divisor]; omega
+    simp only [ne_eq, injected_exact magnitude half divisor hb]
+    change decide (remainder ≠ 0) = _
+    rw [hrem]
+    cases hg : guard <;> simp [Nat.ne_of_gt hp]
+  simp only [roundFromInjected, bookInjectionBias, injectionBias,
+    roundFixed, fixedGuardSticky, Nat.shiftRight_eq_div_pow, Nat.pow_succ, roundIncrement, true_and]
+  change ((if (magnitude + half) % divisor = 0 then
+      (magnitude + half) / divisor - ((magnitude + half) / divisor) % 2
+    else (magnitude + half) / divisor),
+      decide ((magnitude + half) % divisor ≠ half)) =
+    (quotient + (guard && (decide (low ≠ 0) || quotient.testBit 0)).toNat, guard || decide (low ≠ 0))
+  simp only [qShifted, hflag, tailZero]
+  have hgt : (divisor ≤ remainder + half) ↔ half ≤ remainder := by dsimp [divisor]; omega
+  simp only [hgt]
+  cases hg : guard
+  · have hl : remainder < half := by rw [hrem]; simp [hg, hlow]
+    simp [Nat.ne_of_lt hl, Nat.not_le.mpr hl]
+  · have hle : half ≤ remainder := by rw [hrem]; simp [hg]
+    have he : remainder = half ↔ low = 0 := by rw [hrem]; simp [hg]
+    by_cases hl : low = 0
+    · simp [hle, he, hl, hodd]
+    · simp [hle, he, hl]
+
+/-- **Source:** Russinoff, Chapter 6, Corollary 6.96 and Lemma 6.110.
+**Statement:** The quotient and flag recovered from the fixed-bias injected
+word agree with the guard and sticky reference implementation.
+**Proof:** The remainder is zero at a nearest-even midpoint, where clearing
+the low retained bit selects the even endpoint. Injected residue equals
+the injected constant exactly when the original remainder was zero.
+**Formalization:** This equality covers the six common modes. Odd rounding
+uses its own sticky-bit rule. -/
+theorem roundFromInjected_correct (mode : RoundingMode) (negative : Bool)
+    (magnitude k : Nat) (common : mode ≠ .toOdd) :
+    roundFromInjected mode negative k (magnitude + bookInjectionBias mode negative k) =
+      roundFixed mode negative magnitude (k + 1) := by
+  by_cases he : mode = .nearestEven
+  · subst mode
+    exact nearestEvenFromInjected negative magnitude k
+  · rw [← roundFixedInjected_eq_roundFixed]
+    have hs (odd : Bool) : bookInjectionBias mode negative k =
+        injectionBias mode negative odd (2 ^ k) := by
+      cases mode <;> cases negative <;> simp [bookInjectionBias, injectionBias] at he ⊢
+    have hdiv : 2 ^ (k + 1) = 2 * 2 ^ k := by simp [Nat.pow_succ, Nat.mul_comm]
+    simp only [roundFromInjected, roundFixedInjected, common, ite_false, he, false_and,
+      hdiv]
+    simp only [hs ((magnitude >>> (k + 1)).testBit 0)]
+
 end FormalArithmetic.Float

@@ -2,6 +2,7 @@ import FormalArithmetic.Float.Normalization
 import Init.Data.BitVec.Lemmas
 import Init.Data.Rat.Lemmas
 import Init.Omega
+import Init.Grind.Tactics
 
 /-!
 # Floating-point fields and encodings
@@ -338,9 +339,8 @@ private def finiteCandidate (f : Format) (negative : Bool) (x : Rat) : Fields f 
       ⟨negative, 0, BitVec.ofNat f.significandWidth units⟩
     else
       let units := (x.abs / binaryScale (exponent + 1 - f.precision)).floor.toNat
-      let fraction := units - 2 ^ (f.precision - 1)
       ⟨negative, BitVec.ofInt f.exponentWidth biased,
-        BitVec.ofNat f.significandWidth (leading f + fraction)⟩
+        BitVec.ofNat f.significandWidth units⟩
 
 /-- **Source:** Russinoff, §§5.2–5.3, Defs. 5.10, 5.14 and 5.18.
 **Definition:** Encode an exact finite rational, using a separate sign for either zero.
@@ -376,6 +376,227 @@ theorem encodeFinite_zero (f : Format) (negativeZero : Bool) :
     encodeFinite f negativeZero 0 = some (zeroFields f negativeZero) := by
   simp only [encodeFinite, finiteCandidate, reduceIte, decode_zero]
   simp [canonicalize, zeroFields, classify, explicitBit]
+
+private theorem classify_normal_conditions {f : Format} (fields : Fields f)
+    (hn : classify fields = .normal) :
+    fields.exponent ≠ 0 ∧ fields.exponent ≠ maxExponent f ∧
+      (f.explicit = true → explicitBit fields = true) := by
+  unfold classify at hn
+  repeat' first | split at hn | simp_all
+
+private theorem classify_denormal_conditions {f : Format} (fields : Fields f)
+    (hn : classify fields = .denormal) :
+    fields.exponent = 0 ∧ fields.significand ≠ 0 ∧
+      (f.explicit = true → explicitBit fields = false) := by
+  unfold classify at hn
+  repeat' first | split at hn | simp_all
+
+private theorem sign_of_value (negative : Bool) (mag : Rat) (h : 0 < mag) :
+    (signedValue negative mag ≠ 0) ∧
+    decide (signedValue negative mag < 0) = negative ∧
+    (signedValue negative mag).abs = mag := by
+  cases negative
+  · simp [signedValue, Rat.ne_of_gt h, Rat.not_lt.mpr (Rat.le_of_lt h), Rat.abs_of_nonneg (Rat.le_of_lt h)]
+  · have hs : -mag < 0 := by simpa using Rat.neg_lt_neg h
+    simp [signedValue, Rat.ne_of_lt hs, hs, Rat.abs_of_nonpos (Rat.le_of_lt hs)]
+
+private theorem exponent_of_abs (x : Rat) : binaryExponent x.abs = binaryExponent x := by
+  have h : x.abs.abs = x.abs := Rat.abs_of_nonneg Rat.abs_nonneg
+  simp [binaryExponent, Rat.abs_eq_zero_iff, h]
+
+private theorem significand_of_wide {f : Format} (fields : Fields f)
+    (hn : f.explicit = true → explicitBit fields = true) :
+    BitVec.ofNat f.significandWidth (wideMantissa fields) = fields.significand := by
+  cases he : f.explicit with
+  | true =>
+    rw [← explicit_significand fields he (hn he), BitVec.ofNat_toNat, BitVec.setWidth_eq]
+  | false =>
+    have hw : f.significandWidth = f.precision - 1 := by simp [Format.significandWidth, he]
+    apply BitVec.eq_of_toNat_eq
+    simp only [wideMantissa, mantissa, BitVec.toNat_ofNat, BitVec.toNat_setWidth, hw]
+    rw [Nat.add_mod_left, Nat.mod_mod, Nat.mod_eq_of_lt]
+    simpa only [hw] using fields.significand.isLt
+
+private theorem normalMagnitude_bounds {f : Format} (fields : Fields f) :
+    let e : Int := (fields.exponent.toNat : Int) - f.bias
+    let mag := (wideMantissa fields : Rat) * binaryScale (e + 1 - f.precision)
+    binaryScale e ≤ mag ∧ mag < binaryScale (e + 1) := by
+  let e : Int := (fields.exponent.toNat : Int) - f.bias
+  let u := e + 1 - f.precision
+  have hwp : f.precision = (f.precision - 1) + 1 := by have := f.precision_ge; omega
+  have heq : e = (f.precision - 1 : Nat) + u := by omega
+  have heq' : e + 1 = (f.precision : Int) + u := by omega
+  have hn : (2 ^ (f.precision - 1) : Nat) ≤ wideMantissa fields := by
+    unfold wideMantissa
+    omega
+  have hn' : wideMantissa fields < 2 ^ f.precision := by
+    have h := (mantissa fields).isLt
+    unfold wideMantissa
+    rw [show 2 ^ f.precision = (2 ^ (f.precision - 1) : Nat) * 2 by conv => lhs; rw [hwp, Nat.pow_succ]]
+    omega
+  have hg (n : Nat) : binaryScale n = ((2 ^ n : Nat) : Rat) := by
+    simp [binaryScale, Rat.zpow_natCast, Rat.natCast_pow]
+  change binaryScale e ≤ (wideMantissa fields : Rat) * binaryScale u ∧
+    (wideMantissa fields : Rat) * binaryScale u < binaryScale (e + 1)
+  constructor
+  · rw [heq, binaryScale_add, hg]
+    exact Rat.mul_le_mul_of_nonneg_right (Rat.natCast_le_natCast.mpr hn) (Rat.le_of_lt (binaryScale_pos u))
+  · rw [heq', binaryScale_add, hg]
+    exact Rat.mul_lt_mul_of_pos_right (Rat.natCast_lt_natCast.mpr hn') (binaryScale_pos u)
+
+/-- **Source:** Russinoff, §5.2, Lemma 5.2 and its encoding identity.
+**Statement:** Encoding the decoded value of any normal word restores all of its fields.
+**Proof:** The normal significand bounds recover the exponent interval and division by the grid spacing recovers the integer significand.
+**Formalization:** The spare zero-sign argument has no effect on a nonzero value. -/
+theorem encode_normal_roundTrip {f : Format} (fields : Fields f)
+    (hn : classify fields = .normal) (negativeZero : Bool) :
+    encodeFinite f negativeZero (normalValue fields) = some fields := by
+  obtain ⟨hexp, _, hbit⟩ := classify_normal_conditions fields hn
+  let e : Int := (fields.exponent.toNat : Int) - f.bias
+  let u := e + 1 - f.precision
+  let mag := (wideMantissa fields : Rat) * binaryScale u
+  have bounds : binaryScale e ≤ mag ∧ mag < binaryScale (e + 1) := normalMagnitude_bounds fields
+  have hm : 0 < mag := by have := binaryScale_pos e; have := bounds.1; grind
+  have hValue : normalValue fields = signedValue fields.negative mag := rfl
+  obtain ⟨hnz, hneg, habs⟩ := sign_of_value fields.negative mag hm
+  have he : binaryExponent (normalValue fields) = e := by
+    rw [← exponent_of_abs (normalValue fields), hValue, habs]
+    exact exponent_of_interval hm bounds.1 bounds.2
+  have hb : e + (f.bias : Int) = (fields.exponent.toNat : Int) := by
+    simp [e]
+  have hpn : 0 < fields.exponent.toNat := by
+    by_cases h : 0 < fields.exponent.toNat
+    · exact h
+    exfalso
+    apply hexp
+    apply BitVec.eq_of_toNat_eq
+    change fields.exponent.toNat = 0
+    omega
+  have hCancel : (mag / binaryScale u).floor.toNat = wideMantissa fields := by
+    unfold mag
+    rw [Rat.mul_div_cancel (Rat.ne_of_gt (binaryScale_pos u))]
+    change (((wideMantissa fields : Int) : Rat).floor).toNat = _
+    simp [Rat.floor_intCast]
+  have candidate : finiteCandidate f fields.negative (normalValue fields) = fields := by
+    have hnz' : normalValue fields ≠ 0 := hValue ▸ hnz
+    have hAbs' : (normalValue fields).abs = mag := hValue ▸ habs
+    simp only [finiteCandidate, hnz', reduceIte, he, hb,
+      show ¬(fields.exponent.toNat : Int) ≤ 0 by omega]
+    change Fields.mk fields.negative (BitVec.ofInt f.exponentWidth (fields.exponent.toNat : Int))
+      (BitVec.ofNat f.significandWidth (((normalValue fields).abs / binaryScale u).floor.toNat)) = _
+    rw [hAbs', hCancel, significand_of_wide fields hbit, BitVec.ofInt_natCast,
+      BitVec.ofNat_toNat, BitVec.setWidth_eq]
+  have hnz' : normalValue fields ≠ 0 := hValue ▸ hnz
+  have hneg' : decide (normalValue fields < 0) = fields.negative := hValue ▸ hneg
+  simp [encodeFinite, hnz', hneg', candidate, decodeFinite, hn, canonicalize]
+
+private theorem denormal_significand_lt {f : Format} (fields : Fields f)
+    (h : f.explicit = true → explicitBit fields = false) :
+    fields.significand.toNat < 2 ^ (f.precision - 1) := by
+  cases he : f.explicit with
+  | false =>
+    simpa [Format.significandWidth, he] using fields.significand.isLt
+  | true =>
+    have heq : f.significandWidth = f.precision := by simp [Format.significandWidth, he]
+    have hm : fields.significand.msb = false := by
+      rw [BitVec.msb_eq_getLsbD_last, congrArg (fun width : Nat => width - 1) heq]
+      exact h he
+    simpa only [heq] using BitVec.toNat_lt_of_msb_false hm
+
+/-- **Source:** Russinoff, §5.3, Lemma 5.8 and its encoding identity.
+**Statement:** Encoding the decoded value of any denormal word restores its fields.
+**Proof:** Its significand is positive and below the implicit integer bit. Its value therefore lies on the denormal grid strictly below the normal range.
+**Formalization:** The exact quotient by the denormal step recovers the stored significand. -/
+theorem encode_denormal_roundTrip {f : Format} (fields : Fields f)
+    (hn : classify fields = .denormal) (negativeZero : Bool) :
+    encodeFinite f negativeZero (subnormalValue fields) = some fields := by
+  obtain ⟨hexp, hsig, hbit⟩ := classify_denormal_conditions fields hn
+  let u : Int := 2 - f.precision - f.bias
+  let mag := (fields.significand.toNat : Rat) * binaryScale u
+  have hNat : 0 < fields.significand.toNat := by
+    by_cases h : 0 < fields.significand.toNat
+    · exact h
+    exfalso
+    apply hsig
+    apply BitVec.eq_of_toNat_eq
+    change fields.significand.toNat = 0
+    omega
+  have hm : 0 < mag := Rat.mul_pos (Rat.natCast_lt_natCast.mpr hNat) (binaryScale_pos u)
+  have hValue : subnormalValue fields = signedValue fields.negative mag := rfl
+  obtain ⟨hnz, hneg, habs⟩ := sign_of_value fields.negative mag hm
+  have hnz' : subnormalValue fields ≠ 0 := hValue ▸ hnz
+  have habs' : (subnormalValue fields).abs = mag := hValue ▸ habs
+  have upper : mag < binaryScale (1 - (f.bias : Int)) := by
+    have hShift : (1 : Int) - f.bias = (f.precision - 1 : Nat) + u := by
+      have := f.precision_ge
+      dsimp [u]
+      omega
+    rw [hShift, binaryScale_add]
+    have hScale : binaryScale (f.precision - 1 : Nat) =
+        ((2 ^ (f.precision - 1) : Nat) : Rat) := by
+      simp [binaryScale, Rat.zpow_natCast, Rat.natCast_pow]
+    rw [hScale]
+    exact Rat.mul_lt_mul_of_pos_right (Rat.natCast_lt_natCast.mpr
+      (denormal_significand_lt fields hbit)) (binaryScale_pos u)
+  have hbiased : binaryExponent (subnormalValue fields) + (f.bias : Int) ≤ 0 := by
+    by_cases h : binaryExponent (subnormalValue fields) + (f.bias : Int) ≤ 0
+    · exact h
+    have hscale := binaryScale_le (1 - (f.bias : Int)) (binaryExponent (subnormalValue fields)) (by omega)
+    have hlow := (binaryExponent_bounds (subnormalValue fields) hnz').1
+    rw [habs'] at hlow
+    grind
+  have hCancel : (mag / binaryScale u).floor.toNat = fields.significand.toNat := by
+    unfold mag
+    rw [Rat.mul_div_cancel (Rat.ne_of_gt (binaryScale_pos u))]
+    change (((fields.significand.toNat : Int) : Rat).floor).toNat = _
+    simp [Rat.floor_intCast]
+  have candidate : finiteCandidate f fields.negative (subnormalValue fields) = fields := by
+    simp only [finiteCandidate, hnz', reduceIte, hbiased]
+    change Fields.mk fields.negative 0
+      (BitVec.ofNat f.significandWidth (((subnormalValue fields).abs / binaryScale u).floor.toNat)) = _
+    rw [habs', hCancel, BitVec.ofNat_toNat, BitVec.setWidth_eq, ← hexp]
+  have hneg' : decide (subnormalValue fields < 0) = fields.negative := hValue ▸ hneg
+  simp [encodeFinite, hnz', hneg', candidate, decodeFinite, hn, canonicalize]
+
+private theorem classify_zero_conditions {f : Format} (fields : Fields f)
+    (hn : classify fields = .zero) :
+    fields.exponent = 0 ∧ fields.significand = 0 := by
+  unfold classify at hn
+  repeat' first | split at hn | simp_all
+
+/-- **Source:** Russinoff, §§5.2–5.3, Lemmas 5.2, 5.8 and the pseudo-denormal decoding identity.
+**Statement:** Every finite encoding decodes to a signed rational that the encoder accepts. The result is the canonical form of the encoding.
+**Proof:** Use the normal and denormal round-trips. Convert aliases to their normal form first, and preserve the sign of zero explicitly.
+**Formalization:** The premise is exactly the success of `decodeFinite`, so no additional representability hypothesis is needed. -/
+theorem encodeFinite_roundTrip {f : Format} (fields : Fields f) (negative : Bool) (value : Rat)
+    (h : decodeFinite fields = some (negative, value)) :
+    encodeFinite f negative value = some (canonicalize fields) := by
+  have hcanon := decode_canonicalize fields
+  by_cases hp : classify fields = .pseudoDenormal
+  · have hn := pseudo_to_normal fields hp
+    rw [h] at hcanon
+    simp only [decodeFinite, hn, Option.some.injEq, Prod.mk.injEq] at hcanon
+    rw [← hcanon.2]
+    exact encode_normal_roundTrip (canonicalize fields) hn negative
+  · rw [show canonicalize fields = fields from ite_eq_right hp]
+    cases hc : classify fields with
+    | normal =>
+      simp only [decodeFinite, hc, Option.some.injEq, Prod.mk.injEq] at h
+      rw [← h.2]
+      exact encode_normal_roundTrip fields hc negative
+    | denormal =>
+      simp only [decodeFinite, hc, Option.some.injEq, Prod.mk.injEq] at h
+      rw [← h.2]
+      exact encode_denormal_roundTrip fields hc negative
+    | zero =>
+      obtain ⟨he, hs⟩ := classify_zero_conditions fields hc
+      simp only [decodeFinite, hc, Option.some.injEq, Prod.mk.injEq] at h
+      rw [← h.1, ← h.2, encodeFinite_zero]
+      cases fields
+      simp_all [zeroFields]
+    | pseudoDenormal => contradiction
+    | infinity | signalingNaN | quietNaN | unsupported =>
+      simp [decodeFinite, hc] at h
 
 /-!
 ## Examples

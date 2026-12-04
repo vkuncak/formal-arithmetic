@@ -12,3 +12,8 @@ import FormalArithmetic.Tests.PartialProducts
 import FormalArithmetic.Tests.SignedCorrectedRows
 import FormalArithmetic.Tests.Circuit
 import FormalArithmetic.Tests.LeadingZero
+import FormalArithmetic.Tests.SRT
+import FormalArithmetic.Tests.Root4
+import FormalArithmetic.Tests.Tininess
+import FormalArithmetic.Tests.PrecisionOdd
+import FormalArithmetic.Tests.SquareRoot

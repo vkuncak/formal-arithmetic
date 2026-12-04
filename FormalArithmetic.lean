@@ -25,3 +25,16 @@ import FormalArithmetic.Mul.SignedCorrectedRows
 import FormalArithmetic.Mul.CorrectedMultiplier
 import FormalArithmetic.Add.Circuit
 import FormalArithmetic.Add.CircuitNetlist
+import FormalArithmetic.Float.TrialRoot
+import FormalArithmetic.Float.OddRoot
+import FormalArithmetic.Float.ScaledRoot
+import FormalArithmetic.Float.RootCompare
+import FormalArithmetic.Float.RootRounding
+import FormalArithmetic.SRT.Division
+import FormalArithmetic.SRT.PrescaledDivision
+import FormalArithmetic.SRT.Root4
+import FormalArithmetic.SRT.Root8Run
+import FormalArithmetic.Float.TininessThreshold
+import FormalArithmetic.Float.RationalOdd
+import FormalArithmetic.Float.PrecisionOdd
+import FormalArithmetic.Float.InjectedTininess
