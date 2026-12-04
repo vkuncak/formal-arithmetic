@@ -129,7 +129,11 @@ theorem decompose (x : Rat) : sign x * significand x * binaryScale (binaryExpone
 theorem decompose_zero : sign 0 = 0 ∧ binaryExponent 0 = 0 ∧ significand 0 = 0 := by
   simp [sign, binaryExponent, significand, binaryScale, Rat.div_def]
 
-private theorem scale_le (a b : Int) (h : a ≤ b) : binaryScale a ≤ binaryScale b := by
+/-- **Source:** Chapter 4, §4.1, bounds between consecutive binary powers.
+**Statement:** Increasing an integer exponent never decreases the corresponding binary scale.
+**Proof:** Factor out the lower power and compare the remaining natural power of two with one.
+**Formalization:** Only the exponent difference is converted to a natural number. -/
+theorem binaryScale_le (a b : Int) (h : a ≤ b) : binaryScale a ≤ binaryScale b := by
   have he : b = a + ((b-a).toNat : Int) := by omega
   conv => rhs; rw [he, binaryScale_add, natScale]
   have ho : (1 : Rat) ≤ ((2^((b-a).toNat) : Nat) : Rat) :=
@@ -149,10 +153,10 @@ theorem exponent_of_interval {x : Rat} (hx : 0 < x) {e : Int}
   obtain ⟨h₁, h₂⟩ := binaryExponent_bounds x (Rat.ne_of_gt hx)
   rw [Rat.abs_of_nonneg (Rat.le_of_lt hx)] at h₁ h₂
   by_cases h : binaryExponent x < e
-  · have := scale_le (binaryExponent x + 1) e (by omega)
+  · have := binaryScale_le (binaryExponent x + 1) e (by omega)
     grind
   · by_cases h' : e < binaryExponent x
-    · have := scale_le (e + 1) _ (by omega : e+1 ≤ binaryExponent x)
+    · have := binaryScale_le (e + 1) _ (by omega : e+1 ≤ binaryExponent x)
       grind
     · omega
 
@@ -165,7 +169,7 @@ private theorem exponent_mono {x y : Rat} (hx : 0 < x) (hxy : x ≤ y) :
   rw [Rat.abs_of_nonneg (Rat.le_of_lt hy)] at hu
   by_cases hn : binaryExponent x ≤ binaryExponent y
   · exact hn
-  · have := scale_le (binaryExponent y + 1) (binaryExponent x) (by omega)
+  · have := binaryScale_le (binaryExponent y + 1) (binaryExponent x) (by omega)
     grind
 
 /-!
@@ -333,7 +337,7 @@ theorem previousPositive_correct (x : Rat) (p : Nat) (hx : 0 < x) (hp : 0 < p) (
     have hd : binaryScale e = binaryScale (e-1) * 2 := by
       have := scale_double (e-1)
       simpa using this
-    have hsize := scale_le (u-1) (e-1) (by omega)
+    have hsize := binaryScale_le (u-1) (e-1) (by omega)
     have lower : binaryScale (e-1) ≤ previousPositive x p := by
       rw [hs]
       grind

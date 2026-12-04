@@ -1,0 +1,47 @@
+{
+  "chapter": "10",
+  "title": "SRT Division and Square Root",
+  "subtitle": "SRT recurrences, radix-4 and radix-8 division and square root (§§10.1–10.6)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/SRT/Recurrence.lean",
+      "title": "Division and square-root state invariants"
+    },
+    {
+      "path": "FormalArithmetic/SRT/Selection.lean",
+      "title": "Choosing digits from quantized remainders"
+    },
+    {
+      "path": "FormalArithmetic/SRT/DivisionTables.lean",
+      "title": "Division table cells and prescaling"
+    },
+    {
+      "path": "FormalArithmetic/SRT/Division.lean",
+      "title": "Radix-4 and radix-8 division drivers"
+    },
+    {
+      "path": "FormalArithmetic/SRT/PrescaledDivision.lean",
+      "title": "Prescaling the radix-4 inputs"
+    },
+    {
+      "path": "FormalArithmetic/SRT/RootSelection.lean",
+      "title": "Square-root comparison intervals and outer edges"
+    },
+    {
+      "path": "FormalArithmetic/SRT/Root4.lean",
+      "title": "Radix-4 table and root driver"
+    },
+    {
+      "path": "FormalArithmetic/SRT/Root8.lean",
+      "title": "Radix-8 tables and root driver"
+    },
+    {
+      "path": "FormalArithmetic/SRT/Root8Bounds.lean",
+      "title": "Radix-8 reachability bounds by stage"
+    },
+    {
+      "path": "FormalArithmetic/SRT/Root8Run.lean",
+      "title": "Certified radix-8 root brackets"
+    }
+  ]
+}

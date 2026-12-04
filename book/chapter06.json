@@ -1,7 +1,7 @@
 {
   "chapter": "6",
   "title": "Rounding",
-  "subtitle": "In progress · Grid rounding, fixed-point decisions, and tininess (§§6.1–6.7)",
+  "subtitle": "Rounding, injected sums, odd intermediates, and tininess (§§6.1–6.7)",
   "modules": [
     {
       "path": "FormalArithmetic/Float/Rounding.lean",
@@ -22,6 +22,22 @@
     {
       "path": "FormalArithmetic/Float/InjectedRounding.lean",
       "title": "Constant injection"
+    },
+    {
+      "path": "FormalArithmetic/Float/RationalOdd.lean",
+      "title": "Round-to-odd on exact rational grids"
+    },
+    {
+      "path": "FormalArithmetic/Float/PrecisionOdd.lean",
+      "title": "Round-to-odd with significant precisions"
+    },
+    {
+      "path": "FormalArithmetic/Float/TininessThreshold.lean",
+      "title": "Exact thresholds for tininess"
+    },
+    {
+      "path": "FormalArithmetic/Float/InjectedTininess.lean",
+      "title": "Tininess from the injected integer sum"
     }
   ]
 }

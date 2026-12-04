@@ -124,9 +124,7 @@ preceding exponent interval. At precision one this gives neighbors $1/2$ and $2$
   covers negative effective precision without a separate rounding
   implementation. In `underflows`, the inexact flag comes from the
   denormal grid in both timing modes. The after-rounding test compares
-  the unrestricted precision result to the smallest normal. The
-  threshold shortcuts and injected-sum tininess tests in 6.108 and
-  6.110 remain separate proof targets.
+  the unrestricted precision result to the smallest normal. The fixed thresholds and the injected-integer comparisons implement the shortcuts of Lemmas 6.108 and 6.110.
 - `roundFixed_odd_intermediate` proves the fixed-point version of the
   two-extra-bit result. The intermediate round-to-odd operation is
   equivalent to OR-ing the retained index with the one-bit inexact
@@ -144,12 +142,36 @@ preceding exponent interval. At precision one this gives neighbors $1/2$ and $2$
   rounding carry by one. Convert obligations such as
   `decide (d ≤ remainder + bias) = true` with `decide_eq_true`
   before calling `omega`.
+- `TininessThreshold.lean` proves the sharp even-boundary comparison once.
+  Reuse it for the denormal step $2^{E+1-p}$ and the preceding-binade
+  precision step $2^{E-p}$. The below-half case follows from the upper bound
+  on the rounded grid index. Casting a Nat power into Int and then Rat
+  can print ambiguously. Use `change` to expose the intended coercions
+  before rewriting.
+- `InjectedTininess.lean` computes both flags directly from $M+C$,
+  comparing with the translated boundary $B+C$. The displacement is
+  half a denormal step for outward rounding and a quarter step for
+  nearest. The integer tests use the book's parity-independent bias.
+  The exact-scale specialization discharges the representation conditions
+  without calculating a binary exponent.
+
+- `roundGrid_odd_intermediate` handles arbitrary rationals if the coarse
+  spacing is a positive multiple of four fine steps. Its proof keeps the
+  strict comparison and equality to every even fine-grid point, including
+  each coarse midpoint. This enables binade preservation and the
+  significand-precision version without approximating non-dyadic inputs.
+- `roundFromInjected_correct` uses the same parity-independent bias as
+  `tinyFromInjected`. At a nearest-even midpoint the injected residue is
+  zero, so clear the quotient's low bit. The widening preserves any final
+  carry. `Nat.add_mod` can loop as a simp rule because its result has
+  another addition under a remainder. Rewrite its intended occurrence
+  once instead.
 
 ## Format fields (Chapter 5)
 
 - Match the sign bit with `BitVec.cons` and do all field extraction on the remaining word. Reassembling the exponent and significand then uses `BitVec.extractLsb'_append_extractLsb'`. The width alias can obscure this rewrite under tactic transparency. Expose its definition with `change` before rewriting.
 - At exponent field zero, an explicit integer bit distinguishes the pseudo-denormal alias. When that bit is one, `BitVec.setWidth_succ` equates the stored significand to the fraction plus the leading weight. The corresponding normal uses exponent field one. This is enough to show exact decoding and sign are preserved by canonicalization.
-- The exact rational encoder calculates a candidate from the normalized exponent or the denormal grid and checks its decoded value. The current soundness theorem covers every accepted candidate. Completeness for all representable finite inputs remains a separate theorem.
+- The exact rational encoder calculates a candidate from the normalized exponent or the denormal grid and checks its decoded value. Soundness follows from checking the decoded rational. For completeness, recover the exact exponent from the normal interval, or use the fixed denormal scale. Cancelling the scale under the floor recovers the original integer significand. Canonicalizing the result leaves its value and sign intact.
 - **Derived instances in the audit.** The elaborator can assign a source range to a generated instance method such as `instReprRoundingMode.repr`. Audit its axioms before excluding an undocumented instance artifact from the reader inventory. The source audit still requires a match for every written instance.
 
 ## Multiplier arrays
@@ -195,3 +217,40 @@ preceding exponent interval. At precision one this gives neighbors $1/2$ and $2$
 - The graph extractor assigns wire numbers bottom-up and reuses identical flat nodes by matching the opcode and child wire numbers. The shared evaluator visits each node once. To prove `sharedNetlist_eval`, maintain that smaller indices supply every node's operands and that appending a node preserves the previous evaluated prefix. Use `Array.foldl_push` for the new node and `Array.foldl_induction` to prove the evaluator produces one Boolean per node. Reusing the result of `findIdx?` requires the indexed node equality, obtained by searching with `decide` and applying `Array.findIdx?_eq_some_iff_getElem`. The tests also compare graph and expression evaluation on all widths up to four in the circuit regressions, with exhaustive graph checks at width four.
 - Lean 4.36.0 reports only `propext` for the full-adder circuit equivalence and `propext` plus `Quot.sound` for the word-level circuit equivalences.
 - **Reuse the compressor for word-level half adders.** Specialize the weighted sum theorem to a zero third word. Simplification removes the zero XOR and every AND with zero, leaving the propagate and generate words without repeating the width induction.
+
+## SRT division and square root (Chapter 10)
+
+- Store the current rational place alongside the quotient or root. The division and square-root decoding equations then reduce to polynomial identities plus `Rat.div_mul_cancel`. Induct on digits after proving each identity at one step. This makes the induction independent of the comparator.
+- Scale the actual comparison threshold to an integer. A rejected comparison has a gap of at least one grid unit. Apply this integer fact before converting to rationals to handle either sign of the estimate error. The radix-8 division table shares rows between adjacent divisor bins, with four individual corrections in Figure 10.3.
+- For a closed table statement quantified over `Fin`, use `decide +kernel`: ordinary `decide` can stop at the rational numerator. All 512 division cells check at both endpoints in around three seconds in the pinned toolchain. For the root table, each edge is affine in partial root and place. At the late radix-8 stages, prove it at four corners of its permitted strip. Keeping the place term in the drift bound also covers the exceptional row-one, digit-minus-three edge. The finite root certificates build in under ten seconds on the development machine.
+- A square-root table row is fixed by the root after the first two digits. Re-indexing on the current approximation can select a different row and does not model the book. Carry distances from the partial root to one half and one as natural counts of current places. At an endpoint, the sign of the exact residual forces the next digit inward. In the interior the integer spacing is already larger than the greatest single correction.
+- The radix-4 root row formula in the prose before Figure 10.4 uses a sixteenth unit, giving indices 0 through 8; the statement of Lemma 10.15 instead prints a factor of 64. Figure 10.7 and its radix-8 rows use sixty-fourths. The executable algorithms use the units implied by their actual tables.
+## Radix-four square-root selection (Chapter 10)
+
+Figure 10.4 and the definition preceding it index the nine rows by $16(Q-1/2)$.
+The factor 64 printed in the hypotheses of Lemma 10.15 instead sends the initial
+root to row 32. The driver uses the factor 16, updates the row for two digits,
+and reuses it thereafter. All three starred cells are checked against their
+ordinary values on a different iteration.
+
+For the exact-floor driver, the condition that a comparator chooses a digit
+cuts the rational radicand interval at $Q^2+um/128$, where $m$ is the threshold in
+thirty-seconds. Intersecting these intervals for three digits allows a kernel check
+of the exceptional row-one bound $113/192$ for every reachable prefix. The later
+proof preserves an interval that shrinks around the current root and checks the
+four corners of each row's comparison rectangle. The selector theorem also covers
+external estimates satisfying the two directed comparison bounds of §10.5.
+
+
+## Trial squaring and rounded square-root bounds (Chapter 7)
+
+- Use natural numerator and positive denominator as the trial circuit inputs. After $n$ trials its numerator $t$ satisfies $t^2 b\le a4^n < (t+1)^2 b$. Multiplying the old inequalities by four leaves just one new odd trial to compare. The odd-root circuit sets its extra low bit exactly on a strict square inequality. `Nat.compare` packages the less-than, equality, and greater-than cases in one coarse-grid theorem.
+- Normalize positive rational inputs using signed Euclidean division in `rootShift`. Exact powers of two preserve precision even for negative exponent shifts. On Lean 4.36.0 the ordered rational comparisons are available directly, but these imports do not supply an `Ord Rat` instance. `compareOfLessAndEq` gives the intended exact scalar comparison without introducing an orphan instance. `grind only` normalizes products of rational factors after the scaling and casting identities have been rewritten.
+- For Lemma 7.18, derive the coarse-grid square comparison by multiplying by a positive shared denominator, then invoking the integer `oddRoot_compare`. Use the candidate's own precision-exactness witness from Chapter 4 when it shares the root binade; below or above that interval its order is determined by the two endpoint squares. The result covers arbitrary positive rationals, including non-dyadic radicands and candidates outside the root binade.
+- For Lemma 7.17, positive fixed-grid rounding depends only on the comparisons to grid points and midpoints. If all comparisons to the half-grid transfer in one direction, the floor index cannot decrease; for equal indices `roundIncrement_exact` transfers each rounding decision. The two bits of extra precision make every such midpoint a coarse-grid candidate of `rootApprox_compare_grid`. The explicit binade and sign cases allow arbitrary rational lower and upper endpoints, including a negative lower endpoint. Every principal theorem is width- and precision-parametric.
+- The regression suite checks 468 small numerator/denominator/precision triples, including zero precision and non-dyadics, against square brackets and every coarse-grid comparison. A three-bit nearest-even test straddles $81/64$, whose exact root is the midpoint $9/8$. A rational on either side rounds in opposite directions; the midpoint rounds downward for nearest-even and upward for nearest-away. Closed checks at internal precisions 25 and 54 exercise exact squares. `#print axioms` for both main Chapter 7 theorems reports only the three allowed logical axioms.
+
+## Odd rounding at significant precision
+
+- Odd intermediate rounding preserves the input binade at every precision $k\ge2$. Its lower and upper endpoints are fine-grid multiples $2^{k-1}$ and $2^k$, both even. Use `roundGrid_odd_preserves_even` at precisely these two indices; the resulting strict and non-strict bounds give `exponent_of_interval`. Taking the binary exponent of the absolute value handles negative operands with the same proof. Treat zero once with `roundGrid_onGrid`.
+- The exponent equality keeps the final precision step identical in both calls. Its ratio to the fine step is $4\cdot2^{k-p-2}$ when $k\ge p+2$. Rewriting with `binaryScale_add` and `Rat.zpow_natCast` then applies the fixed-grid theorem to the exact, possibly non-dyadic input. The equality is between `Rounded` structures and checks the inexact flags as well as the values. At $p=2$, direct nearest-even rounding of $4/3$ gives $3/2$, whereas going through three-bit odd gives $5/4$ and then $1$. This executable counterexample catches an accidental weakening to one extra bit.
