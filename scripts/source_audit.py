@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
-"""Complement the compiled Jech audit with source, documentation, and import checks.
+"""Match Lean's compiled audit to the arithmetic sources and hash the inputs."""
 
-Run after the Lean command #audit_jech has written verification/audit-report.json.
-This script does not validate proofs. Lean's kernel and the compiled audit do that.
-Comment/string masking prevents textual mentions of prohibited constructs from
-being mistaken for executable code; nested Lean block comments are supported.
-"""
 from __future__ import annotations
 
 import argparse
@@ -16,17 +11,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AUDIT_MODULE = "Jech/Foundations/AxiomAudit.lean"
+AUDIT_MODULE = "FormalArithmetic/Audit.lean"
 FORBIDDEN = re.compile(
-    r"\b(?:sorry|admit|axiom|unsafe|partial|opaque|native_decide|"
+    r"\b(?:sorry|admit|axiom|unsafe|partial|native_decide|"
     r"implemented_by|extern|ofReduceBool|ofReduceNat|trustCompiler)\b"
     r"|debug\.skipKernelTC"
 )
-CHAIN = re.compile(r"\bunivChain(?:_mem|_tg)?\b")
 DECL = re.compile(
-    r"^[ \t]*(?:@\[[^\n]*?\][ \t]*)*"
+    r"^[ \t]*(?:@\[[^\]]*\]\s*)*"
     r"(?P<mods>(?:(?:private|protected|noncomputable|public|partial|unsafe|scoped|local)\s+)*)"
-    r"(?P<kind>def|abbrev|theorem|lemma|axiom|opaque|class|structure|inductive)\s+"
+    r"(?P<kind>def|abbrev|theorem|lemma|axiom|class|structure|inductive|instance|opaque)\s+"
     r"(?P<name>[A-Za-z_][\w'.]*|«[^»]+»)", re.MULTILINE
 )
 SCOPE = re.compile(r"^[ \t]*(namespace|section|end)(?:[ \t]+([\w.]+))?[ \t]*(?:\n|$)", re.MULTILINE)
@@ -140,184 +134,154 @@ def declarations(source: str, code: str, docs: list[dict], filename: str) -> lis
     return result
 
 
-def inspect_sources(entry: str | None = None) -> dict:
+def is_test_source(relative: str) -> bool:
+    return relative == "FormalArithmetic/Tests.lean" or relative.startswith("FormalArithmetic/Tests/")
+
+
+def all_lean_source_files(root: Path) -> list[Path]:
+    return sorted([root / "FormalArithmetic.lean", *(root / "FormalArithmetic").rglob("*.lean")])
+
+
+def lean_source_files(root: Path) -> list[Path]:
+    """Lean inputs eligible for the chapter manifests."""
+    return [path for path in all_lean_source_files(root)
+            if (relative := path.relative_to(root).as_posix()) != AUDIT_MODULE
+            and not is_test_source(relative)]
+
+
+def audited_input_files(root: Path) -> list[Path]:
+    """Build and audit inputs whose hashes bind the report to the checkout."""
+    package_names = ("lakefile.lean", "lakefile.toml", "lake-manifest.json", "lean-toolchain")
+    tooling_names = ("scripts/source_audit.py", "scripts/verify.sh")
+    return sorted(all_lean_source_files(root)
+                  + [root / name for name in package_names + tooling_names if (root / name).is_file()])
+
+
+def hashes(paths: list[Path], root: Path) -> dict[str, str]:
+    return {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in paths}
+
+
+def module_name(relative: str) -> str:
+    return relative.removesuffix(".lean").replace("/", ".")
+
+
+def inspect_sources(root: Path) -> dict:
     failures = []
-    files = sorted((ROOT / "Jech").rglob("*.lean"))
-    if (ROOT / "Jech.lean").exists():
-        files.insert(0, ROOT / "Jech.lean")
-    if entry:
-        # A chapter audit loads only that chapter's import closure. Later
-        # chapters must not silently enlarge the Chapter 1 reader contract.
-        by_module = {path.relative_to(ROOT).as_posix()[:-5].replace("/", "."): path
-                     for path in files}
-        selected: set[str] = set()
-
-        def select(module: str) -> None:
-            if module in selected:
-                return
-            selected.add(module)
-            if module not in by_module:
-                raise ValueError(f"Missing local module in requested import closure: {module}")
-            code, _ = mask_lean(by_module[module].read_text(encoding="utf-8"))
-            for match in IMPORT.finditer(code):
-                if match.group(1).startswith("Jech"):
-                    select(match.group(1))
-
-        select(entry)
-        files = [path for module, path in by_module.items() if module in selected]
-    graph = {}
-    all_declarations = []
-    first_declarations = {}
-    duplicate_declarations = []
-    audited_files = []
-    source_hashes = {}
+    math_files = lean_source_files(root)
+    files = all_lean_source_files(root)
+    local_modules = {module_name(path.relative_to(root).as_posix()) for path in files}
+    source_declarations = {}
     for path in files:
-        relative = path.relative_to(ROOT).as_posix()
+        relative = path.relative_to(root).as_posix()
         source = path.read_text(encoding="utf-8")
-        try:
-            code, docs = mask_lean(source)
-        except ValueError as exc:
-            failures.append(f"{relative}: {exc}")
-            continue
-        module = relative[:-5].replace("/", ".")
-        graph[module] = [m.group(1) for m in IMPORT.finditer(code) if m.group(1).startswith("Jech")]
-        if relative == AUDIT_MODULE:
-            continue
-        audited_files.append(relative)
-        source_hashes[relative] = hashlib.sha256(path.read_bytes()).hexdigest()
+        code, docs = mask_lean(source)
         for found in FORBIDDEN.finditer(code):
             failures.append(f"{relative}:{line_at(source, found.start())}: prohibited code token {found.group()}")
-        if relative.startswith("Jech/Chapter"):
-            for found in CHAIN.finditer(code):
-                failures.append(f"{relative}:{line_at(source, found.start())}: direct universe-chain reference {found.group()}")
+        for imported in IMPORT.finditer(code):
+            name = imported.group(1)
+            if name.split(".")[0] not in {"Init", "Std", "Lean"} and name not in local_modules:
+                failures.append(f"{relative}: unexpected import {name}")
+        if path not in math_files:
+            continue
         for decl in declarations(source, code, docs, relative):
-            all_declarations.append(decl)
-            previous = first_declarations.get(decl["name"])
-            if previous is not None:
-                duplicate_declarations.append({"name": decl["name"],
-                    "first": {key: previous[key] for key in ("file", "line")},
-                    "duplicate": {key: decl[key] for key in ("file", "line")}})
-                failures.append(
-                    f"{relative}:{decl['line']}: duplicate public declaration {decl['name']}; "
-                    f"first declared at {previous['file']}:{previous['line']}")
-            else:
-                first_declarations[decl["name"]] = decl
-            absent = [k for k, value in decl["documentation_components"].items() if not value]
+            name = decl["name"]
+            if name in source_declarations:
+                failures.append(f"{relative}:{decl['line']}: duplicate public declaration {name}")
+            source_declarations[name] = decl
+            absent = [key for key, value in decl["documentation_components"].items() if not value]
             if absent:
-                failures.append(f"{relative}:{decl['line']}: {decl['name']} lacks documentation components: {', '.join(absent)}")
-    active, done = set(), set()
-    order = []
-
-    def visit(module: str, trail: list[str]) -> None:
-        if module in active:
-            failures.append("Local import cycle: " + " -> ".join(trail + [module]))
-            return
-        if module in done:
-            return
-        if module not in graph:
-            failures.append(f"Missing local module imported by {trail[-1] if trail else 'root'}: {module}")
-            return
-        active.add(module)
-        for dependency in graph[module]:
-            visit(dependency, trail + [module])
-        active.remove(module)
-        done.add(module)
-        order.append(module)
-
-    for module in sorted(graph):
-        visit(module, [])
+                failures.append(f"{relative}:{decl['line']}: {name} lacks documentation components: {', '.join(absent)}")
     return {
         "status": "failed" if failures else "passed",
-        "entry_module": entry,
-        "method": "Nested-comment/string-aware source checks; documentation structure; unique qualified public names; local import DAG; comparison with compiled coverage",
-        "math_files_checked": audited_files,
-        "source_sha256": source_hashes,
-        "mathematical_source_declaration_count": len(all_declarations),
-        "unique_mathematical_source_declaration_count": len(first_declarations),
-        "duplicate_public_declarations": duplicate_declarations,
-        "prohibited_code_tokens": FORBIDDEN.pattern,
-        "direct_chapter_universe_references": 0 if not any("direct universe-chain" in f for f in failures) else None,
-        "tooling_exception": AUDIT_MODULE + " contains only audit metaprogramming, not mathematical declarations",
-        "local_import_order": order,
-        "declarations": all_declarations,
+        "entry_module": None,
+        "math_files_checked": [path.relative_to(root).as_posix() for path in math_files],
+        "source_sha256": hashes(math_files, root),
+        "mathematical_source_declaration_count": len(source_declarations),
+        "declarations": list(source_declarations.values()),
         "failures": failures,
     }
 
 
-def write_markdown(report: dict, path: Path, title: str = "Jech development verification report") -> None:
-    source = report.get("source_audit", {})
-    rows = report.get("declarations", [])
-    regularity = [row["name"] for row in rows if row["paths_outside_bootstrap"].get("ConLeche.SetTheory.regularity")]
+def validate_report(compiled: dict, source: dict, root: Path) -> None:
+    failures = source["failures"]
+    if compiled.get("compiled_audit_status") != "passed":
+        failures.append("Compiled audit did not pass")
+    expected_modules = {module_name(path.relative_to(root).as_posix())
+                        for path in all_lean_source_files(root)
+                        if path.relative_to(root).as_posix() != AUDIT_MODULE}
+    actual_modules = set(compiled["project_modules"])
+    if expected_modules != actual_modules:
+        failures.append(f"Compiled modules differ from sources. Missing: {sorted(expected_modules - actual_modules)}. "
+                        f"Unexpected: {sorted(actual_modules - expected_modules)}.")
+    entries = compiled["declarations"]
+    compiled_modules = {entry["name"]: entry["module"] for entry in entries}
+    if len(compiled_modules) != len(entries) or len(entries) != compiled["declaration_count"]:
+        failures.append("Compiled declaration inventory is inconsistent")
+    source_modules = {entry["name"]: module_name(entry["file"]) for entry in source["declarations"]}
+    for name in sorted(source_modules.keys() - compiled_modules.keys()):
+        failures.append(f"Source declaration absent from compiled coverage: {name}")
+    for name in sorted(compiled_modules.keys() - source_modules.keys()):
+        failures.append(f"Compiled declaration absent from source coverage: {name}")
+    for name in sorted(compiled_modules.keys() & source_modules.keys()):
+        if source_modules[name] != compiled_modules[name]:
+            failures.append(f"Source and compiled modules differ for {name}")
+    if json.loads((root / "lake-manifest.json").read_text(encoding="utf-8"))["packages"] != []:
+        failures.append("The Lake package graph must use bundled Lean libraries only")
+    source["status"] = "failed" if failures else "passed"
+
+
+def write_markdown(report: dict, path: Path) -> None:
+    source = report["source_audit"]
     lines = [
-        "# " + title, "",
-        f"Overall status: **{report.get('status', 'missing').upper()}**.", "",
-        "## Compiled mathematical declarations", "",
-        f"The Lean audit checked {report.get('declaration_count', 0)} public mathematical definitions and theorems.",
-        "Its kernel axiom union is `" + "`, `".join(report.get("kernel_axioms", [])) + "`.",
-        "No project axiom, placeholder axiom, unsafe dependency, or partial mathematical declaration is permitted.", "",
-        "## Universe and Regularity dependencies", "",
-        f"{report.get('declarations_with_raw_universe_paths', 0)} declarations have raw body paths to the universe chain.",
-        "These inherited dependencies are retained in the JSON report; they have not been eliminated.",
-        f"{report.get('universe_paths_outside_bootstrap', '?')} such paths survive the explicitly permitted bootstrap boundaries:", "",
+        "# Arithmetic verification report", "",
+        f"Overall status **{report['status']}**.", "",
+        f"Lean checked {report['declaration_count']} public mathematical declarations.",
+        f"The source audit matched {len(source['math_files_checked'])} mathematical Lean files.",
+        "Imported modules are drawn from the project and the bundled Lean libraries.",
+        "Each declaration below lists the axioms found in its transitive dependencies.", "",
+        "| Declaration | Kind | Kernel axioms |", "| --- | --- | --- |",
     ]
-    lines.extend("- `" + name + "`" for name in report.get("bootstrap_boundaries", []))
-    lines += ["", "These boundaries provide the upstream empty set and Infinity. A wrapper name does not establish conservativity.",
-              "The body graph resolves actual structure projections; it does not treat every field of the SetTheory class as used.", "",
-              "Declarations with Regularity paths outside the bootstrap boundary:", ""]
-    lines.extend(["- `" + name + "`" for name in regularity] or ["None."])
-    lines += ["", "## Source and coverage checks", "",
-              f"Source audit: **{source.get('status', 'not run').upper()}**.",
-              f"Checked {len(source.get('math_files_checked', []))} mathematical/audit-entry source files and {source.get('mathematical_source_declaration_count', 0)} public source declarations.",
-              "Checks cover documentation structure, prohibited code constructs, direct chapter use of the universe chain, acyclic local imports, and inclusion in the compiled audit.", "",
-              "## Limits of the evidence", ""]
-    lines.extend("- " + item for item in report.get("limitations", []))
-    if source.get("failures"):
-        lines += ["", "## Failures", ""] + ["- " + item for item in source["failures"]]
-    lines += ["", "## Declaration coverage", "", "| Declaration | Kind | Kernel axioms | Raw universe dependency |", "|---|---|---|---|"]
-    for row in rows:
-        chain = any(value for key, value in row["raw_body_paths"].items() if key.startswith("ConLeche.SetTheory.univChain"))
-        lines.append("| `" + row["name"] + "` | " + row["kind"] + " | " + ", ".join(row["kernel_axioms"]) + " | " + ("Documented bootstrap" if chain else "None in body graph") + " |")
+    for row in report["declarations"]:
+        axioms = ", ".join(f"`{name}`" for name in row["kernel_axioms"])
+        lines.append(f"| `{row['name']}` | {row['kind']} | {axioms or 'None'} |")
+    if source["failures"]:
+        lines += ["", "## Audit failures", ""] + [f"- {failure}" for failure in source["failures"]]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--report", default="verification/audit-report.json")
-    parser.add_argument("--entry", help="Audit only the local import closure of this module")
-    parser.add_argument("--title", default="Jech development verification report")
+    parser.add_argument("--compiled-report", default="verification/compiled-audit-report.json")
+    parser.add_argument("--report", default="verification/overall-audit-report.json")
     args = parser.parse_args()
-    report_path = ROOT / args.report
     try:
-        source = inspect_sources(args.entry)
-    except (OSError, ValueError) as exc:
-        print("SOURCE AUDIT FAILED: " + str(exc))
+        compiled = json.loads((ROOT / args.compiled_report).read_text(encoding="utf-8"))
+        source = inspect_sources(ROOT)
+        validate_report(compiled, source, ROOT)
+        verification = ROOT / "verification"
+        report = {
+            **compiled,
+            "schema_version": 1,
+            "status": source["status"],
+            "source_audit": source,
+            "toolchain": {
+                "lean": (verification / "lean-version.txt").read_text(encoding="utf-8").strip(),
+                "lake": (verification / "lake-version.txt").read_text(encoding="utf-8").strip(),
+            },
+            "audited_inputs_sha256": hashes(audited_input_files(ROOT), ROOT),
+        }
+        report_path = ROOT / args.report
+        write_markdown(report, report_path.with_suffix(".md"))
+        if source["failures"]:
+            for failure in source["failures"]:
+                print(f"Source audit failed: {failure}", file=sys.stderr)
+            return 1
+        report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(f"Source audit failed: {exc}", file=sys.stderr)
         return 1
-    if not report_path.exists():
-        source["failures"].append("Compiled audit report is missing; run #audit_jech first.")
-        report = {"status": "failed"}
-    else:
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-        if report.get("compiled_audit_status") != "passed":
-            source["failures"].append("Compiled audit report did not pass.")
-        compiled = {row["name"] for row in report.get("declarations", [])}
-        for decl in source["declarations"]:
-            if decl["kind"] in {"def", "abbrev", "theorem", "lemma", "inductive", "class", "structure"} and decl["name"] not in compiled:
-                source["failures"].append(f"Source declaration absent from compiled coverage: {decl['name']} ({decl['file']}:{decl['line']})")
-        source_names = {decl["name"] for decl in source["declarations"]}
-        for name in sorted(compiled - source_names):
-            source["failures"].append(f"Compiled declaration absent from selected source coverage: {name}")
-    source["status"] = "failed" if source["failures"] else "passed"
-    report["source_audit"] = source
-    report["status"] = source["status"]
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    write_markdown(report, report_path.with_suffix(".md"), args.title)
-    if source["failures"]:
-        print("SOURCE AUDIT FAILED:")
-        print("\n".join("- " + failure for failure in source["failures"]))
-        return 1
-    print(f"Source audit passed: {len(source['math_files_checked'])} files, {source['mathematical_source_declaration_count']} public declarations, no placeholders, direct chapter chain uses, missing documentation, or import cycles.")
-    print(f"Reports: {report_path.name} and {report_path.with_suffix('.md').name}")
+    print(f"Source audit matched {report['declaration_count']} public mathematical declarations.")
     return 0
 
 

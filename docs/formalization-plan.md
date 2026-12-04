@@ -61,6 +61,8 @@ Prove the quotient and reciprocal refinement bounds and final correction lemma (
 
 Split each milestone by algorithm or proof obligation. For each change, record the source section and definition, lemma or figure, spell out the inputs and preconditions, write an independent arithmetic specification, and compare it with the executable definition on small and boundary inputs before proving refinement. Show a worked example, the invariant, and the resulting theorem in the same PR. Track background lemmas under the algorithm that uses them. Finish when every scoped algorithm has an executable entry point, a linked explanation, and an audited theorem connecting its result to the specification.
 
+Push each verified milestone on a branch whose name starts with the next sequential number and describes the result, starting with `001-ripple-carry-adder`. Keep the reader and `book/progress.json` current on that branch. Record Lean findings as they arise in [Lean development notes](lean-notes.md), including the proof or representation choice, a concrete example of what worked, and any remaining limitation that matters when resuming work.
+
 Record any discrepancy beside the affected statement. For example, Lemma 8.6 (p. 143) prints `v & v` as the final term of the full-adder carry. On `(u,v,w) = (0,1,0)` this gives a spurious carry. Use `v & w` as in Fig. 8.3 and the preceding identity, and keep that input as a regression. In §11.4, Lemma 11.7 introduces `y1` and prints a bound using `y3`. State the bound for the value `y1` actually consumed by `divsp`, and check the seven cases before using it.
 
 ## Generated reader and CI

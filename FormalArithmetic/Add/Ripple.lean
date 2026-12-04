@@ -1,0 +1,133 @@
+import Init.Data.BitVec.Lemmas
+import Init.Omega
+
+/-!
+# Ripple-carry addition
+
+An unsigned word of width $w$ contains bits numbered $0$ through $w-1$.
+Bit $i$ contributes $2^i$ when it is set. The sum of two words and an
+incoming carry bit can require $w+1$ bits. We return the low $w$ bits
+together with the last carry, which has weight $2^w$.
+
+## One column
+
+A full adder reads the two input bits in one column and the carry from the
+column immediately to its right. Its sum bit is the parity of the three
+inputs. Its outgoing carry is set when at least two inputs are set. If
+$[b]$ denotes the number 0 or 1 represented by a bit, the outputs obey
+$[x]+[y]+[c_{\mathrm{in}}]=[s]+2[c_{\mathrm{out}}]$.
+The declaration `fullAdder_correct` proves this identity for every input.
+
+The carry identity immediately before Lemma 8.6 and Figure 8.3 give the
+majority expression with the three pairs $xy$, $xc_{\mathrm{in}}$, and
+$yc_{\mathrm{in}}$. The last term printed in Lemma 8.6 repeats the second
+input. Taking $(x,y,c_{\mathrm{in}})=(0,1,0)$ exposes the difference
+because the only set bit should appear in the sum.
+-/
+
+namespace FormalArithmetic.Add
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.3 and Lemma 8.6.
+**Definition:** Compute the sum and outgoing carry of three bits.
+**Rationale:** An odd total sets the sum bit. A total of two or three sets the carry.
+**Formalization:** Return parity and Boolean majority, in that order. -/
+def fullAdder (x y cin : Bool) : Bool × Bool :=
+  (xor (xor x y) cin, (x && y) || (x && cin) || (y && cin))
+
+/-- **Source:** Russinoff, Chapter 8, Lemma 8.6, with the carry expression from Figure 8.3.
+**Statement:** The sum of the three inputs equals the output bit plus twice the carry.
+**Proof:** Evaluate the eight Boolean triples.
+**Formalization:** Use `Bool.toNat` for the value of each bit. -/
+theorem fullAdder_correct (x y cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (fullAdder x y cin).1.toNat + 2 * (fullAdder x y cin).2.toNat := by
+  cases x <;> cases y <;> cases cin <;> decide
+
+/-!
+## From columns to words
+
+Start at the least significant bit with the given carry. Each column produces
+one bit of the answer and passes a carry to the next column. The empty
+prefix has sum zero and passes through the original carry.
+
+For example, adding `1011₂` and `0100₂` with carry-in 1 gives `0000₂` and
+carry-out 1. After the first two columns the carry is still 1. The third
+column sees $0+1+1=2$, and the fourth sees $1+0+1=2$. Each column emits
+0 and passes 1 onward. The final carry accounts for the whole value 16.
+
+In a Lean file that imports this module, the following command prints
+`(0x0#4, true)`, where `#4` indicates the width of the sum word.
+
+```lean
+import FormalArithmetic.Add.Ripple
+
+#eval FormalArithmetic.Add.addCarry (0b1011 : BitVec 4) 0b0100 true
+```
+-/
+
+private def addPrefix {w : Nat} (x y : BitVec w) (cin : Bool) :
+    (n : Nat) → BitVec n × Bool
+  | 0 => (0, cin)
+  | n + 1 =>
+    let (sum, carry) := addPrefix x y cin n
+    let (bit, nextCarry) := fullAdder (x.getLsbD n) (y.getLsbD n) carry
+    (BitVec.cons bit sum, nextCarry)
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.5 and Lemma 8.9.
+**Definition:** Add words of the same width with a carry-in. Return the sum word and the final
+carry. At width zero the sum word is empty and the final carry equals the incoming one.
+**Rationale:** The outgoing carry records whether the exact result reaches the next bit position.
+**Formalization:** Recur on the number of processed columns. Read bits from the original words
+and prepend each new sum bit above the low bits already computed. -/
+def addCarry {w : Nat} (x y : BitVec w) (cin : Bool) : BitVec w × Bool :=
+  addPrefix x y cin w
+
+/-!
+## The carry invariant
+
+After processing $n$ columns, the low $n$ bits of the two operands plus the
+original carry equal the partial sum word plus $2^n$ times the current carry.
+Processing column $n$ adds the two operand bits at weight $2^n$. At the same
+weight the one-column identity replaces those bits and the current carry by
+the new sum bit and a carry of weight $2^{n+1}$.
+
+<details class="proof" markdown="1">
+<summary>Why this proves the full result</summary>
+
+For $n=0$, the word contributions are zero and the carry has weight one,
+so the equation holds. For the induction step, applying the identity to
+one more column preserves it. Taking $n=w$ uses every input bit and gives
+`addCarry_correct`. An unsigned $w$-bit sum word has value below $2^w$, so
+the theorem uniquely determines the word and carry even when the sum wraps.
+
+</details>
+-/
+
+private theorem addPrefix_correct {w : Nat} (x y : BitVec w) (cin : Bool) (n : Nat) :
+    (x.setWidth n).toNat + (y.setWidth n).toNat + cin.toNat =
+      (addPrefix x y cin n).1.toNat + 2 ^ n * (addPrefix x y cin n).2.toNat := by
+  induction n with
+  | zero => simp [addPrefix, BitVec.toNat_zero_length]
+  | succ n ih =>
+    have hx := congrArg BitVec.toNat (BitVec.setWidth_succ (i := n) x)
+    have hy := congrArg BitVec.toNat (BitVec.setWidth_succ (i := n) y)
+    have column :=
+      fullAdder_correct (x.getLsbD n) (y.getLsbD n) (addPrefix x y cin n).2
+    have weighted := congrArg (fun value : Nat => 2 ^ n * value) column
+    simp only [Nat.mul_add, ← Nat.mul_assoc] at weighted
+    simp only [BitVec.toNat_cons', Nat.shiftLeft_eq, Nat.mul_comm _ (2 ^ n)] at hx hy
+    simp only [addPrefix, BitVec.toNat_cons', Nat.shiftLeft_eq, Nat.pow_succ,
+      Nat.mul_comm _ (2 ^ n)]
+    omega
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Lemma 8.9.
+**Statement:** The returned word and carry give the exact unsigned sum, treating the final carry
+as a bit at position `w`.
+**Proof:** Apply the prefix invariant at the full width.
+**Formalization:** The equation is over `Nat` and covers every width and both carry-in values. -/
+theorem addCarry_correct {w : Nat} (x y : BitVec w) (cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (addCarry x y cin).1.toNat + 2 ^ w * (addCarry x y cin).2.toNat := by
+  simpa only [addCarry, BitVec.setWidth_eq] using addPrefix_correct x y cin w
+
+end FormalArithmetic.Add

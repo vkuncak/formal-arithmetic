@@ -1,0 +1,11 @@
+{
+  "chapter": "8",
+  "title": "Addition",
+  "subtitle": "In progress · Full adders and ripple-carry addition (§8.1)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Add/Ripple.lean",
+      "title": "From one-bit addition to ripple carry"
+    }
+  ]
+}

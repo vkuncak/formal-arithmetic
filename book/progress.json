@@ -1,0 +1,91 @@
+{
+  "target_chapters": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  "chapters": [
+    {
+      "chapter": 1,
+      "title": "Basic Arithmetic Functions",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Floor, ceiling, modulus and binary grid truncation"]
+    },
+    {
+      "chapter": 2,
+      "title": "Bit Vectors",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Slices and concatenation", "Integer and fixed-point encoding"]
+    },
+    {
+      "chapter": 3,
+      "title": "Logical Operations",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Bitwise operations and their integer interpretation"]
+    },
+    {
+      "chapter": 4,
+      "title": "Floating-Point Numbers",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Binary decomposition, exactness and representable neighbors"]
+    },
+    {
+      "chapter": 5,
+      "title": "Floating-Point Formats",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Field extraction and classification", "Encoding and decoding"]
+    },
+    {
+      "chapter": 6,
+      "title": "Rounding",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Exact rounding and bit-level decisions", "Denormal rounding and underflow"]
+    },
+    {
+      "chapter": 7,
+      "title": "IEEE-Compliant Square Root",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Truncated and odd-rounded square root", "Rounded square-root specification"]
+    },
+    {
+      "chapter": 8,
+      "title": "Addition",
+      "status": "in_progress",
+      "manifest": "book/chapter08.json",
+      "summary": "Add two words and an incoming carry, with a proof of the sum and final carry at every width.",
+      "completed_items": [
+        {"title": "One-bit full adder", "theorems": ["FormalArithmetic.Add.fullAdder_correct"]},
+        {"title": "Ripple-carry adder", "theorems": ["FormalArithmetic.Add.addCarry_correct"]}
+      ],
+      "pending_items": [
+        "Carry-save addition, trailing-zero prediction and carry lookahead",
+        "Parallel-prefix adders",
+        "Leading-zero anticipation and counting"
+      ]
+    },
+    {
+      "chapter": 9,
+      "title": "Multiplication",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Radix-2, radix-4 and radix-8 Booth encoding", "Carry-save and statically encoded multiplier arrays"]
+    },
+    {
+      "chapter": 10,
+      "title": "SRT Division and Square Root",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Division and square-root recurrences", "Radix-4 and radix-8 selectors"]
+    },
+    {
+      "chapter": 11,
+      "title": "Division Based on Fused Multiply-Add",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": ["Reciprocal approximation and refinement", "Single- and double-precision division"]
+    }
+  ]
+}
