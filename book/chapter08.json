@@ -1,7 +1,7 @@
 {
   "chapter": "8",
   "title": "Addition",
-  "subtitle": "In progress · Full adders, ripple carry, and carry-save compression (§8.1)",
+  "subtitle": "In progress · Carry-save, ripple, lookahead, four prefix adders, and zero prediction (§§8.1–8.4)",
   "modules": [
     {
       "path": "FormalArithmetic/Add/Ripple.lean",
@@ -10,6 +10,30 @@
     {
       "path": "FormalArithmetic/Add/CarrySave.lean",
       "title": "Carry-save compression"
+    },
+    {
+      "path": "FormalArithmetic/Add/Lookahead.lean",
+      "title": "Generate, propagate, and carry lookahead"
+    },
+    {
+      "path": "FormalArithmetic/Add/ParallelPrefix.lean",
+      "title": "Four parallel-prefix networks"
+    },
+    {
+      "path": "FormalArithmetic/Add/TrailingZero.lean",
+      "title": "Trailing-zero prediction"
+    },
+    {
+      "path": "FormalArithmetic/Add/AlignedLZA.lean",
+      "title": "Leading-zero anticipation with exponent alignment"
+    },
+    {
+      "path": "FormalArithmetic/Add/OrderedLZA.lean",
+      "title": "Leading-zero anticipation with known operand order"
+    },
+    {
+      "path": "FormalArithmetic/Add/LeadingZero.lean",
+      "title": "Leading-zero counter and right padding"
     }
   ]
 }
