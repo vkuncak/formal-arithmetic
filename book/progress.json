@@ -25,21 +25,47 @@
     {
       "chapter": 2,
       "title": "Bit Vectors",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Slices and concatenation",
-        "Integer and fixed-point encoding"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Slices and concatenation",
+          "theorems": [
+            "FormalArithmetic.Word.intSlice_toNat_book",
+            "FormalArithmetic.Word.append_toNat"
+          ]
+        },
+        {
+          "title": "Integer and fixed-point encoding",
+          "theorems": [
+            "FormalArithmetic.Word.signed_roundTrip",
+            "FormalArithmetic.Word.signExtend_toInt",
+            "FormalArithmetic.Word.encode_unsignedFixed",
+            "FormalArithmetic.Word.encode_signedFixed"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter02.json",
+      "summary": "Word extraction, concatenation, widening, and fixed-point encoding agree with their arithmetic interpretations."
     },
     {
       "chapter": 3,
       "title": "Logical Operations",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Bitwise operations and their integer interpretation"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Bitwise operations and their integer interpretation",
+          "theorems": [
+            "FormalArithmetic.Word.ofInt_and",
+            "FormalArithmetic.Word.ofInt_or",
+            "FormalArithmetic.Word.ofInt_xor",
+            "FormalArithmetic.Word.ofInt_not"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter03.json",
+      "summary": "Bitwise operations have verified slice laws and agree with unbounded integer operations on every low word."
     },
     {
       "chapter": 4,

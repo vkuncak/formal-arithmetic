@@ -28,3 +28,38 @@ Add an entry when a Lean experiment changes a proof or representation decision. 
 
 - **Use the low signed prefix for the radix-2 invariant.** `BitVec.setWidth_succ` expresses a wider prefix as `cons` of the new high bit and the previous prefix. `BitVec.toNat_cons'` gives its unsigned sum. With `BitVec.toInt_eq_msb_cond`, subtract the top bit at weight $2^n$ to get the signed-prefix change. `grind` handles the resulting products of symbolic bit weights after the casts and power-of-two recurrence are normalized.
 - **Use the successor equations before doing algebra.** Keep the bit below position zero in a private accessor with equations at zero and successor. One `simp` call then reduces the overlap between adjacent radix-2 digits while grouping them into radix-4 and radix-8. `BitVec.toInt_setWidth'_of_lt` handles zero extension with a spare sign bit. `simpa` bridges its proof-carrying operation to `setWidth`.
+
+## Bit vectors and logical operations
+
+- **Signed slices.** Lean 4.36 only needs `Int.shiftRight_eq_div_pow` and
+  `BitVec.toNat_ofInt` for the quotient/remainder view. For the book's
+  reduce-then-divide view, expand `Int.emod_def`, use `Int.sub_mul_ediv_left`
+  to divide away the first power-of-two factor, then combine the divisions
+  with `Int.ediv_ediv_of_nonneg`. This handles negative inputs and zero
+  lengths without case splits. The word extraction interface uses
+  `extractLsb' start len`, which represents an empty slice directly.
+- **Range side conditions.** The Mathlib `positivity` tactic is unavailable
+  in the lean-only imports. Use `Int.pow_ne_zero`, `Int.pow_nonneg`, and
+  `Rat.zpow_pos` with decidable base cases. The `Int.ofNat` constructor
+  sometimes needs rewriting to a natural coercion with
+  `Int.ofNat_eq_natCast` before `omega` sees the expected expressions.
+- **Fixed point.** The toolchain defines both natural and integer powers
+  on `Rat`. Explicitly type the width as `Int` in the place-weight exponent
+  so point positions outside the word keep their signed offsets. The
+  reverse encoding proof cancels a nonzero scale with
+  `Rat.mul_div_cancel` and computes the grid coordinate using
+  `Rat.floor_intCast`. For unsigned words, `BitVec.ofNat_toNat` reduces
+  to `setWidth`, which then simplifies using `BitVec.setWidth_eq`.
+- **Unbounded Boolean operations.** Lean 4.36 supplies signed shifts
+  and natural-number Boolean operations. Pattern-match integers as
+  `Int.ofNat n` or `Int.negSucc n`; low-word encoding of the latter is
+  complement of the encoding of `n`. The `BitVec.ofNat_and`,
+  `BitVec.ofNat_or`, and `BitVec.ofNat_xor` rules commute with encoding.
+  After extensionality, `grind` handles the remaining Boolean goals.
+- **Complement and zero padding.** `BitVec.extractLsb'_not_of_lt`
+  requires a strict upper bound. At the exact upper edge, prove the
+  weaker `start + len ≤ w` contract directly. An extracted valid bit
+  `i < len` satisfies `start + i < w`; this is the side condition used
+  by `BitVec.getLsbD_not`. With an out-of-range slice, complement after
+  zero padding would turn the padding bits on.
+- **Kernel reduction of rational examples.** Plain `decide` can get stuck at the numerator of a closed `Rat` product. `decide +kernel` checks these concrete equalities and passes the axiom audit. General fixed-point theorems still use the algebraic laws.

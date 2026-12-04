@@ -9,8 +9,71 @@
 <body><nav aria-label="Book navigation"><a href="index.html">Formal Arithmetic contents</a></nav>
 <main><h1>Lemma index</h1><p>Browse the English and Lean statements by chapter. Select a Lean name to open the checked declaration.</p>
 <div class="filters"><label>Filter by Lean name <input id="lemma-filter" type="search" autocomplete="off"></label>
-<label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option></select></label></div>
-<p id="lemma-count" role="status">11 statements</p><details class="lemma-chapter" data-chapter="Chapter08.html"><summary>8. Addition <span>(3)</span></summary><article id="decl-FormalArithmetic.Add.addCarry_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addCarry_correct">FormalArithmetic.Add.addCarry_correct</a></h3><div class="english-statement"><p>The returned word and carry give the exact unsigned sum, treating the final carry
+<label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option></select></label></div>
+<p id="lemma-count" role="status">32 statements</p><details class="lemma-chapter" data-chapter="Chapter02.html"><summary>2. Bit Vectors <span>(12)</span></summary><article id="decl-FormalArithmetic.Word.append_adjacent_slices" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_adjacent_slices">FormalArithmetic.Word.append_adjacent_slices</a></h3><div class="english-statement"><p>Two adjacent slices concatenate to the combined slice.</p></div><pre><code>theorem append_adjacent_slices {w : Nat} (x : BitVec w) (start loLen hiLen : Nat) :
+    (x.extractLsb&#x27; (start + loLen) hiLen ++ x.extractLsb&#x27; start loLen) =
+      x.extractLsb&#x27; start (hiLen + loLen)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.append_toNat" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_toNat">FormalArithmetic.Word.append_toNat</a></h3><div class="english-statement"><p>Concatenation adds the lower word to the upper word shifted by
+the width of the lower word.</p></div><pre><code>theorem append_toNat {hi lo : Nat} (x : BitVec hi) (y : BitVec lo) :
+    (x ++ y).toNat = x.toNat * 2 ^ lo + y.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Word.bit_toNat_eq_slice" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.bit_toNat_eq_slice">FormalArithmetic.Word.bit_toNat_eq_slice</a></h3><div class="english-statement"><p>An individual word bit is the unsigned value of a one-bit slice.</p></div><pre><code>theorem bit_toNat_eq_slice {w : Nat} (x : BitVec w) (i : Nat) :
+    (x.getLsbD i).toNat = (x.extractLsb&#x27; i 1).toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Word.encode_signedFixed" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.encode_signedFixed">FormalArithmetic.Word.encode_signedFixed</a></h3><div class="english-statement"><p>Encoding a signed fixed-point value recovers its word.</p></div><pre><code>theorem encode_signedFixed {w : Nat} (x : BitVec w) (integerBits : Int) :
+    encodeFixed w integerBits (signedFixed x integerBits) = x</code></pre></article>
+<article id="decl-FormalArithmetic.Word.encode_unsignedFixed" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.encode_unsignedFixed">FormalArithmetic.Word.encode_unsignedFixed</a></h3><div class="english-statement"><p>Encoding an unsigned fixed-point value recovers its word.</p></div><pre><code>theorem encode_unsignedFixed {w : Nat} (x : BitVec w) (integerBits : Int) :
+    encodeFixed w integerBits (unsignedFixed x integerBits) = x</code></pre></article>
+<article id="decl-FormalArithmetic.Word.intSlice_toNat" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.intSlice_toNat">FormalArithmetic.Word.intSlice_toNat</a></h3><div class="english-statement"><p>A slice is floor division by its starting-place weight followed
+by a remainder modulo two raised to its length.</p></div><pre><code>theorem intSlice_toNat (x : Int) (start len : Nat) :
+    ((intSlice x start len).toNat : Int) = (x / 2 ^ start) % 2 ^ len</code></pre></article>
+<article id="decl-FormalArithmetic.Word.intSlice_toNat_book" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.intSlice_toNat_book">FormalArithmetic.Word.intSlice_toNat_book</a></h3><div class="english-statement"><p>Reducing to the low <code>start + len</code> bits and then dropping the
+low <code>start</code> bits computes the same slice.</p></div><pre><code>theorem intSlice_toNat_book (x : Int) (start len : Nat) :
+    ((intSlice x start len).toNat : Int) = (x % 2 ^ (start + len)) / 2 ^ start</code></pre></article>
+<article id="decl-FormalArithmetic.Word.intSlice_unsigned" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.intSlice_unsigned">FormalArithmetic.Word.intSlice_unsigned</a></h3><div class="english-statement"><p>The integer slice agrees with the built-in word slice on
+unsigned word values.</p></div><pre><code>theorem intSlice_unsigned {w : Nat} (x : BitVec w) (start len : Nat) :
+    intSlice x.toNat start len = x.extractLsb&#x27; start len</code></pre></article>
+<article id="decl-FormalArithmetic.Word.signed_roundTrip" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.signed_roundTrip">FormalArithmetic.Word.signed_roundTrip</a></h3><div class="english-statement"><p>At positive width, signed encoding and decoding recover any
+integer in the signed representable range.</p></div><pre><code>theorem signed_roundTrip {w : Nat} (hw : 0 &lt; w) (x : Int)
+    (lower : -2 ^ (w - 1) ≤ x) (upper : x &lt; 2 ^ (w - 1)) :
+    (BitVec.ofInt w x).toInt = x</code></pre></article>
+<article id="decl-FormalArithmetic.Word.signed_toInt" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.signed_toInt">FormalArithmetic.Word.signed_toInt</a></h3><div class="english-statement"><p>The unsigned interpretation is the base-two value. The signed
+interpretation subtracts the word modulus exactly when the high bit is set.</p></div><pre><code>theorem signed_toInt {w : Nat} (x : BitVec w) :
+    x.toInt = if x.msb then (x.toNat : Int) - 2 ^ w else (x.toNat : Int)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.signExtend_toInt" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.signExtend_toInt">FormalArithmetic.Word.signExtend_toInt</a></h3><div class="english-statement"><p>Repeating the sign bit when widening preserves the signed value.</p></div><pre><code>theorem signExtend_toInt {w v : Nat} (x : BitVec w) (h : w ≤ v) :
+    (x.signExtend v).toInt = x.toInt</code></pre></article>
+<article id="decl-FormalArithmetic.Word.unsigned_roundTrip" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.unsigned_roundTrip">FormalArithmetic.Word.unsigned_roundTrip</a></h3><div class="english-statement"><p>Unsigned encoding reduces modulo the word modulus. It retains
+each value already representable at this width.</p></div><pre><code>theorem unsigned_roundTrip (w x : Nat) (h : x &lt; 2 ^ w) :
+    (BitVec.ofNat w x).toNat = x</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter03.html"><summary>3. Logical Operations <span>(9)</span></summary><article id="decl-FormalArithmetic.Word.and_bits" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.and_bits">FormalArithmetic.Word.and_bits</a></h3><div class="english-statement"><p>Each bit of AND comes from the two corresponding bits,
+and extracting a slice commutes with AND.</p></div><pre><code>theorem and_bits {w : Nat} (x y : BitVec w) (i start len : Nat) :
+    (x &amp;&amp;&amp; y).getLsbD i = (x.getLsbD i &amp;&amp; y.getLsbD i) ∧
+      (x &amp;&amp;&amp; y).extractLsb&#x27; start len =
+        (x.extractLsb&#x27; start len &amp;&amp;&amp; y.extractLsb&#x27; start len)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.extractLsb&#x27;_not" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.extractLsb%27_not">FormalArithmetic.Word.extractLsb&#x27;_not</a></h3><div class="english-statement"><p>A slice that fits inside the source word commutes with complement.</p></div><pre><code>theorem extractLsb&#x27;_not {w : Nat} (x : BitVec w) (start len : Nat)
+    (h : start + len ≤ w) :
+    (~~~x).extractLsb&#x27; start len = ~~~(x.extractLsb&#x27; start len)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.not_toNat" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.not_toNat">FormalArithmetic.Word.not_toNat</a></h3><div class="english-statement"><p>The unsigned value of a complement is the distance to the
+all-ones word, whose unsigned value is <code>2^w - 1</code>.</p></div><pre><code>theorem not_toNat {w : Nat} (x : BitVec w) :
+    (~~~x).toNat = 2 ^ w - 1 - x.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Word.ofInt_and" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.ofInt_and">FormalArithmetic.Word.ofInt_and</a></h3><div class="english-statement"><p>Keeping the low bits of an integer AND gives the AND of
+the two low words.</p></div><pre><code>theorem ofInt_and (w : Nat) (x y : Int) :
+    BitVec.ofInt w (intAnd x y) = (BitVec.ofInt w x &amp;&amp;&amp; BitVec.ofInt w y)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.ofInt_not" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.ofInt_not">FormalArithmetic.Word.ofInt_not</a></h3><div class="english-statement"><p>Encoding the integer complement produces the word complement.</p></div><pre><code>theorem ofInt_not (w : Nat) (x : Int) :
+    BitVec.ofInt w (-x - 1) = ~~~(BitVec.ofInt w x)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.ofInt_or" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.ofInt_or">FormalArithmetic.Word.ofInt_or</a></h3><div class="english-statement"><p>Keeping the low bits of an integer OR gives the OR of
+the two low words.</p></div><pre><code>theorem ofInt_or (w : Nat) (x y : Int) :
+    BitVec.ofInt w (intOr x y) = (BitVec.ofInt w x ||| BitVec.ofInt w y)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.ofInt_xor" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.ofInt_xor">FormalArithmetic.Word.ofInt_xor</a></h3><div class="english-statement"><p>Keeping the low bits of an integer XOR gives the XOR of
+the two low words.</p></div><pre><code>theorem ofInt_xor (w : Nat) (x y : Int) :
+    BitVec.ofInt w (intXor x y) = (BitVec.ofInt w x ^^^ BitVec.ofInt w y)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.or_bits" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.or_bits">FormalArithmetic.Word.or_bits</a></h3><div class="english-statement"><p>Each bit of inclusive OR comes from the two corresponding
+bits, and extracting a slice commutes with it.</p></div><pre><code>theorem or_bits {w : Nat} (x y : BitVec w) (i start len : Nat) :
+    (x ||| y).getLsbD i = (x.getLsbD i || y.getLsbD i) ∧
+      (x ||| y).extractLsb&#x27; start len =
+        (x.extractLsb&#x27; start len ||| y.extractLsb&#x27; start len)</code></pre></article>
+<article id="decl-FormalArithmetic.Word.xor_bits" class="lemma-entry"><h3><a class="lemma-name" href="Chapter03.html#decl-FormalArithmetic.Word.xor_bits">FormalArithmetic.Word.xor_bits</a></h3><div class="english-statement"><p>Each bit of exclusive OR comes from the two corresponding
+bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_bits {w : Nat} (x y : BitVec w) (i start len : Nat) :
+    (x ^^^ y).getLsbD i = xor (x.getLsbD i) (y.getLsbD i) ∧
+      (x ^^^ y).extractLsb&#x27; start len =
+        (x.extractLsb&#x27; start len ^^^ y.extractLsb&#x27; start len)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter08.html"><summary>8. Addition <span>(3)</span></summary><article id="decl-FormalArithmetic.Add.addCarry_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addCarry_correct">FormalArithmetic.Add.addCarry_correct</a></h3><div class="english-statement"><p>The returned word and carry give the exact unsigned sum, treating the final carry
 as a bit at position <code>w</code>.</p></div><pre><code>theorem addCarry_correct {w : Nat} (x y : BitVec w) (cin : Bool) :
     x.toNat + y.toNat + cin.toNat =
       (addCarry x y cin).1.toNat + 2 ^ w * (addCarry x y cin).2.toNat</code></pre></article>
