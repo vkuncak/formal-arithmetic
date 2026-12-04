@@ -1,0 +1,6 @@
+# All three Python packages are vendored under textbook_assets/python.
+# No pip installation is required to run render_textbook.py.
+# These pins document the exact distributions used by the bundled renderer.
+Markdown==3.7
+python-markdown-math==0.8
+Pygments==2.21.0
