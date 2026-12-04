@@ -43,8 +43,8 @@ try:
 except ImportError as exc:
     raise SystemExit("Textbook dependency unavailable. Run: python3 -m pip install -r scripts/requirements-textbook.txt\n" + str(exc)) from exc
 
-RENDERER_VERSION = "1.4.0"
-BOOK_TITLE = "Jech Set Theory Formal Companion"
+RENDERER_VERSION = "1.5.0"
+BOOK_TITLE = "Formal Arithmetic"
 LEMMA_INDEX_PAGE = "lemma-index.html"
 
 NUMBERED_RESULT = re.compile(
@@ -52,7 +52,7 @@ NUMBERED_RESULT = re.compile(
     r"(?![\w(]|\.\d)")
 NUMBERED_LEMMA_OVERRIDES = "numbered-lemmas.json"
 SOURCE_LOCATION = re.compile(
-    r"Jech|Chapters?\s+\d+(?:\s*[–-]\s*\d+)?|(?:pp?\.\s*)?\d+(?:\s*[–-]\s*\d+)?", re.IGNORECASE)
+    r"Russinoff|Chapters?\s+\d+(?:\s*[–-]\s*\d+)?|(?:pp?\.\s*)?\d+(?:\s*[–-]\s*\d+)?", re.IGNORECASE)
 RESULT_LABEL = re.compile(r"^[ ]{0,3}(?:#{1,6}[ \t]+|\*\*)" + NUMBERED_RESULT.pattern, re.MULTILINE)
 CHAPTER_MANIFEST = re.compile(r"chapter([0-9]+)\.json")
 QUALIFIED_LEAN_NAME = re.compile(r"(?<![\w'.!?])(?:[^\W\d][\w'!?]*\.)+[^\W\d][\w'!?]*")
@@ -485,7 +485,7 @@ def protect_markdown_math(text: str) -> ProtectedMath:
     backtick = re.compile(BACKTICK_RE, re.DOTALL)
     tag_pattern = re.compile(r'''<!--.*?--\s*>|</?[A-Za-z][A-Za-z0-9:-]*(?:\s+(?:[^"'<>]|"[^"]*"|'[^']*')*)?\s*/?>''', re.DOTALL)
     environment = re.compile(r"\\begin\{([A-Za-z]+\*?)\}")
-    prefix = "JECHPROTECTEDMATH" + hashlib.sha256(text.encode()).hexdigest()[:16].upper() + "X"
+    prefix = "LEANPROTECTEDMATH" + hashlib.sha256(text.encode()).hexdigest()[:16].upper() + "X"
     while prefix in text:
         prefix += "X"
     counts = {"source": text.count("$"), "math": 0, "code": 0, "html": 0, "escaped": 0}
@@ -1453,7 +1453,7 @@ def make_html(manifest: dict, renderer: BookRenderer, body: str) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Jech literate Lean renderer {RENDERER_VERSION}">
+<meta name="generator" content="Formal Arithmetic literate Lean renderer {RENDERER_VERSION}">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>{title} — Chapter {chapter} · {BOOK_TITLE}</title>
 <style>{katex_css}</style>
@@ -1510,8 +1510,9 @@ def build(manifest_path: Path, output: Path, check: bool = False, strict: bool =
                       "missing_from_reader": sorted(expected - actual), "reader_only": sorted(actual - expected)}
         if strict and comparison["status"] != "passed":
             raise RenderError("Reader declarations do not match the passed compiled audit: " + json.dumps(comparison))
-    elif audit_path:
-        comparison = {"status": "unavailable", "path": str(audit_path)}
+    else:
+        if audit_path:
+            comparison = {"status": "unavailable", "path": str(audit_path)}
         if strict:
             raise RenderError("Strict mode requires the requested compiled audit report")
     if strict and missing_metadata:
@@ -1582,12 +1583,12 @@ def build(manifest_path: Path, output: Path, check: bool = False, strict: bool =
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", default="book/chapter01.json")
-    parser.add_argument("--output", default="book/Chapter01.html")
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--output", required=True)
     parser.add_argument("--report", help="Default: output filename with .render-report.json suffix")
     parser.add_argument("--check", action="store_true", help="Validate and report source coverage without writing HTML")
     parser.add_argument("--strict", action="store_true", help="Require declaration metadata and agreement with the compiled audit")
-    parser.add_argument("--audit-report", default="verification/audit-report.json")
+    parser.add_argument("--audit-report", help="Chapter-specific compiled audit view")
     args = parser.parse_args(argv)
     manifest = (PROJECT_ROOT / args.manifest).resolve()
     output = (PROJECT_ROOT / args.output).resolve()

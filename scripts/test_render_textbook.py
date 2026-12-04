@@ -61,7 +61,7 @@ class DataScript(HTMLParser):
 
 class LexerTests(unittest.TestCase):
     def parse(self, text):
-        return reader.parse_module("Jech/Test.lean", "Test chapter", text)
+        return reader.parse_module("FormalArithmetic/Test.lean", "Test chapter", text)
 
     def test_nested_comments_do_not_create_narrative(self):
         text = '''/- Ordinary /-! not narrative -/ /-- not metadata -/ -/
@@ -142,7 +142,7 @@ def third := s!"{{literal}} {(fun x => "/-- fake -/") 1}"
         self.assertEqual(len(module.declarations), 3)
 
     def test_formula_constructor_docs_stay_in_inductive_code(self):
-        text = '''namespace Jech
+        text = '''namespace FormalArithmetic
 /-- Formula metadata. -/
 inductive Formula where
   /-- Constructor documentation. -/
@@ -154,10 +154,10 @@ inductive Formula where
 /-- Theorem metadata. -/
 theorem simple : True := by
   trivial
-end Jech
+end FormalArithmetic
 '''
         module = self.parse(text)
-        self.assertEqual([d.qualified_name for d in module.declarations], ["Jech.Formula", "Jech.simple"])
+        self.assertEqual([d.qualified_name for d in module.declarations], ["FormalArithmetic.Formula", "FormalArithmetic.simple"])
         formula = module.declarations[0]
         self.assertEqual(len(formula.docs), 1)
         self.assertIn("Constructor documentation", text[formula.start:formula.end])
@@ -396,7 +396,7 @@ class BookTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(dir=tmp_parent)
         self.root = Path(self.tmp.name)
         (self.root / "book").mkdir()
-        (self.root / "Jech").mkdir()
+        (self.root / "FormalArithmetic").mkdir()
         self.source = '''namespace Test
 /-! Continuous prose with $x < y$.
 
@@ -414,9 +414,9 @@ theorem good : True := by trivial
 end Test
 #check Test.good
 '''
-        (self.root / "Jech/Test.lean").write_bytes(self.source.encode("utf-8"))
+        (self.root / "FormalArithmetic/Test.lean").write_bytes(self.source.encode("utf-8"))
         self.manifest = {"title": "Test <book>", "subtitle": "Readable prose", "chapter": "1",
-                         "modules": [{"path": "Jech/Test.lean", "title": "A test section"}]}
+                         "modules": [{"path": "FormalArithmetic/Test.lean", "title": "A test section"}]}
         self.path = self.root / "book/test.json"
         self.path.write_text(json.dumps(self.manifest))
 
@@ -434,7 +434,7 @@ end Test
         parser.feed(output.read_text())
         data = json.loads("".join(parser.parts))
         self.assertEqual(next(iter(data["files"].values()))["source"], self.source)
-        module = reader.parse_module("Jech/Test.lean", "Test", self.source)
+        module = reader.parse_module("FormalArithmetic/Test.lean", "Test", self.source)
         for decl in module.declarations:
             self.assertEqual(data["code"][decl.anchor + "-code"], self.source[decl.start:decl.end])
         self.assertFalse(parser.external_resources)
@@ -457,7 +457,7 @@ theorem good : True := by trivial
 def «quote"&name» : Nat := 1
 end Test
 '''
-        module = reader.parse_module("Jech/Test.lean", "A test", source)
+        module = reader.parse_module("FormalArithmetic/Test.lean", "A test", source)
         self.assertEqual([d.anchor for d in module.declarations],
                          ["decl-Test.good", 'decl-Test.quote"&name'])
         renderer = reader.BookRenderer([module])
@@ -471,7 +471,7 @@ end Test
         self.assertIn('id="decl-Test.quote&quot;&amp;name"', body)
 
     def test_chapter_build_links_numbered_results_and_lean_names(self):
-        (self.root / "Jech/Test.lean").write_text(r'''namespace Test
+        (self.root / "FormalArithmetic/Test.lean").write_text(r'''namespace Test
 /-!
 ## Definition 1.1 — an example
 
@@ -491,7 +491,7 @@ def via_other := Next.exported
 def quoted_mention := "Next.exported" -- Next.exported
 end Test
 ''', encoding="utf-8")
-        (self.root / "Jech/Next.lean").write_text('''namespace Next
+        (self.root / "FormalArithmetic/Next.lean").write_text('''namespace Next
 /-!
 **Lemma 2.1(i).** An example.
 
@@ -508,7 +508,7 @@ end Next
         for chapter, module in ((1, "Test"), (2, "Next")):
             manifest = self.root / "book" / f"chapter{chapter:02d}.json"
             spec = {**self.manifest, "chapter": str(chapter),
-                    "modules": [{"path": f"Jech/{module}.lean", "title": module}]}
+                    "modules": [{"path": f"FormalArithmetic/{module}.lean", "title": module}]}
             manifest.write_text(json.dumps(spec), encoding="utf-8")
         for chapter in (1, 2):
             page = f"Chapter{chapter:02d}.html"
@@ -544,7 +544,7 @@ end Next
                     self.assertEqual(ids.count(unquote(path.fragment)), 1, link)
 
     def test_lemma_previews_keep_direct_and_numbered_cross_chapter_links(self):
-        source = reader.parse_module("Jech/Here.lean", "Here", '''namespace Here
+        source = reader.parse_module("FormalArithmetic/Here.lean", "Here", '''namespace Here
 /-! See Lemma 2.1, `There.same`, `same`, and [the checked result](#decl-There.same).
 See [an external mention](https://example.com/#decl-There.same).
 <a href="#decl-Here.same" data-lemma="forged">the local result</a> -/
@@ -553,12 +553,12 @@ theorem same : True := by trivial
 theorem uses : True := There.same
 end Here
 ''')
-        target = reader.parse_module("Jech/There.lean", "There", '''namespace There
+        target = reader.parse_module("FormalArithmetic/There.lean", "There", '''namespace There
 /-! **Lemma 2.1.** The result. -/
-/-- **Source:** Jech, Lemma 2.1, auxiliary step.
+/-- **Source:** Russinoff, Lemma 2.1, auxiliary step.
 **Statement:** Only part of the result. -/
 theorem helper : True := by trivial
-/-- **Source:** Jech, Lemma 2.1. **Statement:** A **statement**, with $x$.
+/-- **Source:** Russinoff, Lemma 2.1. **Statement:** A **statement**, with $x$.
 **Proof:** Should never enter the preview. -/
 theorem same : True := by trivial
 end There
@@ -585,12 +585,12 @@ end There
         self.assertNotIn("Should never enter", json.dumps(previews))
 
     def test_compound_numbered_preview_preserves_original_prose_href(self):
-        source = reader.parse_module("Jech/Here.lean", "Here", "/-! See Lemma 2.2. -/")
-        target = reader.parse_module("Jech/There.lean", "There", '''namespace There
+        source = reader.parse_module("FormalArithmetic/Here.lean", "Here", "/-! See Lemma 2.2. -/")
+        target = reader.parse_module("FormalArithmetic/There.lean", "There", '''namespace There
 /-! **Lemma 2.2.** This result has two parts. -/
-/-- **Source:** Jech, Lemma 2.2, first part. **Statement:** The first part. -/
+/-- **Source:** Russinoff, Lemma 2.2, first part. **Statement:** The first part. -/
 theorem first : True := by trivial
-/-- **Source:** Jech, Lemma 2.2, second part. **Statement:** The second part. -/
+/-- **Source:** Russinoff, Lemma 2.2, second part. **Statement:** The second part. -/
 theorem second : True := by trivial
 end There
 ''')
@@ -658,7 +658,7 @@ The hiddenneedle follows from $a<b$.
 </details>
 -/
 '''
-        (self.root / "Jech/Test.lean").write_text(source)
+        (self.root / "FormalArithmetic/Test.lean").write_text(source)
         self.manifest["expected_exercises"] = ["1.1"]
         self.path.write_text(json.dumps(self.manifest))
         output = self.root / "proofs.html"
@@ -685,7 +685,7 @@ The hiddenneedle follows from $a<b$.
                     '## Exercise 1.1\n\n<details class="proof" markdown="1">\n<summary>Solution</summary>\n\n**Statement.** Hidden statements do not count.\n\n</details>',
                     "No exercise heading here."]
         for narrative in examples:
-            (self.root / "Jech/Test.lean").write_text(self.source + "\n/-!\n" + narrative + "\n-/\n")
+            (self.root / "FormalArithmetic/Test.lean").write_text(self.source + "\n/-!\n" + narrative + "\n-/\n")
             with self.subTest(narrative=narrative), self.assertRaises(reader.RenderError):
                 reader.build(self.path, self.root / "invalid.html", strict=True, audit_path=audit, project_root=self.root)
 
@@ -707,7 +707,7 @@ Its argument.
 </details>
 -/
 '''
-        (self.root / "Jech/Test.lean").write_text(source)
+        (self.root / "FormalArithmetic/Test.lean").write_text(source)
         self.manifest["expected_exercises"] = ["2.8(i)", "2.8(ii)"]
         self.path.write_text(json.dumps(self.manifest))
         report = reader.build(self.path, self.root / "parts.html", strict=True,
@@ -724,94 +724,26 @@ Its argument.
 
 
 class ActualChapterTests(unittest.TestCase):
-    def test_corollary_2_5_proof_previews_the_full_lemma_2_4(self):
-        manifest = reader.PROJECT_ROOT / "book/chapter02.json"
-        if not manifest.exists():
-            self.skipTest("Full chapter not present in this checkout")
+    def test_addition_page_explains_the_contract_and_exposes_the_lean_proof(self):
+        manifest = reader.PROJECT_ROOT / "book/chapter08.json"
         _, modules = reader.load_manifest(manifest)
-        page = reader.chapter_page(manifest)
-        # This match comes from the theorem's direct source citation, without an override.
-        renderer = reader.BookRenderer(modules, page=page)
+        renderer = reader.BookRenderer(modules, page=reader.chapter_page(manifest))
         body = renderer.render_body()
-        name = "Jech.Chapter02.increasing_ge_self"
-        href = renderer.references.result_href("Lemma 2.4", page)
-        self.assertTrue(href.startswith("#result-"))
-        self.assertIn(f'Apply <a href="{href}" data-lemma="{name}">Lemma 2.4</a> to an automorphism', body)
-        preview = renderer.references.lemma_previews(page)[name]
-        self.assertIn("Each member of a well-order is equal to or below its image", preview["statement"])
-        self.assertIn(": x = value f x ∨ r x (value f x)", preview["lean"])
-        self.assertNotIn(":= by", preview["lean"])
-
-    def test_every_actual_markdown_math_delimiter_preserves_its_payload(self):
-        manifest = reader.PROJECT_ROOT / "book/chapter01.json"
-        if not manifest.exists():
-            self.skipTest("Full chapter not present in this checkout")
-        _, modules = reader.load_manifest(manifest)
-        dollar_pattern = re.compile(r"(?<!\\)(\$\$|\$)(.+?)(?<!\\)\1(?!\$)", re.DOTALL)
-        markdown_dollars = code_dollars = 0
-        for module in modules:
-            for index, span in enumerate(module.spans):
-                if span.kind not in {"narrative", "metadata"}:
-                    code_dollars += module.source[span.start:span.end].count("$")
-                    continue
-                text = reader.comment_body(module.source, span)
-                markdown_dollars += text.count("$")
-                with self.subTest(module=module.path, span=index):
-                    rendered, _, _, stats = reader.render_markdown(text, module.anchor, collect=span.kind == "narrative",
-                                                                  context_id=f"{module.anchor}-{index}")
-                    inventory = reader.MathOutputInventory()
-                    inventory.feed(rendered)
-                    # This independent check is deliberately scoped to the actual
-                    # chapter, whose interpreted comments use only $ and $$ and
-                    # currently contain no escaped/code/HTML literal dollars.
-                    expected = [match.group(2) for match in dollar_pattern.finditer(text)]
-                    self.assertEqual([tex for _, tex in inventory.expressions], expected)
-                    self.assertEqual(sum(2 * len(match.group(1)) for match in dollar_pattern.finditer(text)), text.count("$"))
-                    self.assertEqual(stats["source_expression_count"], len(expected))
-                    self.assertEqual(stats["rendered_expression_count"], len(expected))
-        self.assertEqual(markdown_dollars + code_dollars, sum(module.source.count("$") for module in modules))
-
-    def test_all_fifteen_exercises_have_visible_statements_and_folded_solutions(self):
-        manifest = reader.PROJECT_ROOT / "book/chapter01.json"
-        if not manifest.exists():
-            self.skipTest("Full chapter not present in this checkout")
-        specification, modules = reader.load_manifest(manifest)
-        renderer = reader.BookRenderer(modules)
-        body = renderer.render_body()
-        self.assertEqual(set(specification["expected_exercises"]), {f"1.{number}" for number in range(1, 16)})
-        self.assertEqual(sorted(entry["number"] for entry in renderer.exercises), sorted(specification["expected_exercises"]))
-        self.assertTrue(all(entry["visible_statement_count"] and entry["solutions"] for entry in renderer.exercises))
-        self.assertTrue(all(entry["closed_by_default"] for entry in renderer.proofs))
-        self.assertNotRegex(body, r'<details[^>]*class="proof"[^>]*\bopen(?:[ =>])')
-
-    def test_authored_russell_link_resolves_to_exact_declaration(self):
-        manifest = reader.PROJECT_ROOT / "book/chapter01.json"
-        if not manifest.exists():
-            self.skipTest("Full chapter not present in this checkout")
-        _, modules = reader.load_manifest(manifest)
-        body = reader.BookRenderer(modules).render_body()
         parser = DataScript()
         parser.feed(body)
-        target = "decl-Jech.Chapter01.russell_no_set"
-        self.assertIn("#" + target, parser.links)
-        self.assertEqual(parser.ids.count(target), 1)
+        add = "FormalArithmetic.Add.addCarry_correct"
+        add_anchor = "decl-" + add
+        self.assertEqual(parser.ids.count(add_anchor), 1)
+        self.assertIn('data-tex="2^n"', body)
+        self.assertIn('class="formal-group"', body)
+        self.assertNotRegex(body, r'<details[^>]*class="formal-group"[^>]*\bopen(?:[ =>])')
+        self.assertTrue(renderer.proofs)
+        self.assertTrue(all(proof["closed_by_default"] for proof in renderer.proofs))
         self.assertTrue(all(link[1:] in parser.ids for link in parser.links if link.startswith("#")))
-
-    def test_all_actual_public_declarations_and_source_bytes(self):
-        manifest = reader.PROJECT_ROOT / "book/chapter01.json"
-        audit_path = reader.PROJECT_ROOT / "verification/audit-report.json"
-        if not manifest.exists() or not audit_path.exists():
-            self.skipTest("Full chapter and compiled audit not present in this checkout")
-        _, modules = reader.load_manifest(manifest)
-        public = {d.qualified_name for module in modules for d in module.declarations if not d.is_private}
-        expected = {d["name"] for d in json.loads(audit_path.read_text())["declarations"]}
-        self.assertEqual(public, expected)
-        for module in modules:
-            reconstructed = "".join(module.source[s.start:s.end] for s in module.spans)
-            self.assertEqual(reconstructed.encode(), module.source.encode())
-            for decl in module.declarations:
-                if not decl.is_private:
-                    self.assertTrue(decl.docs, decl.qualified_name)
+        preview = renderer.references.lemma_previews(renderer.page)[add]
+        self.assertIn("exact unsigned sum", preview["statement"])
+        self.assertIn("2 ^ w", preview["lean"])
+        self.assertNotIn(":= by", preview["lean"])
 
 
 if __name__ == "__main__":
