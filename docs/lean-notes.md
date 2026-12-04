@@ -205,7 +205,7 @@ preceding exponent interval. At precision one this gives neighbors $1/2$ and $2$
 
 ## Circuit diagrams and gate evaluation
 
-- **Display checked visual assets offline.** Narrative figure references resolve only to named local PNGs. The renderer embeds them as data URLs and still treats arbitrary image tags as inert text. The optional Graphviz script checks that every displayed prefix join combines adjacent intervals and that the last level covers every prefix.
+- **Display checked visual assets offline.** Narrative figure references resolve only to named local SVGs. The renderer embeds them as data URLs and still treats arbitrary image tags as inert text. The optional Graphviz script checks that every displayed prefix join combines adjacent intervals and that the last level covers every prefix.
 - **Preserve the tutorial in source.** Keep the explanation, alternate text, and trace of each small circuit in the corresponding Lean narrative. The diagram generator handles geometry, and the chapter manifest orders the text and the evaluator proofs.
 
 ## Lean observations from the circuit representations

@@ -1,0 +1,509 @@
+<svg width="601pt" height="233pt"
+ viewBox="0.00 0.00 600.50 233.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 215)">
+<title>model</title>
+<polygon fill="#f8fafc" stroke="transparent" points="-18,18 -18,-215 582.5,-215 582.5,18 -18,18"/>
+<!-- t0 -->
+<g id="node1" class="node">
+<title>t0</title>
+<path fill="#ffffff" stroke="transparent" d="M191,-197C191,-197 7,-197 7,-197 3.5,-197 0,-193.5 0,-190 0,-190 0,-183 0,-183 0,-179.5 3.5,-176 7,-176 7,-176 191,-176 191,-176 194.5,-176 198,-179.5 198,-183 198,-183 198,-190 198,-190 198,-193.5 194.5,-197 191,-197"/>
+<text text-anchor="middle" x="99" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">Bit pairs</text>
+</g>
+<!-- n0_0 -->
+<g id="node2" class="node">
+<title>n0_0</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="211" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="211" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">0</text>
+</g>
+<!-- n1_0 -->
+<g id="node11" class="node">
+<title>n1_0</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="211" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_0&#45;&gt;n1_0 -->
+<g id="edge1" class="edge">
+<title>n0_0&#45;&gt;n1_0</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M211,-175.85C211,-171.2 211,-165.62 211,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="213.45,-160.05 211,-153.05 208.55,-160.05 213.45,-160.05"/>
+</g>
+<!-- n1_1 -->
+<g id="node12" class="node">
+<title>n1_1</title>
+<ellipse fill="#087177" stroke="#203b59" cx="260" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_0&#45;&gt;n1_1 -->
+<g id="edge3" class="edge">
+<title>n0_0&#45;&gt;n1_1</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M219.09,-179.23C226.51,-172.57 237.65,-162.57 246.43,-154.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="248.49,-156.13 252.06,-149.63 245.21,-152.48 248.49,-156.13"/>
+</g>
+<!-- n0_1 -->
+<g id="node3" class="node">
+<title>n0_1</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="260" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="260" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">1</text>
+</g>
+<!-- n0_1&#45;&gt;n1_1 -->
+<g id="edge2" class="edge">
+<title>n0_1&#45;&gt;n1_1</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M260,-175.85C260,-171.2 260,-165.62 260,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="262.45,-160.05 260,-153.05 257.55,-160.05 262.45,-160.05"/>
+</g>
+<!-- n0_2 -->
+<g id="node4" class="node">
+<title>n0_2</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="309" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="309" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">2</text>
+</g>
+<!-- n1_2 -->
+<g id="node13" class="node">
+<title>n1_2</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="309" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_2&#45;&gt;n1_2 -->
+<g id="edge4" class="edge">
+<title>n0_2&#45;&gt;n1_2</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M309,-175.85C309,-171.2 309,-165.62 309,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="311.45,-160.05 309,-153.05 306.55,-160.05 311.45,-160.05"/>
+</g>
+<!-- n1_3 -->
+<g id="node14" class="node">
+<title>n1_3</title>
+<ellipse fill="#087177" stroke="#203b59" cx="358" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_2&#45;&gt;n1_3 -->
+<g id="edge6" class="edge">
+<title>n0_2&#45;&gt;n1_3</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M317.09,-179.23C324.51,-172.57 335.65,-162.57 344.43,-154.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="346.49,-156.13 350.06,-149.63 343.21,-152.48 346.49,-156.13"/>
+</g>
+<!-- n0_3 -->
+<g id="node5" class="node">
+<title>n0_3</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="358" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="358" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">3</text>
+</g>
+<!-- n0_3&#45;&gt;n1_3 -->
+<g id="edge5" class="edge">
+<title>n0_3&#45;&gt;n1_3</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M358,-175.85C358,-171.2 358,-165.62 358,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="360.45,-160.05 358,-153.05 355.55,-160.05 360.45,-160.05"/>
+</g>
+<!-- n0_4 -->
+<g id="node6" class="node">
+<title>n0_4</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="407" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="407" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">4</text>
+</g>
+<!-- n1_4 -->
+<g id="node15" class="node">
+<title>n1_4</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="407" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_4&#45;&gt;n1_4 -->
+<g id="edge7" class="edge">
+<title>n0_4&#45;&gt;n1_4</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M407,-175.85C407,-171.2 407,-165.62 407,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="409.45,-160.05 407,-153.05 404.55,-160.05 409.45,-160.05"/>
+</g>
+<!-- n1_5 -->
+<g id="node16" class="node">
+<title>n1_5</title>
+<ellipse fill="#087177" stroke="#203b59" cx="456" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_4&#45;&gt;n1_5 -->
+<g id="edge9" class="edge">
+<title>n0_4&#45;&gt;n1_5</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M415.09,-179.23C422.51,-172.57 433.65,-162.57 442.43,-154.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="444.49,-156.13 448.06,-149.63 441.21,-152.48 444.49,-156.13"/>
+</g>
+<!-- n0_5 -->
+<g id="node7" class="node">
+<title>n0_5</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="456" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="456" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">5</text>
+</g>
+<!-- n0_5&#45;&gt;n1_5 -->
+<g id="edge8" class="edge">
+<title>n0_5&#45;&gt;n1_5</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M456,-175.85C456,-171.2 456,-165.62 456,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="458.45,-160.05 456,-153.05 453.55,-160.05 458.45,-160.05"/>
+</g>
+<!-- n0_6 -->
+<g id="node8" class="node">
+<title>n0_6</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="505" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="505" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">6</text>
+</g>
+<!-- n1_6 -->
+<g id="node17" class="node">
+<title>n1_6</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="505" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_6&#45;&gt;n1_6 -->
+<g id="edge10" class="edge">
+<title>n0_6&#45;&gt;n1_6</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M505,-175.85C505,-171.2 505,-165.62 505,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="507.45,-160.05 505,-153.05 502.55,-160.05 507.45,-160.05"/>
+</g>
+<!-- n1_7 -->
+<g id="node18" class="node">
+<title>n1_7</title>
+<ellipse fill="#087177" stroke="#203b59" cx="554" cy="-142.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n0_6&#45;&gt;n1_7 -->
+<g id="edge12" class="edge">
+<title>n0_6&#45;&gt;n1_7</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M513.09,-179.23C520.51,-172.57 531.65,-162.57 540.43,-154.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="542.49,-156.13 546.06,-149.63 539.21,-152.48 542.49,-156.13"/>
+</g>
+<!-- n0_7 -->
+<g id="node9" class="node">
+<title>n0_7</title>
+<ellipse fill="#d9eef2" stroke="#203b59" cx="554" cy="-186.5" rx="10.5" ry="10.5"/>
+<text text-anchor="middle" x="554" y="-183.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">7</text>
+</g>
+<!-- n0_7&#45;&gt;n1_7 -->
+<g id="edge11" class="edge">
+<title>n0_7&#45;&gt;n1_7</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M554,-175.85C554,-171.2 554,-165.62 554,-160.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="556.45,-160.05 554,-153.05 551.55,-160.05 556.45,-160.05"/>
+</g>
+<!-- t1 -->
+<g id="node10" class="node">
+<title>t1</title>
+<path fill="#ffffff" stroke="transparent" d="M191,-153C191,-153 7,-153 7,-153 3.5,-153 0,-149.5 0,-146 0,-146 0,-139 0,-139 0,-135.5 3.5,-132 7,-132 7,-132 191,-132 191,-132 194.5,-132 198,-135.5 198,-139 198,-139 198,-146 198,-146 198,-149.5 194.5,-153 191,-153"/>
+<text text-anchor="middle" x="99" y="-139.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">Reduce 2&#45;bit blocks</text>
+</g>
+<!-- n2_0 -->
+<g id="node20" class="node">
+<title>n2_0</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="211" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_0&#45;&gt;n2_0 -->
+<g id="edge13" class="edge">
+<title>n1_0&#45;&gt;n2_0</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M211,-131.85C211,-127.2 211,-121.62 211,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="213.45,-116.05 211,-109.05 208.55,-116.05 213.45,-116.05"/>
+</g>
+<!-- n2_1 -->
+<g id="node21" class="node">
+<title>n2_1</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="260" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_1&#45;&gt;n2_1 -->
+<g id="edge14" class="edge">
+<title>n1_1&#45;&gt;n2_1</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M260,-131.85C260,-127.2 260,-121.62 260,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="262.45,-116.05 260,-109.05 257.55,-116.05 262.45,-116.05"/>
+</g>
+<!-- n2_3 -->
+<g id="node23" class="node">
+<title>n2_3</title>
+<ellipse fill="#087177" stroke="#203b59" cx="358" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_1&#45;&gt;n2_3 -->
+<g id="edge17" class="edge">
+<title>n1_1&#45;&gt;n2_3</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M269.75,-138.12C286.56,-130.58 321.13,-115.05 341.66,-105.84"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="342.9,-107.96 348.28,-102.86 340.9,-103.49 342.9,-107.96"/>
+</g>
+<!-- n2_2 -->
+<g id="node22" class="node">
+<title>n2_2</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="309" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_2&#45;&gt;n2_2 -->
+<g id="edge15" class="edge">
+<title>n1_2&#45;&gt;n2_2</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M309,-131.85C309,-127.2 309,-121.62 309,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="311.45,-116.05 309,-109.05 306.55,-116.05 311.45,-116.05"/>
+</g>
+<!-- n1_3&#45;&gt;n2_3 -->
+<g id="edge16" class="edge">
+<title>n1_3&#45;&gt;n2_3</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M358,-131.85C358,-127.2 358,-121.62 358,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="360.45,-116.05 358,-109.05 355.55,-116.05 360.45,-116.05"/>
+</g>
+<!-- n2_5 -->
+<g id="node25" class="node">
+<title>n2_5</title>
+<ellipse fill="#087177" stroke="#203b59" cx="456" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_3&#45;&gt;n2_5 -->
+<g id="edge20" class="edge">
+<title>n1_3&#45;&gt;n2_5</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M367.75,-138.12C384.56,-130.58 419.13,-115.05 439.66,-105.84"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="440.9,-107.96 446.28,-102.86 438.9,-103.49 440.9,-107.96"/>
+</g>
+<!-- n2_4 -->
+<g id="node24" class="node">
+<title>n2_4</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="407" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_4&#45;&gt;n2_4 -->
+<g id="edge18" class="edge">
+<title>n1_4&#45;&gt;n2_4</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M407,-131.85C407,-127.2 407,-121.62 407,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="409.45,-116.05 407,-109.05 404.55,-116.05 409.45,-116.05"/>
+</g>
+<!-- n1_5&#45;&gt;n2_5 -->
+<g id="edge19" class="edge">
+<title>n1_5&#45;&gt;n2_5</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M456,-131.85C456,-127.2 456,-121.62 456,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="458.45,-116.05 456,-109.05 453.55,-116.05 458.45,-116.05"/>
+</g>
+<!-- n2_7 -->
+<g id="node27" class="node">
+<title>n2_7</title>
+<ellipse fill="#087177" stroke="#203b59" cx="554" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_5&#45;&gt;n2_7 -->
+<g id="edge23" class="edge">
+<title>n1_5&#45;&gt;n2_7</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M465.75,-138.12C482.56,-130.58 517.13,-115.05 537.66,-105.84"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="538.9,-107.96 544.28,-102.86 536.9,-103.49 538.9,-107.96"/>
+</g>
+<!-- n2_6 -->
+<g id="node26" class="node">
+<title>n2_6</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="505" cy="-98.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n1_6&#45;&gt;n2_6 -->
+<g id="edge21" class="edge">
+<title>n1_6&#45;&gt;n2_6</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M505,-131.85C505,-127.2 505,-121.62 505,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="507.45,-116.05 505,-109.05 502.55,-116.05 507.45,-116.05"/>
+</g>
+<!-- n1_7&#45;&gt;n2_7 -->
+<g id="edge22" class="edge">
+<title>n1_7&#45;&gt;n2_7</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M554,-131.85C554,-127.2 554,-121.62 554,-116.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="556.45,-116.05 554,-109.05 551.55,-116.05 556.45,-116.05"/>
+</g>
+<!-- t2 -->
+<g id="node19" class="node">
+<title>t2</title>
+<path fill="#ffffff" stroke="transparent" d="M191,-109C191,-109 7,-109 7,-109 3.5,-109 0,-105.5 0,-102 0,-102 0,-95 0,-95 0,-91.5 3.5,-88 7,-88 7,-88 191,-88 191,-88 194.5,-88 198,-91.5 198,-95 198,-95 198,-102 198,-102 198,-105.5 194.5,-109 191,-109"/>
+<text text-anchor="middle" x="99" y="-95.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">Join endpoints 2 apart</text>
+</g>
+<!-- n3_0 -->
+<g id="node29" class="node">
+<title>n3_0</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="211" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_0&#45;&gt;n3_0 -->
+<g id="edge24" class="edge">
+<title>n2_0&#45;&gt;n3_0</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M211,-87.85C211,-83.2 211,-77.62 211,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="213.45,-72.05 211,-65.05 208.55,-72.05 213.45,-72.05"/>
+</g>
+<!-- n3_1 -->
+<g id="node30" class="node">
+<title>n3_1</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="260" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_1&#45;&gt;n3_1 -->
+<g id="edge25" class="edge">
+<title>n2_1&#45;&gt;n3_1</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M260,-87.85C260,-83.2 260,-77.62 260,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="262.45,-72.05 260,-65.05 257.55,-72.05 262.45,-72.05"/>
+</g>
+<!-- n3_5 -->
+<g id="node34" class="node">
+<title>n3_5</title>
+<ellipse fill="#087177" stroke="#203b59" cx="456" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_1&#45;&gt;n3_5 -->
+<g id="edge30" class="edge">
+<title>n2_1&#45;&gt;n3_5</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M270.26,-96.2C301.87,-89.1 398.01,-67.52 438.12,-58.51"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="439.07,-60.81 445.36,-56.89 438,-56.03 439.07,-60.81"/>
+</g>
+<!-- n3_2 -->
+<g id="node31" class="node">
+<title>n3_2</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="309" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_2&#45;&gt;n3_2 -->
+<g id="edge26" class="edge">
+<title>n2_2&#45;&gt;n3_2</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M309,-87.85C309,-83.2 309,-77.62 309,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="311.45,-72.05 309,-65.05 306.55,-72.05 311.45,-72.05"/>
+</g>
+<!-- n3_3 -->
+<g id="node32" class="node">
+<title>n3_3</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="358" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_3&#45;&gt;n3_3 -->
+<g id="edge27" class="edge">
+<title>n2_3&#45;&gt;n3_3</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M358,-87.85C358,-83.2 358,-77.62 358,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="360.45,-72.05 358,-65.05 355.55,-72.05 360.45,-72.05"/>
+</g>
+<!-- n3_7 -->
+<g id="node36" class="node">
+<title>n3_7</title>
+<ellipse fill="#087177" stroke="#203b59" cx="554" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_3&#45;&gt;n3_7 -->
+<g id="edge33" class="edge">
+<title>n2_3&#45;&gt;n3_7</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M368.26,-96.2C399.87,-89.1 496.01,-67.52 536.12,-58.51"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="537.07,-60.81 543.36,-56.89 536,-56.03 537.07,-60.81"/>
+</g>
+<!-- n3_4 -->
+<g id="node33" class="node">
+<title>n3_4</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="407" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_4&#45;&gt;n3_4 -->
+<g id="edge28" class="edge">
+<title>n2_4&#45;&gt;n3_4</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M407,-87.85C407,-83.2 407,-77.62 407,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="409.45,-72.05 407,-65.05 404.55,-72.05 409.45,-72.05"/>
+</g>
+<!-- n2_5&#45;&gt;n3_5 -->
+<g id="edge29" class="edge">
+<title>n2_5&#45;&gt;n3_5</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M456,-87.85C456,-83.2 456,-77.62 456,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="458.45,-72.05 456,-65.05 453.55,-72.05 458.45,-72.05"/>
+</g>
+<!-- n3_6 -->
+<g id="node35" class="node">
+<title>n3_6</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="505" cy="-54.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n2_6&#45;&gt;n3_6 -->
+<g id="edge31" class="edge">
+<title>n2_6&#45;&gt;n3_6</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M505,-87.85C505,-83.2 505,-77.62 505,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="507.45,-72.05 505,-65.05 502.55,-72.05 507.45,-72.05"/>
+</g>
+<!-- n2_7&#45;&gt;n3_7 -->
+<g id="edge32" class="edge">
+<title>n2_7&#45;&gt;n3_7</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M554,-87.85C554,-83.2 554,-77.62 554,-72.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="556.45,-72.05 554,-65.05 551.55,-72.05 556.45,-72.05"/>
+</g>
+<!-- t3 -->
+<g id="node28" class="node">
+<title>t3</title>
+<path fill="#ffffff" stroke="transparent" d="M191,-65C191,-65 7,-65 7,-65 3.5,-65 0,-61.5 0,-58 0,-58 0,-51 0,-51 0,-47.5 3.5,-44 7,-44 7,-44 191,-44 191,-44 194.5,-44 198,-47.5 198,-51 198,-51 198,-58 198,-58 198,-61.5 194.5,-65 191,-65"/>
+<text text-anchor="middle" x="99" y="-51.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">Join endpoints 4 apart</text>
+</g>
+<!-- n4_0 -->
+<g id="node38" class="node">
+<title>n4_0</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="211" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_0&#45;&gt;n4_0 -->
+<g id="edge34" class="edge">
+<title>n3_0&#45;&gt;n4_0</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M211,-43.85C211,-39.2 211,-33.62 211,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="213.45,-28.05 211,-21.05 208.55,-28.05 213.45,-28.05"/>
+</g>
+<!-- n4_1 -->
+<g id="node39" class="node">
+<title>n4_1</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="260" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_1&#45;&gt;n4_1 -->
+<g id="edge35" class="edge">
+<title>n3_1&#45;&gt;n4_1</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M260,-43.85C260,-39.2 260,-33.62 260,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="262.45,-28.05 260,-21.05 257.55,-28.05 262.45,-28.05"/>
+</g>
+<!-- n4_2 -->
+<g id="node40" class="node">
+<title>n4_2</title>
+<ellipse fill="#087177" stroke="#203b59" cx="309" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_1&#45;&gt;n4_2 -->
+<g id="edge37" class="edge">
+<title>n3_1&#45;&gt;n4_2</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M268.09,-47.23C275.51,-40.57 286.65,-30.57 295.43,-22.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="297.49,-24.13 301.06,-17.63 294.21,-20.48 297.49,-24.13"/>
+</g>
+<!-- n3_2&#45;&gt;n4_2 -->
+<g id="edge36" class="edge">
+<title>n3_2&#45;&gt;n4_2</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M309,-43.85C309,-39.2 309,-33.62 309,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="311.45,-28.05 309,-21.05 306.55,-28.05 311.45,-28.05"/>
+</g>
+<!-- n4_3 -->
+<g id="node41" class="node">
+<title>n4_3</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="358" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_3&#45;&gt;n4_3 -->
+<g id="edge38" class="edge">
+<title>n3_3&#45;&gt;n4_3</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M358,-43.85C358,-39.2 358,-33.62 358,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="360.45,-28.05 358,-21.05 355.55,-28.05 360.45,-28.05"/>
+</g>
+<!-- n4_4 -->
+<g id="node42" class="node">
+<title>n4_4</title>
+<ellipse fill="#087177" stroke="#203b59" cx="407" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_3&#45;&gt;n4_4 -->
+<g id="edge40" class="edge">
+<title>n3_3&#45;&gt;n4_4</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M366.09,-47.23C373.51,-40.57 384.65,-30.57 393.43,-22.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="395.49,-24.13 399.06,-17.63 392.21,-20.48 395.49,-24.13"/>
+</g>
+<!-- n3_4&#45;&gt;n4_4 -->
+<g id="edge39" class="edge">
+<title>n3_4&#45;&gt;n4_4</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M407,-43.85C407,-39.2 407,-33.62 407,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="409.45,-28.05 407,-21.05 404.55,-28.05 409.45,-28.05"/>
+</g>
+<!-- n4_5 -->
+<g id="node43" class="node">
+<title>n4_5</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="456" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_5&#45;&gt;n4_5 -->
+<g id="edge41" class="edge">
+<title>n3_5&#45;&gt;n4_5</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M456,-43.85C456,-39.2 456,-33.62 456,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="458.45,-28.05 456,-21.05 453.55,-28.05 458.45,-28.05"/>
+</g>
+<!-- n4_6 -->
+<g id="node44" class="node">
+<title>n4_6</title>
+<ellipse fill="#087177" stroke="#203b59" cx="505" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_5&#45;&gt;n4_6 -->
+<g id="edge43" class="edge">
+<title>n3_5&#45;&gt;n4_6</title>
+<path fill="none" stroke="#9a3412" stroke-width="2" d="M464.09,-47.23C471.51,-40.57 482.65,-30.57 491.43,-22.68"/>
+<polygon fill="#9a3412" stroke="#9a3412" stroke-width="2" points="493.49,-24.13 497.06,-17.63 490.21,-20.48 493.49,-24.13"/>
+</g>
+<!-- n3_6&#45;&gt;n4_6 -->
+<g id="edge42" class="edge">
+<title>n3_6&#45;&gt;n4_6</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M505,-43.85C505,-39.2 505,-33.62 505,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="507.45,-28.05 505,-21.05 502.55,-28.05 507.45,-28.05"/>
+</g>
+<!-- n4_7 -->
+<g id="node45" class="node">
+<title>n4_7</title>
+<ellipse fill="#f8fafc" stroke="#203b59" cx="554" cy="-10.5" rx="10.5" ry="10.5"/>
+</g>
+<!-- n3_7&#45;&gt;n4_7 -->
+<g id="edge44" class="edge">
+<title>n3_7&#45;&gt;n4_7</title>
+<path fill="none" stroke="#526c87" stroke-width="1.3" d="M554,-43.85C554,-39.2 554,-33.62 554,-28.37"/>
+<polygon fill="#526c87" stroke="#526c87" stroke-width="1.3" points="556.45,-28.05 554,-21.05 551.55,-28.05 556.45,-28.05"/>
+</g>
+<!-- t4 -->
+<g id="node37" class="node">
+<title>t4</title>
+<path fill="#ffffff" stroke="transparent" d="M191,-21C191,-21 7,-21 7,-21 3.5,-21 0,-17.5 0,-14 0,-14 0,-7 0,-7 0,-3.5 3.5,0 7,0 7,0 191,0 191,0 194.5,0 198,-3.5 198,-7 198,-7 198,-14 198,-14 198,-17.5 194.5,-21 191,-21"/>
+<text text-anchor="middle" x="99" y="-7.4" font-family="DejaVu Sans" font-size="12.00" fill="#102b49">Distribute across 1 bit</text>
+</g>
+</g>
+</svg>

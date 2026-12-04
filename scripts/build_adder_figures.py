@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the Chapter 8 PNGs with Graphviz dot and neato.
+"""Rebuild the Chapter 8 SVGs with Graphviz dot and neato.
 
 The chapter renderer embeds the checked images. A reader build needs only
 Python and the existing renderer dependencies.
@@ -12,7 +12,7 @@ import subprocess
 
 FIGURES = Path(__file__).resolve().parents[1] / "book" / "figures"
 GRAPH = """
-graph [bgcolor="#f8fafc", pad=0.25, dpi=180, fontname="DejaVu Sans", fontsize=12];
+graph [bgcolor="#f8fafc", pad=0.25, fontname="DejaVu Sans", fontsize=12];
 node [shape=box, style="rounded,filled", color="#203b59", fillcolor="#ffffff",
       fontcolor="#102b49", fontname="DejaVu Sans", fontsize=12, margin="0.12,0.08"];
 edge [color="#526c87", penwidth=1.3, arrowsize=0.7, fontname="DejaVu Sans", fontsize=11];
@@ -140,19 +140,20 @@ def prefix_graph(width: int, stages: list[tuple[str, list[int | None]]]) -> str:
     return "\n".join(lines)
 
 
-def write_png(name: str, graph: str, layout: str = "dot") -> None:
-    command = [layout, "-Tpng"] if layout == "dot" else [layout, "-n2", "-Tpng"]
-    png = subprocess.run(command, input=f"digraph model {{\n{GRAPH}\n{graph}\n}}".encode(),
+def write_svg(name: str, graph: str, layout: str = "dot") -> None:
+    command = [layout, "-Tsvg"] if layout == "dot" else [layout, "-n2", "-Tsvg"]
+    document = subprocess.run(command, input=f"digraph model {{\n{GRAPH}\n{graph}\n}}".encode(),
                          check=True, stdout=subprocess.PIPE).stdout
-    (FIGURES / f"{name}.png").write_bytes(png)
+    root = document.index(b"<svg ")
+    (FIGURES / f"{name}.svg").write_bytes(document[root:])
 
 
 def main() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
-    write_png("half-adder", HALF_ADDER)
-    write_png("full-adder", FULL_ADDER)
-    write_png("ripple-2", RIPPLE)
-    write_png("carry-save-2", CARRY_SAVE)
+    write_svg("half-adder", HALF_ADDER)
+    write_svg("full-adder", FULL_ADDER)
+    write_svg("ripple-2", RIPPLE)
+    write_svg("carry-save-2", CARRY_SAVE)
     for name, depth, reductions in [
         ("lookahead", 1, 0),
         ("ladner-fischer", 2, 0),
@@ -163,7 +164,7 @@ def main() -> None:
         width = 2**depth
         stages = prefix_stages(name, depth, reductions)
         check_prefix_layout(width, stages)
-        write_png(f"{name}-{width}", prefix_graph(width, stages), "neato")
+        write_svg(f"{name}-{width}", prefix_graph(width, stages), "neato")
 
 
 if __name__ == "__main__":
