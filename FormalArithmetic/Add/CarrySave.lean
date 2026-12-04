@@ -1,0 +1,78 @@
+import FormalArithmetic.Add.Ripple
+
+/-!
+# Carry-save compression
+
+Suppose three unsigned words of width $w$ need to be added. A 3:2 compressor
+reduces these inputs to two words by applying a full adder independently
+in each bit position. At column $i$, the parity of the three inputs is
+written to the sum word. The carry is written to position $i$ of a
+separate word and accounts for twice the weight of that position.
+
+If the result is a pair $(s,c)$, its value is $s+2c$, interpreting both
+words as natural numbers. Keeping $c$ unshifted preserves the carry from
+the top column. To realize the factor of two with a shift, widen the carry
+word before shifting.
+-/
+
+namespace FormalArithmetic.Add
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.4 and Lemma 8.7.
+**Definition:** Compress three equal-width words to a sum word and an unshifted carry word.
+**Rationale:** Each column emits parity and majority independently.
+**Formalization:** Apply XOR for the sum and pairwise AND followed by OR for the carry. -/
+def compress3 {w : Nat} (x y z : BitVec w) : BitVec w × BitVec w :=
+  (x ^^^ y ^^^ z, (x &&& y) ||| (x &&& z) ||| (y &&& z))
+
+/-!
+## A four-bit example
+
+Compressing `1101₂`, `1011₂`, and `0100₂` gives sum `0010₂` and carry
+`1101₂`. The three input values add to $13+11+4=28$. The two output
+values recover that total as $2+2\cdot13=28$.
+Shifting the carry word as a four-bit word would produce `1010₂` and
+lose the contribution of the top carry.
+
+This command prints `(0x2#4, 0xd#4)`.
+
+```lean
+import FormalArithmetic.Add.CarrySave
+
+#eval FormalArithmetic.Add.compress3 (0b1101 : BitVec 4) 0b1011 0b0100
+```
+
+## Why the two outputs have the same total
+
+For width zero all words have value zero. For the induction step, add a
+most significant column to each operand. The XOR, AND, and OR operations
+act on that column independently of the lower word. Apply
+`fullAdder_correct` to its three bits, multiply that equation by the
+column weight, and add it to the identity for the lower words. This
+gives `compress3_correct`, the weighted-sum identity at every width.
+-/
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Lemma 8.7.
+**Statement:** The unsigned inputs sum to the output sum word plus twice the carry word.
+**Proof:** Induct on width, using the full-adder equation for each new high bit.
+**Formalization:** Use `Nat` for the exact total and include width zero. -/
+theorem compress3_correct {w : Nat} (x y z : BitVec w) :
+    x.toNat + y.toNat + z.toNat =
+      (compress3 x y z).1.toNat + 2 * (compress3 x y z).2.toNat := by
+  induction w with
+  | zero =>
+    simp only [BitVec.toNat_zero_length, Nat.add_zero, Nat.mul_zero]
+  | succ w ih =>
+    have split (u : BitVec (w + 1)) :
+        u = BitVec.cons (u.getLsbD w) (u.setWidth w) := by
+      simpa only [BitVec.setWidth_eq] using BitVec.setWidth_succ (i := w) u
+    have low := ih (x.setWidth w) (y.setWidth w) (z.setWidth w)
+    have high := fullAdder_correct (x.getLsbD w) (y.getLsbD w) (z.getLsbD w)
+    have weighted := congrArg (fun value : Nat => value * 2 ^ w) high
+    rw [split x, split y, split z]
+    simp only [fullAdder, Nat.add_mul, Nat.mul_assoc] at weighted
+    simp only [compress3] at low
+    simp only [compress3, BitVec.cons_or_cons, BitVec.cons_and_cons, BitVec.cons_xor_cons,
+      BitVec.toNat_cons', Nat.shiftLeft_eq, Nat.mul_add]
+    omega
+
+end FormalArithmetic.Add
