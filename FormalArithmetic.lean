@@ -17,3 +17,9 @@ import FormalArithmetic.Float.PrecisionRounding
 import FormalArithmetic.Float.WordRounding
 import FormalArithmetic.Float.OddRounding
 import FormalArithmetic.Float.InjectedRounding
+import FormalArithmetic.Add.UnorderedLZA
+import FormalArithmetic.Mul.Recoding
+import FormalArithmetic.Mul.CorrectedRows
+import FormalArithmetic.Mul.PartialProducts
+import FormalArithmetic.Mul.SignedCorrectedRows
+import FormalArithmetic.Mul.CorrectedMultiplier

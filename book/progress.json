@@ -171,9 +171,9 @@
     {
       "chapter": 8,
       "title": "Addition",
-      "status": "in_progress",
+      "status": "completed",
       "manifest": "book/chapter08.json",
-      "summary": "Verified carry-save, ripple, lookahead, and parallel-prefix addition, with trailing-zero, aligned and known-order leading-zero prediction, and a leading-zero counter.",
+      "summary": "Verified carry-save, ripple, lookahead, and parallel-prefix addition, with trailing-zero prediction, three leading-zero anticipators, and a leading-zero counter.",
       "completed_items": [
         {
           "title": "One-bit full adder",
@@ -223,16 +223,21 @@
             "FormalArithmetic.Add.leadingZeroTree_correct",
             "FormalArithmetic.Add.leadingZeroTree_rightPad"
           ]
+        },
+        {
+          "title": "Leading-zero anticipation with unknown operand order",
+          "theorems": [
+            "FormalArithmetic.Add.unorderedSumPredictor_cancellation",
+            "FormalArithmetic.Add.unorderedSumPredictor_correct"
+          ]
         }
       ],
-      "pending_items": [
-        "Leading-zero anticipation with unknown operand order"
-      ]
+      "pending_items": []
     },
     {
       "chapter": 9,
       "title": "Multiplication",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Booth digits and multiplier reconstruction",
@@ -243,14 +248,40 @@
             "FormalArithmetic.Mul.radix4_unsigned",
             "FormalArithmetic.Mul.radix8_unsigned"
           ]
+        },
+        {
+          "title": "Signed and unsigned partial-product datapaths",
+          "theorems": [
+            "FormalArithmetic.Mul.multiplySigned4_full",
+            "FormalArithmetic.Mul.multiplyUnsigned4_correct",
+            "FormalArithmetic.Mul.multiplyUnsigned8_correct",
+            "FormalArithmetic.Mul.correctedUnsignedRows_correct"
+          ]
+        },
+        {
+          "title": "Carry-save and statically encoded multiplier arrays",
+          "theorems": [
+            "FormalArithmetic.Mul.carrySave_digits_correct",
+            "FormalArithmetic.Mul.staticCodeWord_correct",
+            "FormalArithmetic.Mul.correctedCarrySaveRows_correct",
+            "FormalArithmetic.Mul.correctedStaticRows_correct",
+            "FormalArithmetic.Mul.multiplyCarrySave_correct",
+            "FormalArithmetic.Mul.multiplyStatic_correct"
+          ]
+        },
+        {
+          "title": "Source-specific injected correction layouts for signed radix-4 and unsigned radix-8",
+          "theorems": [
+            "FormalArithmetic.Mul.correctedSignedRows_correct",
+            "FormalArithmetic.Mul.correctedRadix8Rows_unsigned",
+            "FormalArithmetic.Mul.correctedMultiplySigned4_correct",
+            "FormalArithmetic.Mul.correctedMultiplyUnsigned8_correct"
+          ]
         }
       ],
-      "pending_items": [
-        "Signed and unsigned partial-product arrays",
-        "Carry-save and statically encoded multiplier arrays"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter09.json",
-      "summary": "Radix-2, radix-4, and radix-8 Booth digits reconstruct signed and unsigned multipliers."
+      "summary": "Verified Booth, carry-save, and statically encoded products, source correction layouts, and compression to the final signed or unsigned result."
     },
     {
       "chapter": 10,
