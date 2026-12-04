@@ -176,6 +176,14 @@
       "summary": "Self-contained tutorials and small circuit diagrams, with gate-level evaluation theorems for the adders and verified zero predictors and counting.",
       "completed_items": [
         {
+          "title": "Half adders",
+          "theorems": [
+            "FormalArithmetic.Add.halfAdder_correct",
+            "FormalArithmetic.Add.halfAdderWord_correct",
+            "FormalArithmetic.Add.Circuit.halfAdder_eval"
+          ]
+        },
+        {
           "title": "One-bit full adder",
           "theorems": [
             "FormalArithmetic.Add.fullAdder_correct"

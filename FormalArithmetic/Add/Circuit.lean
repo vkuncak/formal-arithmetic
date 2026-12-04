@@ -52,6 +52,21 @@ def Gate.eval (values : Input → Bool) : Gate → Bool
   | .or a b => Gate.eval values a || Gate.eval values b
   | .xor a b => Bool.xor (Gate.eval values a) (Gate.eval values b)
 
+/-- **Source:** Russinoff, Chapter 8, Figure 8.1.
+**Definition:** Build a half-adder cell from two input wires.
+**Rationale:** The XOR and AND gates provide both output bits.
+**Formalization:** Return the sum wire and then the carry wire. -/
+def halfAdder (a b : Gate) : Gate × Gate := (.xor a b, .and a b)
+
+/-- **Source:** Russinoff, Chapter 8, Lemma 8.1.
+**Statement:** Evaluating the half-adder gates yields the arithmetic half-adder outputs.
+**Proof:** Both sides evaluate the same two Boolean operations.
+**Formalization:** The primary inputs may have any assignment. -/
+theorem halfAdder_eval (values : Input → Bool) (a b : Gate) :
+    let (sum, carry) := halfAdder a b
+    (Gate.eval values sum, Gate.eval values carry) = Add.halfAdder (Gate.eval values a) (Gate.eval values b) :=
+  rfl
+
 /-- **Source:** Russinoff, Chapter 8, Figure 8.3.
 **Definition:** Build a full-adder cell on three input wires.
 **Rationale:** The sum is parity and the carry is majority.

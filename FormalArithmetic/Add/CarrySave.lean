@@ -86,4 +86,19 @@ theorem compress3_correct {w : Nat} (x y z : BitVec w) :
       BitVec.toNat_cons', Nat.shiftLeft_eq, Nat.mul_add]
     omega
 
+/-- **Source:** Russinoff, Chapter 8, Figure 8.2.
+**Definition:** Apply a half adder independently at each word position.
+**Rationale:** Carry and sum bits remain in separate words until another stage uses them.
+**Formalization:** The two result words are propagate and generate in that order. -/
+def halfAdderWord {w : Nat} (x y : BitVec w) : BitVec w × BitVec w :=
+  (x ^^^ y, x &&& y)
+
+/-- **Source:** Russinoff, Chapter 8, Lemma 8.2 on unsigned words.
+**Statement:** The weighted half-adder words equal the exact sum of the inputs.
+**Proof:** Specialize the compressor theorem to a zero third word.
+**Formalization:** The carry word retains its high bit, including when the exact sum exceeds the input width. -/
+theorem halfAdderWord_correct {w : Nat} (x y : BitVec w) :
+    x.toNat + y.toNat = (halfAdderWord x y).1.toNat + 2 * (halfAdderWord x y).2.toNat := by
+  simpa [compress3, halfAdderWord] using compress3_correct x y (0 : BitVec w)
+
 end FormalArithmetic.Add

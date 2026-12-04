@@ -8,7 +8,36 @@ An unsigned word of width $w$ contains bits numbered $0$ through $w-1$.
 Bit $i$ contributes $2^i$ when it is set. The sum of two words and an
 incoming carry bit can require $w+1$ bits. We return the low $w$ bits
 together with the last carry, which has weight $2^w$.
+-/
 
+namespace FormalArithmetic.Add
+
+/-!
+## Half adders
+
+With two input bits and no incoming carry, XOR directly supplies the
+low bit, and AND supplies the bit of weight two. This two-gate circuit
+is a half adder. The full adder uses two half adders. The first adds $x$ and $y$. The second adds their low
+bit to the carry-in. An OR combines their carry outputs.
+
+![One-bit half adder. Both inputs feed an XOR for the sum and an AND for the carry.](reader-figure:half-adder)
+-/
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.1.
+**Definition:** Compute the low bit and carry of the sum of two bits.
+**Rationale:** XOR gives the sum bit and AND detects the total of two.
+**Formalization:** Return the low bit first and then the carry of weight two. -/
+def halfAdder (x y : Bool) : Bool × Bool := (xor x y, x && y)
+
+/-- **Source:** Russinoff, Chapter 8, Lemma 8.1.
+**Statement:** The weighted half-adder outputs equal the exact total of the inputs.
+**Proof:** Check the four Boolean input pairs.
+**Formalization:** Interpret bits as natural numbers. -/
+theorem halfAdder_correct (x y : Bool) :
+    x.toNat + y.toNat = (halfAdder x y).1.toNat + 2 * (halfAdder x y).2.toNat := by
+  cases x <;> cases y <;> rfl
+
+/-!
 ## One column
 
 A wire carries either 0 or 1. AND is 1 when both inputs are 1.
@@ -33,8 +62,6 @@ $yc_{\mathrm{in}}$. The last term printed in Lemma 8.6 repeats the second
 input. Taking $(x,y,c_{\mathrm{in}})=(0,1,0)$ exposes the difference
 because the only set bit should appear in the sum.
 -/
-
-namespace FormalArithmetic.Add
 
 /-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.3 and Lemma 8.6.
 **Definition:** Compute the sum and outgoing carry of three bits.

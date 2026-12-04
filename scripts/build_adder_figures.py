@@ -18,6 +18,14 @@ node [shape=box, style="rounded,filled", color="#203b59", fillcolor="#ffffff",
 edge [color="#526c87", penwidth=1.3, arrowsize=0.7, fontname="DejaVu Sans", fontsize=11];
 """
 
+HALF_ADDER = """
+rankdir=TB;
+{rank=same; x [label="x"]; y [label="y"];}
+{rank=same; p [label="XOR", fillcolor="#d9eef2"]; g [label="AND", fillcolor="#d9eef2"];}
+{rank=same; sum [label="sum  weight 1"]; carry [label="carry  weight 2"];}
+x -> p; y -> p; x -> g; y -> g; p -> sum; g -> carry;
+"""
+
 FULL_ADDER = """
 rankdir=TB;
 {rank=same; x [label="x"]; y [label="y"]; cin [label="c in"];}
@@ -141,6 +149,7 @@ def write_png(name: str, graph: str, layout: str = "dot") -> None:
 
 def main() -> None:
     FIGURES.mkdir(parents=True, exist_ok=True)
+    write_png("half-adder", HALF_ADDER)
     write_png("full-adder", FULL_ADDER)
     write_png("ripple-2", RIPPLE)
     write_png("carry-save-2", CARRY_SAVE)
