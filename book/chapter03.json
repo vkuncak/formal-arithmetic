@@ -1,0 +1,11 @@
+{
+  "chapter": "3",
+  "title": "Logical Operations",
+  "subtitle": "Boolean operations on words and integers (§§3.1–3.2)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Word/Logical.lean",
+      "title": "Bitwise operations and their interpretation on integers"
+    }
+  ]
+}
