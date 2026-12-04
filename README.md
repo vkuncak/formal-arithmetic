@@ -4,7 +4,7 @@ An executable Lean 4 companion to the arithmetic algorithms in Chapters 1–11 o
 
 ## Verify and read
 
-Open [`book/html/index.html`](book/html/index.html) in a browser from your checkout to read the committed checkpoint offline. The index links to the chapter pages, worked examples, and proofs.
+Open [`book/html/index.html`](book/html/index.html) in a browser from your checkout to read the committed checkpoint offline. The index links to all eleven chapters, worked examples, and audited correctness proofs.
 
 From the repository root, with Elan and Python 3.10 or later available, run
 
@@ -17,7 +17,7 @@ The command writes a fresh reader to `build/reader/index.html`. Lean checks the 
 
 ## Checkpoints
 
-Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. Squash-merge the checkpoint after CI passes to add one commit to `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 011-short-description origin/main`.
+Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. Squash-merge the checkpoint after CI passes to add one commit to `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 013-short-description origin/main`.
 
 Update the Lean implementation, chapter manifests, and `book/progress.json` together. Use module comments to introduce the mathematics and declaration docstrings to give the book citation, mathematical contract, and proof idea. Record proof difficulties, useful lemmas, and design decisions as they occur. [Reader source example](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/Jech/Chapter02/Orders.lean) · [Lean development notes](docs/lean-notes.md)
 

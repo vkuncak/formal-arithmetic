@@ -254,3 +254,63 @@ external estimates satisfying the two directed comparison bounds of §10.5.
 
 - Odd intermediate rounding preserves the input binade at every precision $k\ge2$. Its lower and upper endpoints are fine-grid multiples $2^{k-1}$ and $2^k$, both even. Use `roundGrid_odd_preserves_even` at precisely these two indices; the resulting strict and non-strict bounds give `exponent_of_interval`. Taking the binary exponent of the absolute value handles negative operands with the same proof. Treat zero once with `roundGrid_onGrid`.
 - The exponent equality keeps the final precision step identical in both calls. Its ratio to the fine step is $4\cdot2^{k-p-2}$ when $k\ge p+2$. Rewriting with `binaryScale_add` and `Rat.zpow_natCast` then applies the fixed-grid theorem to the exact, possibly non-dyadic input. The equality is between `Rounded` structures and checks the inexact flags as well as the values. At $p=2$, direct nearest-even rounding of $4/3$ gives $3/2$, whereas going through three-bit odd gives $5/4$ and then $1$. This executable counterexample catches an accidental weakening to one extra bit.
+
+## Fused division (Chapter 11)
+
+- **ROM index order.** Figures 11.1–11.3 lay out the lower four index bits
+  as the rows and the upper three as columns. Flatten by `row = i % 16`
+  and `column = i / 16`. The stored scales in order are 27, 17 and 12
+  fractional bits, with the omitted minus sign on the linear coefficient.
+  Lean's 128-entry array size proof needs a local higher recursion limit
+  when reducible conversion evaluates the array literal. For concrete
+  rational arithmetic, `decide +kernel` can reduce a closed proposition
+  where elaborator-level `decide` gets stuck reducing `Rat.add`.
+- **FMA is single rounding.** Use `roundPrecision mode precision (x * y + z)`
+  and pass the negative denominator as one of the factors for a subtraction
+  residual. The declared bit precision and the double schedule's initial
+  24-bit toward-zero truncation live at call sites, so every intermediate
+  rounding can be read against Definitions 11.2–11.3.
+- **Near-two cases.** Lemma 11.7 prints `y3` but the last single-precision
+  correction consumes `y1`. Check the seven cases against that value.
+  The 1,027 double-precision computations require partitioning kernel
+  reduction. A single exact rational evaluation reached over 6 GiB while
+  still running. Blocks of 32 denominators plus a three-element final block
+  allow separate reductions and a generic range-membership proof.
+- **Reciprocal seed certificate.** For `b=(2^23+2^16*i+j)/2^23`, with
+  `i<128` and `j<2^16`, the exact seed numerator over `2^58` is
+  `(c0 << 31) - (c1*j << 18) + c2*j*j`. Checking the four coefficients
+  in the degree-three Bernstein basis on `0 ≤ j ≤ 65535` certifies each
+  row in a single pass. The positive polynomials cover both binade
+  endpoints and the signed error inequalities after reserving half a
+  rounding step. `grind` verifies the polynomial basis identity and
+  combines linear inequalities once equivalent products use matching
+  syntax. `rcp24_correct` maps every normalized exact input to its row
+  and low digits, then uses the nearest-even half-step bound.
+- **Numeric identities without Mathlib.** `decide +kernel` works on exact
+  closed power-of-two identities and fixed-precision constants. For
+  symbolic Rat products, prove any needed distributivity or rearrangement
+  as a separate equality by `grind`, then explicitly rewrite inequalities
+  before the linear part. This was important for relative rounding error
+  and quotient correction. Before rewriting a denominator in a schedule,
+  expand local lets such as `y0` that depend on it. Otherwise elaboration
+  may try to prove definitional equality of two seeds with different
+  denominators and exhaust heartbeats.
+- **Binade boundaries.** Lemma 11.4 uses exponent minus one even for
+  `a = b`. When the unrounded correction crosses the limiting power
+  of two, prove it falls strictly inside that power's neighboring
+  nearest-even cells. Their spacings differ by a factor of two.
+- **Near-two proof interface.** The general error theorem can take any
+  nonnegative integer count `d` whose value times `2^(-2*p)` bounds the
+  unrounded error. With `d=1027` at precision 53, normalized grid
+  exactness gives a clean split between denominators below the excluded
+  interval and those in the kernel-checked range.
+- **Build measurements.** The isolated chapter-11 dependency cut completed
+  a clean build in about 80 seconds on the local host. The 1,027-case
+  certificate took 66 seconds. The warm verifier, including compiled and
+  source audits, took about 2.7 seconds. The final quotient theorems and
+  reciprocal check depend only on `propext`, `Classical.choice`, and
+  `Quot.sound` in the pinned toolchain.
+- **Preserving the final rounding decision.** Work in units of the quotient's last bit. If the normalized divisor has integer significand B, the ideal index is Q + E/B, with integer residual E satisfying |E| < B < 2^p. The reciprocal approximation perturbs E by the multiplicative factor b*y. Integer spacing suffices to prove strict comparisons with every integer and half-integer threshold simultaneously. If the ideal quotient landed on a halfway threshold, the odd midpoint numerator would force 2^p to divide B. Lean checks this step using Int.gcd_pow_left_of_gcd_eq_one. This proof handles either sign of the residual and works for all seven implemented modes.
+- **Across a binade boundary.** Transfer the two binade-endpoint comparisons before invoking roundPrecision. The proof thus selects the actual grid on which both numbers are rounded. When the residual vanishes, the quotient and its correction coincide exactly, including at a power of two. When a precision-rounded result itself carries out of its current significand, the endpoint index 2^p is exactly representable using the doubled place and index 2^(p−1).
+- **Precision versus exact subtraction.** Rounding exact values back to themselves and proving that every rounding output is p-exact are distinct lemmas. The final FMA uses both. The former ensures its subtraction residual survives the first FMA; the latter certifies that the previous quotient approximation is a valid input to Markstein's theorem.
+- **Single-precision composition.** Use the bound d = 7 for the away-from-two branch so its complement is exactly the seven already certified significands. The source computes a sharper intermediate integer d = 6; the looser bound meets the same strict final criterion. The faithfulness lemma uses (q−a/b).abs and the correction theorem uses (a/b−q).abs, so bridge them once with Rat.abs_neg.

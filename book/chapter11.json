@@ -1,0 +1,51 @@
+{
+  "chapter": "11",
+  "title": "Division Based on Fused Multiply-Add",
+  "subtitle": "Reciprocal seed, error bounds, and correctly rounded fused division (§§11.1–11.4)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Div/ReciprocalSeed.lean",
+      "title": "The reciprocal coefficient tables"
+    },
+    {
+      "path": "FormalArithmetic/Div/FMA.lean",
+      "title": "One-round fused arithmetic and the two division schedules"
+    },
+    {
+      "path": "FormalArithmetic/Div/SeedBounds.lean",
+      "title": "Polynomial coefficient certificates"
+    },
+    {
+      "path": "FormalArithmetic/Div/ReciprocalCorrect.lean",
+      "title": "Correctness of the rounded seed"
+    },
+    {
+      "path": "FormalArithmetic/Div/Refinement.lean",
+      "title": "Error bounds for quotient and reciprocal refinement"
+    },
+    {
+      "path": "FormalArithmetic/Div/CorrectionGrid.lean",
+      "title": "Exact residual and quotient grid"
+    },
+    {
+      "path": "FormalArithmetic/Div/FinalCorrection.lean",
+      "title": "Rounding thresholds for the final correction"
+    },
+    {
+      "path": "FormalArithmetic/Div/RoundPrecisionExact.lean",
+      "title": "Exactness of rounded results"
+    },
+    {
+      "path": "FormalArithmetic/Div/Markstein.lean",
+      "title": "The final fused correction theorem"
+    },
+    {
+      "path": "FormalArithmetic/Div/SingleCorrect.lean",
+      "title": "Correctly rounded 24-bit quotient"
+    },
+    {
+      "path": "FormalArithmetic/Div/DoubleCorrect.lean",
+      "title": "Correctly rounded 53-bit quotient"
+    }
+  ]
+}
