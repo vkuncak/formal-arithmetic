@@ -174,9 +174,9 @@ def write_index(progress: dict, reports: dict[int, dict], output: Path) -> None:
 <nav aria-label="Book navigation"><a href="''' + reader.LEMMA_INDEX_PAGE + '''">Lemma index</a></nav>
 <p class="intro">A Lean companion to the algorithms in Parts I–III of David M. Russinoff’s <em>Formal Verification of Floating-Point Hardware Design</em>, second edition. Open an available chapter for the mathematics, worked examples, and checked Lean proofs.</p>
 ''' + "\n".join(cards) + '''
-<footer><a href="https://doi.org/10.1007/978-3-030-87181-9">Source monograph</a> · <a href="progress.json">Progress data</a> · <a href="chapters.render-report.json">Reader coverage report</a></footer></body></html>
+<footer><a href="https://doi.org/10.1007/978-3-030-87181-9">Source monograph</a></footer></body></html>
 '''
-    output.write_text(result, encoding="utf-8")
+    output.write_text(result, encoding="utf-8", newline="\n")
 
 
 def write_lemma_index(progress: dict, references: reader.ReferenceIndex, output: Path) -> None:
@@ -278,7 +278,7 @@ def write_lemma_index(progress: dict, references: reader.ReferenceIndex, output:
 <p id="lemma-count" role="status">{count} statements</p>{"".join(sections)}</main>
 <script>{reader.embedded_katex_js()}</script><script>{index_js}</script></body></html>
 '''
-    output.write_text(document, encoding="utf-8")
+    output.write_text(document, encoding="utf-8", newline="\n")
 
 
 def render_all(progress_path: Path, audit_path: Path, output_dir: Path,

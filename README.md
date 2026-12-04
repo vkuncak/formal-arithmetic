@@ -4,6 +4,8 @@ An executable Lean 4 companion to the arithmetic algorithms in Chapters 1–11 o
 
 ## Verify and read
 
+Open [`book/html/index.html`](book/html/index.html) in a browser from your checkout to read the committed checkpoint offline. The index links to the chapter pages, worked examples, and proofs.
+
 From the repository root, with Elan and Python 3.10 or later available, run
 
 ```sh
@@ -11,8 +13,20 @@ bash scripts/verify.sh
 python3 -I -S scripts/render_chapters.py
 ```
 
-Open `build/reader/index.html` for chapter progress and the worked examples and proofs linked from completed items. The reader runs offline. In GitHub Actions, download and extract the `arithmetic-reader` artifact and open its `index.html`. Lean checks the library and regressions, and the renderer uses the declaration audit in `verification/overall-audit-report.json`.
+The command writes a fresh reader to `build/reader/index.html`. Lean checks the library and regressions, and the renderer uses the declaration audit in `verification/overall-audit-report.json`. GitHub Actions also builds the reader and uploads it as the `arithmetic-reader` artifact.
 
-## Milestones
+## Checkpoints
 
-Push numbered branches with descriptive names, starting with `001-ripple-carry-adder`. Update the progress index and the affected chapter pages together with the Lean implementation. Use module comments to introduce the mathematics and declaration docstrings to give the book citation, mathematical contract, and proof idea, as in Jech’s `Orders.lean`. Record proof difficulties, useful lemmas, and design decisions as they occur so the next contributor can pick up the work. [Reader source example](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/Jech/Chapter02/Orders.lean) · [Lean development notes](docs/lean-notes.md)
+Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 004-short-description origin/main`.
+
+Update the Lean implementation, chapter manifests, and `book/progress.json` together. Use module comments to introduce the mathematics and declaration docstrings to give the book citation, mathematical contract, and proof idea. Record proof difficulties, useful lemmas, and design decisions as they occur. [Reader source example](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/Jech/Chapter02/Orders.lean) · [Lean development notes](docs/lean-notes.md)
+
+Regenerate and commit the checkpoint HTML alongside those changes.
+
+```sh
+bash scripts/verify.sh
+python3 -I -S scripts/checkpoint_reader.py
+git add -- book/html
+```
+
+CI builds the HTML from the audited sources on pull requests, `main`, and numbered branch pushes. It compares the generated pages with `book/html/` and fails when a page is missing, extra, or stale. To run that comparison locally after verification, pass `--check` to `scripts/checkpoint_reader.py`.
