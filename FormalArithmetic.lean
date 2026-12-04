@@ -3,3 +3,9 @@ import FormalArithmetic.Add.CarrySave
 import FormalArithmetic.Mul.Booth
 import FormalArithmetic.Word.BitVectors
 import FormalArithmetic.Word.Logical
+import FormalArithmetic.Add.Lookahead
+import FormalArithmetic.Add.ParallelPrefix
+import FormalArithmetic.Add.TrailingZero
+import FormalArithmetic.Add.LeadingZero
+import FormalArithmetic.Add.AlignedLZA
+import FormalArithmetic.Add.OrderedLZA

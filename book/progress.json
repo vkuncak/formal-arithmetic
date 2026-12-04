@@ -111,7 +111,7 @@
       "title": "Addition",
       "status": "in_progress",
       "manifest": "book/chapter08.json",
-      "summary": "Add two words with carry-in, or compress three words to a sum word and a carry word. Both algorithms have exact weighted-sum proofs at every width.",
+      "summary": "Verified carry-save, ripple, lookahead, and parallel-prefix addition, with trailing-zero, aligned and known-order leading-zero prediction, and a leading-zero counter.",
       "completed_items": [
         {
           "title": "One-bit full adder",
@@ -130,12 +130,41 @@
           "theorems": [
             "FormalArithmetic.Add.compress3_correct"
           ]
+        },
+        {
+          "title": "Trailing-zero prediction and carry lookahead",
+          "theorems": [
+            "FormalArithmetic.Add.trailingZeroPredictor_correct",
+            "FormalArithmetic.Add.carryBlock_append",
+            "FormalArithmetic.Add.addLookahead_correct"
+          ]
+        },
+        {
+          "title": "Parallel-prefix adders",
+          "theorems": [
+            "FormalArithmetic.Add.addLadnerFischer_correct",
+            "FormalArithmetic.Add.addKoggeStone_correct",
+            "FormalArithmetic.Add.addBrentKung_correct",
+            "FormalArithmetic.Add.addHanCarlson_correct"
+          ]
+        },
+        {
+          "title": "Aligned and known-order leading-zero anticipation",
+          "theorems": [
+            "FormalArithmetic.Add.alignedDifferencePredictor_correct",
+            "FormalArithmetic.Add.orderedSumPredictor_correct"
+          ]
+        },
+        {
+          "title": "Leading-zero counting",
+          "theorems": [
+            "FormalArithmetic.Add.leadingZeroTree_correct",
+            "FormalArithmetic.Add.leadingZeroTree_rightPad"
+          ]
         }
       ],
       "pending_items": [
-        "Trailing-zero prediction and carry lookahead",
-        "Parallel-prefix adders",
-        "Leading-zero anticipation and counting"
+        "Leading-zero anticipation with unknown operand order"
       ]
     },
     {

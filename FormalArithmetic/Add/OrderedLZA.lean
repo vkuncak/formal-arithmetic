@@ -1,0 +1,175 @@
+import FormalArithmetic.Add.TrailingZero
+
+/-!
+# Anticipating a leading one with known operand order
+
+To form the subtraction after complementing the smaller operand, the
+carry-free predictor compares the propagate word with the shifted kill
+word. Let $A$ be the complement of propagate and $2K$ the shifted kill
+word. When the sum has passed the carry threshold, the low sum with
+carry-in one is $D=A-2K$ and with carry-in zero is $D-1$.
+
+The prediction is $A$ XOR $2K$. Its leading set bit identifies the
+first different bit. At that column the larger word $A$ has a one. Both
+words have identical bits above it. In the lower columns every kill bit
+also occurs in $A$, which limits cancellation to one column. This
+yields one bound for both choices of carry-in.
+
+For two three-bit inputs of value six, the propagate word is zero and
+the kill word is one. The predictor is five. The low sums are four and
+five, both of which have their highest set bit at index two.
+-/
+
+namespace FormalArithmetic.Add
+
+private theorem xor_vanish {x y : Nat} (h : x ^^^ y = 0) : x = y := by
+  have := congrArg (fun t : Nat => x ^^^ t) h
+  simpa only [← Nat.xor_assoc, Nat.xor_self, Nat.zero_xor, Nat.xor_zero] using this.symm
+
+private theorem firstMismatch {a b : Nat} (ha : b < a) :
+    let j := (a ^^^ b).log2
+    let p := 2 ^ j
+    a - b + b % p = p + a % p := by
+  let j := (a ^^^ b).log2
+  let p := 2 ^ j
+  have diff : a ^^^ b ≠ 0 := fun h => (Nat.ne_of_gt ha) (xor_vanish h)
+  obtain ⟨lo, hi⟩ := (Nat.log2_eq_iff diff).mp rfl
+  change p ≤ a ^^^ b at lo
+  change a ^^^ b < 2 ^ (j + 1) at hi
+  have common : a / p / 2 = b / p / 2 := by
+    have hz := Nat.div_eq_of_lt hi
+    rw [Nat.xor_div_two_pow] at hz
+    simpa only [Nat.div_div_eq_div_mul, Nat.pow_succ, p] using xor_vanish hz
+  have unequal : a / p ≠ b / p := by
+    intro h
+    have nonzero := (Nat.div_pos_iff.mpr ⟨Nat.two_pow_pos j, lo⟩)
+    change 0 < (a ^^^ b) / 2 ^ j at nonzero
+    rw [Nat.xor_div_two_pow] at nonzero
+    change 0 < a / p ^^^ b / p at nonzero
+    rw [h, Nat.xor_self] at nonzero
+    omega
+  have order : b / p ≤ a / p := Nat.div_le_div_right (by omega)
+  have step : a / p = b / p + 1 := by omega
+  have weighted := congrArg (· * p) step
+  simp only [Nat.add_mul, Nat.one_mul] at weighted
+  have ax := Nat.mod_add_div' a p
+  have bx := Nat.mod_add_div' b p
+  change a - b + b % p = p + a % p
+  omega
+
+private theorem mismatchBounds (a k : Nat) (greater : 2 * k < a)
+    (included : k &&& a = k) :
+    let j := (a ^^^ (2 * k)).log2
+    let d := a - 2 * k
+    d < 2 ^ (j + 1) ∧ (0 < j → 2 ^ (j - 1) < d) := by
+  let j := (a ^^^ (2 * k)).log2
+  let p := 2 ^ j
+  have eqn := firstMismatch greater
+  change a - 2 * k + (2 * k) % p = p + a % p at eqn
+  have low := Nat.mod_lt a (Nat.two_pow_pos j)
+  change a % p < p at low
+  change a - 2 * k < 2 ^ (j + 1) ∧ _
+  constructor
+  · rw [Nat.pow_succ]
+    change a - 2 * k < p * 2
+    omega
+  · intro positive
+    let half := 2 ^ (j - 1)
+    have twice : p = 2 * half := by
+      change 2 ^ j = 2 * 2 ^ (j - 1)
+      calc
+        _ = 2 ^ ((j - 1) + 1) := by rw [Nat.sub_add_cancel (by omega)]
+        _ = _ := Nat.pow_succ' ..
+    have trunc := congrArg (· % p) included
+    change (k &&& a) % 2 ^ j = k % p at trunc
+    rw [Nat.and_mod_two_pow] at trunc
+    have subset : k % p ≤ a % p := by
+      rw [← trunc]
+      exact Nat.and_le_right
+    have lowK : k % half ≤ k % p := by
+      have h := Nat.mod_le (k % p) half
+      rw [Nat.mod_mod_of_dvd k (show half ∣ p from ⟨2, by rw [twice, Nat.mul_comm]⟩)] at h
+      exact h
+    have upper := Nat.mod_lt k (Nat.two_pow_pos (j - 1))
+    change k % half < half at upper
+    have modShift : (2 * k) % p = 2 * (k % half) := by rw [twice, Nat.mul_mod_mul_left]
+    change half < a - 2 * k
+    omega
+
+/-- **Source:** Russinoff, Chapter 8, §8.3, Lemma 8.27.
+**Definition:** Predict the high one using the complemented XOR of the propagate and shifted
+kill vectors.
+**Rationale:** A kill occurs precisely where both operands are zero.
+**Formalization:** Use a width-limited complement and a one-place shift at the datapath width. -/
+def orderedSumPredictor {w : Nat} (x y : BitVec w) : BitVec w :=
+  ~~~((x ^^^ y) ^^^ ((~~~(x ||| y)) <<< 1))
+
+/-- **Source:** Russinoff, Chapter 8, §8.3, Lemma 8.27.
+**Statement:** At the carry threshold the prediction is one. Above it, the true leading index
+of each low sum, with and without an incoming carry, equals the predicted index or one less.
+**Proof:** Express the low sum with carry one as the difference between the complement of
+propagate and the shifted kill. Split them at the highest differing bit, then bound the
+remaining cancellation using inclusion of the kill bits in the complement of propagate.
+**Formalization:** Subtract the carry threshold from the exact natural sum to obtain the low
+result. The theorem also proves that the predictor is at least two in the strict case. -/
+theorem orderedSumPredictor_correct {w : Nat} (x y : BitVec w)
+    (carry : 2 ^ w ≤ x.toNat + y.toNat) :
+    let s := x.toNat + y.toNat - 2 ^ w
+    let pred := (orderedSumPredictor x y).toNat
+    (s = 0 → pred = 1) ∧
+    (0 < s → 2 ≤ pred ∧
+      (pred.log2 - 1 ≤ s.log2 ∧ s.log2 ≤ pred.log2) ∧
+      (pred.log2 - 1 ≤ (s + 1).log2 ∧ (s + 1).log2 ≤ pred.log2)) := by
+  let a := ~~~(x ^^^ y)
+  let k := ~~~(x ||| y)
+  let s := x.toNat + y.toNat - 2 ^ w
+  let pred := (orderedSumPredictor x y).toNat
+  have expr : a.toNat = 2 * k.toNat + (s + 1) := by
+    have sum := sum_add_xor x y
+    have hor := (x ||| y).isLt
+    have hxor := (x ^^^ y).isLt
+    dsimp only [a, k, s]
+    rw [BitVec.toNat_not, BitVec.toNat_not]
+    omega
+  have greater : 2 * k.toNat < a.toNat := by omega
+  have included : k &&& a = k := by
+    ext i hi
+    simp only [a, k, BitVec.getElem_and, BitVec.getElem_not, BitVec.getElem_or, BitVec.getElem_xor]
+    cases x[i] <;> cases y[i] <;> decide
+  have kSmall : k.toNat * 2 < 2 ^ w := by have := a.isLt; omega
+  have predExpr : pred = a.toNat ^^^ (2 * k.toNat) := by
+    change (~~~((x ^^^ y) ^^^ (k <<< 1))).toNat = _
+    rw [BitVec.not_xor_left, BitVec.toNat_xor, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq,
+      Nat.pow_one, Nat.mod_eq_of_lt kSmall, Nat.mul_comm k.toNat 2]
+  have pPositive : pred ≠ 0 := fun hz => Nat.ne_of_gt greater (xor_vanish (predExpr ▸ hz))
+  have subset : k.toNat &&& a.toNat = k.toNat := congrArg BitVec.toNat included
+  have bounds := mismatchBounds a.toNat k.toNat greater subset
+  rw [← predExpr, show a.toNat - 2 * k.toNat = s + 1 by omega] at bounds
+  change (s = 0 → pred = 1) ∧ (0 < s → _)
+  constructor
+  · intro hs
+    have logZero : pred.log2 = 0 := by
+      apply Classical.byContradiction
+      intro h
+      have b := bounds.2 (by omega)
+      have pos := Nat.two_pow_pos (pred.log2 - 1)
+      omega
+    have small := (Nat.log2_lt pPositive).mp (by omega : pred.log2 < 1)
+    omega
+  · intro hs
+    have high : 0 < pred.log2 := by
+      apply Classical.byContradiction
+      intro h
+      have hz : pred.log2 = 0 := by omega
+      have := bounds.1
+      rw [hz] at this
+      omega
+    have lower := bounds.2 high
+    have ls : pred.log2 - 1 ≤ s.log2 := (Nat.le_log2 (by omega)).mpr (by omega)
+    have ls' : pred.log2 - 1 ≤ (s + 1).log2 := (Nat.le_log2 (by omega)).mpr (by omega)
+    have us := (Nat.log2_lt (by omega : s ≠ 0)).mpr (Nat.lt_trans (Nat.lt_succ_self _) bounds.1)
+    have us' := (Nat.log2_lt (by omega : s + 1 ≠ 0)).mpr bounds.1
+    have two : 2 ≤ pred := (Nat.le_log2 pPositive).mp (show 1 ≤ pred.log2 from high)
+    exact ⟨two, ⟨ls, Nat.le_of_lt_succ us⟩, ls', Nat.le_of_lt_succ us'⟩
+
+end FormalArithmetic.Add

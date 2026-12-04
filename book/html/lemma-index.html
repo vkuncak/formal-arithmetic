@@ -10,7 +10,7 @@
 <main><h1>Lemma index</h1><p>Browse the English and Lean statements by chapter. Select a Lean name to open the checked declaration.</p>
 <div class="filters"><label>Filter by Lean name <input id="lemma-filter" type="search" autocomplete="off"></label>
 <label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option></select></label></div>
-<p id="lemma-count" role="status">32 statements</p><details class="lemma-chapter" data-chapter="Chapter02.html"><summary>2. Bit Vectors <span>(12)</span></summary><article id="decl-FormalArithmetic.Word.append_adjacent_slices" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_adjacent_slices">FormalArithmetic.Word.append_adjacent_slices</a></h3><div class="english-statement"><p>Two adjacent slices concatenate to the combined slice.</p></div><pre><code>theorem append_adjacent_slices {w : Nat} (x : BitVec w) (start loLen hiLen : Nat) :
+<p id="lemma-count" role="status">53 statements</p><details class="lemma-chapter" data-chapter="Chapter02.html"><summary>2. Bit Vectors <span>(12)</span></summary><article id="decl-FormalArithmetic.Word.append_adjacent_slices" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_adjacent_slices">FormalArithmetic.Word.append_adjacent_slices</a></h3><div class="english-statement"><p>Two adjacent slices concatenate to the combined slice.</p></div><pre><code>theorem append_adjacent_slices {w : Nat} (x : BitVec w) (start loLen hiLen : Nat) :
     (x.extractLsb&#x27; (start + loLen) hiLen ++ x.extractLsb&#x27; start loLen) =
       x.extractLsb&#x27; start (hiLen + loLen)</code></pre></article>
 <article id="decl-FormalArithmetic.Word.append_toNat" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_toNat">FormalArithmetic.Word.append_toNat</a></h3><div class="english-statement"><p>Concatenation adds the lower word to the upper word shifted by
@@ -73,16 +73,93 @@ bits, and extracting a slice commutes with it.</p></div><pre><code>theorem or_bi
 bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_bits {w : Nat} (x y : BitVec w) (i start len : Nat) :
     (x ^^^ y).getLsbD i = xor (x.getLsbD i) (y.getLsbD i) ∧
       (x ^^^ y).extractLsb&#x27; start len =
-        (x.extractLsb&#x27; start len ^^^ y.extractLsb&#x27; start len)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter08.html"><summary>8. Addition <span>(3)</span></summary><article id="decl-FormalArithmetic.Add.addCarry_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addCarry_correct">FormalArithmetic.Add.addCarry_correct</a></h3><div class="english-statement"><p>The returned word and carry give the exact unsigned sum, treating the final carry
+        (x.extractLsb&#x27; start len ^^^ y.extractLsb&#x27; start len)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter08.html"><summary>8. Addition <span>(24)</span></summary><article id="decl-FormalArithmetic.Add.addBrentKung_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addBrentKung_correct">FormalArithmetic.Add.addBrentKung_correct</a></h3><div class="english-statement"><p>The Brent–Kung network returns the exact sum and carry-out.</p></div><pre><code>theorem addBrentKung_correct (d : Nat) (x y : BitVec (2 ^ d)) (cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (addBrentKung d x y cin).1.toNat + 2 ^ (2 ^ d) * (addBrentKung d x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.addCarry_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addCarry_correct">FormalArithmetic.Add.addCarry_correct</a></h3><div class="english-statement"><p>The returned word and carry give the exact unsigned sum, treating the final carry
 as a bit at position <code>w</code>.</p></div><pre><code>theorem addCarry_correct {w : Nat} (x y : BitVec w) (cin : Bool) :
     x.toNat + y.toNat + cin.toNat =
       (addCarry x y cin).1.toNat + 2 ^ w * (addCarry x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.addFromPrefixes_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addFromPrefixes_correct">FormalArithmetic.Add.addFromPrefixes_correct</a></h3><div class="english-statement"><p>Any network computing every low-prefix pair up to the word width gives the
+exact unsigned sum and carry-out.</p></div><pre><code>theorem addFromPrefixes_correct {w : Nat} (x y : BitVec w) (cin : Bool)
+    (prefixes : Nat → CarryPair)
+    (valid : ∀ n, n ≤ w → prefixes n = carryBlock (wordCarryPairs x y) 0 n) :
+    x.toNat + y.toNat + cin.toNat =
+      (addFromPrefixes x y cin prefixes).1.toNat + 2 ^ w * (addFromPrefixes x y cin prefixes).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.addHanCarlson_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addHanCarlson_correct">FormalArithmetic.Add.addHanCarlson_correct</a></h3><div class="english-statement"><p>The Han–Carlson network returns the exact sum and carry-out for <code>k ≤ d</code>.</p></div><pre><code>theorem addHanCarlson_correct (k d : Nat) (hk : k ≤ d) (x y : BitVec (2 ^ d)) (cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (addHanCarlson k d x y cin).1.toNat + 2 ^ (2 ^ d) * (addHanCarlson k d x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.addKoggeStone_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addKoggeStone_correct">FormalArithmetic.Add.addKoggeStone_correct</a></h3><div class="english-statement"><p>The Kogge–Stone network returns the exact sum and carry-out.</p></div><pre><code>theorem addKoggeStone_correct (d : Nat) (x y : BitVec (2 ^ d)) (cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (addKoggeStone d x y cin).1.toNat + 2 ^ (2 ^ d) * (addKoggeStone d x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.addLadnerFischer_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addLadnerFischer_correct">FormalArithmetic.Add.addLadnerFischer_correct</a></h3><div class="english-statement"><p>The Ladner–Fischer network returns the exact sum and carry-out.</p></div><pre><code>theorem addLadnerFischer_correct (d : Nat) (x y : BitVec (2 ^ d)) (cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (addLadnerFischer d x y cin).1.toNat + 2 ^ (2 ^ d) * (addLadnerFischer d x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.addLookahead_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addLookahead_correct">FormalArithmetic.Add.addLookahead_correct</a></h3><div class="english-statement"><p>The carry-lookahead adder returns the exact sum word and carry at every width.</p></div><pre><code>theorem addLookahead_correct {w : Nat} (x y : BitVec w) (cin : Bool) :
+    x.toNat + y.toNat + cin.toNat =
+      (addLookahead x y cin).1.toNat + 2 ^ w * (addLookahead x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.alignedDifferencePredictor_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.alignedDifferencePredictor_correct">FormalArithmetic.Add.alignedDifferencePredictor_correct</a></h3><div class="english-statement"><p>With high bits one and zero respectively, the predictor vanishes exactly for
+a difference of one. Otherwise the true leading index equals the predicted index or its successor.</p></div><pre><code>theorem alignedDifferencePredictor_correct {w : Nat} (x y : BitVec (w + 1))
+    (hx : x.msb = true) (hy : y.msb = false) :
+    let predicted := (alignedDifferencePredictor x y).toNat
+    let difference := x.toNat - y.toNat
+    (predicted = 0 ↔ difference = 1) ∧
+      (predicted ≠ 0 → predicted.log2 ≤ difference.log2 ∧
+                       difference.log2 ≤ predicted.log2 + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.brentKung_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.brentKung_eq">FormalArithmetic.Add.brentKung_eq</a></h3><div class="english-statement"><p>The Brent–Kung pair covers every column up to and including the given one.</p></div><pre><code>theorem brentKung_eq (bits : Nat → CarryPair) (d i : Nat) :
+    brentKung bits d i = carryBlock bits 0 (i + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.carryApply_compose" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.carryApply_compose">FormalArithmetic.Add.carryApply_compose</a></h3><div class="english-statement"><p>The joined block acts as the composition of the two carry functions.</p></div><pre><code>theorem carryApply_compose (upper lower : CarryPair) (cin : Bool) :
+    carryApply (carryCompose upper lower) cin =
+      carryApply upper (carryApply lower cin)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.carryBlock_append" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.carryBlock_append">FormalArithmetic.Add.carryBlock_append</a></h3><div class="english-statement"><p>Joining two consecutive blocks produces the pair for their union.</p></div><pre><code>theorem carryBlock_append (bits : Nat → CarryPair) (lo m n : Nat) :
+    carryCompose (carryBlock bits (lo + m) n) (carryBlock bits lo m) =
+      carryBlock bits lo (m + n)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.carryBlock_singleton" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.carryBlock_singleton">FormalArithmetic.Add.carryBlock_singleton</a></h3><div class="english-statement"><p>A block of one column is its column pair.</p></div><pre><code>theorem carryBlock_singleton (bits : Nat → CarryPair) (lo : Nat) :
+    carryBlock bits lo 1 = bits lo</code></pre></article>
+<article id="decl-FormalArithmetic.Add.carryCompose_assoc" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.carryCompose_assoc">FormalArithmetic.Add.carryCompose_assoc</a></h3><div class="english-statement"><p>Grouping adjacent combinations in either order gives the same pair.</p></div><pre><code>theorem carryCompose_assoc (a b c : CarryPair) :
+    carryCompose (carryCompose a b) c = carryCompose a (carryCompose b c)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.carryLookahead_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.carryLookahead_eq">FormalArithmetic.Add.carryLookahead_eq</a></h3><div class="english-statement"><p>The expanded expressions equal the contiguous-block pair.</p></div><pre><code>theorem carryLookahead_eq (bits : Nat → CarryPair) (lo len : Nat) :
+    carryLookahead bits lo len = carryBlock bits lo len</code></pre></article>
 <article id="decl-FormalArithmetic.Add.compress3_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.compress3_correct">FormalArithmetic.Add.compress3_correct</a></h3><div class="english-statement"><p>The unsigned inputs sum to the output sum word plus twice the carry word.</p></div><pre><code>theorem compress3_correct {w : Nat} (x y z : BitVec w) :
     x.toNat + y.toNat + z.toNat =
       (compress3 x y z).1.toNat + 2 * (compress3 x y z).2.toNat</code></pre></article>
 <article id="decl-FormalArithmetic.Add.fullAdder_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.fullAdder_correct">FormalArithmetic.Add.fullAdder_correct</a></h3><div class="english-statement"><p>The sum of the three inputs equals the output bit plus twice the carry.</p></div><pre><code>theorem fullAdder_correct (x y cin : Bool) :
     x.toNat + y.toNat + cin.toNat =
-      (fullAdder x y cin).1.toNat + 2 * (fullAdder x y cin).2.toNat</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter09.html"><summary>9. Multiplication <span>(8)</span></summary><article id="decl-FormalArithmetic.Mul.radix2_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter09.html#decl-FormalArithmetic.Mul.radix2_bounds">FormalArithmetic.Mul.radix2_bounds</a></h3><div class="english-statement"><p>A radix-2 digit is between <span class="math-inline" data-math-id="math-rithmetic-mul-radix2-bounds-statement-leanprotectedmathd26101323c46db59x0end-51fdc6326d" data-tex="-1">-1</span> and <span class="math-inline" data-math-id="math-rithmetic-mul-radix2-bounds-statement-leanprotectedmathd26101323c46db59x1end-52e83d69f0" data-tex="1">1</span>.</p></div><pre><code>theorem radix2_bounds {w : Nat} (y : BitVec w) (i : Nat) :
+      (fullAdder x y cin).1.toNat + 2 * (fullAdder x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.hanCarlson_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.hanCarlson_eq">FormalArithmetic.Add.hanCarlson_eq</a></h3><div class="english-statement"><p>Every column of the power-of-two network has the correct prefix pair.</p></div><pre><code>theorem hanCarlson_eq (bits : Nat → CarryPair) (k d i : Nat)
+    (hk : k ≤ d) (hi : i &lt; 2 ^ d) :
+    hanCarlson bits k d i = carryBlock bits 0 (i + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.koggeStone_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.koggeStone_eq">FormalArithmetic.Add.koggeStone_eq</a></h3><div class="english-statement"><p>The computed interval contains the latest <code>2 ^ d</code> columns up to column <code>i</code>,
+clipped at zero.</p></div><pre><code>theorem koggeStone_eq (bits : Nat → CarryPair) (d i : Nat) :
+    koggeStone bits d i =
+      carryBlock bits (i + 1 - 2 ^ d) (i + 1 - (i + 1 - 2 ^ d))</code></pre></article>
+<article id="decl-FormalArithmetic.Add.ladnerFischer_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.ladnerFischer_eq">FormalArithmetic.Add.ladnerFischer_eq</a></h3><div class="english-statement"><p>The computed interval starts at the base of the aligned block.</p></div><pre><code>theorem ladnerFischer_eq (bits : Nat → CarryPair) (d i : Nat) :
+    ladnerFischer bits d i =
+      carryBlock bits (i - i % (2 ^ d)) (i % (2 ^ d) + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.leadingZeroTree_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.leadingZeroTree_correct">FormalArithmetic.Add.leadingZeroTree_correct</a></h3><div class="english-statement"><p>The tree detects zero exactly. For a nonzero word the returned count is its width
+minus one minus the index of the highest set bit.</p></div><pre><code>theorem leadingZeroTree_correct (depth : Nat) (x : BitVec (2 ^ depth)) :
+    ((leadingZeroTree depth x).1 = true ↔ x.toNat = 0) ∧
+    (x.toNat ≠ 0 → (leadingZeroTree depth x).2.toNat + x.toNat.log2 + 1 = 2 ^ depth)</code></pre></article>
+<article id="decl-FormalArithmetic.Add.leadingZeroTree_rightPad" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.leadingZeroTree_rightPad">FormalArithmetic.Add.leadingZeroTree_rightPad</a></h3><div class="english-statement"><p>Append zero bits on the right to bring any nonzero word to a power-of-two width.
+The tree returns its original leading-zero count.</p></div><pre><code>theorem leadingZeroTree_rightPad {w pad depth : Nat} (hw : w + pad = 2 ^ depth)
+    (x : BitVec w) (hx : x.toNat ≠ 0) :
+    (leadingZeroTree depth ((x ++ 0#pad).cast hw)).2.toNat + x.toNat.log2 + 1 = w</code></pre></article>
+<article id="decl-FormalArithmetic.Add.orderedSumPredictor_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.orderedSumPredictor_correct">FormalArithmetic.Add.orderedSumPredictor_correct</a></h3><div class="english-statement"><p>At the carry threshold the prediction is one. Above it, the true leading index
+of each low sum, with and without an incoming carry, equals the predicted index or one less.</p></div><pre><code>theorem orderedSumPredictor_correct {w : Nat} (x y : BitVec w)
+    (carry : 2 ^ w ≤ x.toNat + y.toNat) :
+    let s := x.toNat + y.toNat - 2 ^ w
+    let pred := (orderedSumPredictor x y).toNat
+    (s = 0 → pred = 1) ∧
+    (0 &lt; s → 2 ≤ pred ∧
+      (pred.log2 - 1 ≤ s.log2 ∧ s.log2 ≤ pred.log2) ∧
+      (pred.log2 - 1 ≤ (s + 1).log2 ∧ (s + 1).log2 ≤ pred.log2))</code></pre></article>
+<article id="decl-FormalArithmetic.Add.sum_add_xor" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.sum_add_xor">FormalArithmetic.Add.sum_add_xor</a></h3><div class="english-statement"><p>The two unsigned operands plus their bitwise XOR equal twice their OR.</p></div><pre><code>theorem sum_add_xor {w : Nat} (x y : BitVec w) :
+    x.toNat + y.toNat + (x ^^^ y).toNat = 2 * (x ||| y).toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Add.trailingZeroPredictor_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.trailingZeroPredictor_correct">FormalArithmetic.Add.trailingZeroPredictor_correct</a></h3><div class="english-statement"><p>For every prefix width up to the word width, the predicted word's low bits are
+all zero exactly when the unsigned sum with carry is divisible by that power of two.</p></div><pre><code>theorem trailingZeroPredictor_correct {w : Nat} (x y : BitVec w) (cin : Bool)
+    (k : Nat) (hk : k ≤ w) :
+    (trailingZeroPredictor x y cin).setWidth k = 0#k ↔
+      (x.toNat + y.toNat + cin.toNat) % 2 ^ k = 0</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter09.html"><summary>9. Multiplication <span>(8)</span></summary><article id="decl-FormalArithmetic.Mul.radix2_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter09.html#decl-FormalArithmetic.Mul.radix2_bounds">FormalArithmetic.Mul.radix2_bounds</a></h3><div class="english-statement"><p>A radix-2 digit is between <span class="math-inline" data-math-id="math-rithmetic-mul-radix2-bounds-statement-leanprotectedmathd26101323c46db59x0end-51fdc6326d" data-tex="-1">-1</span> and <span class="math-inline" data-math-id="math-rithmetic-mul-radix2-bounds-statement-leanprotectedmathd26101323c46db59x1end-52e83d69f0" data-tex="1">1</span>.</p></div><pre><code>theorem radix2_bounds {w : Nat} (y : BitVec w) (i : Nat) :
     -1 ≤ radix2Digit y i ∧ radix2Digit y i ≤ 1</code></pre></article>
 <article id="decl-FormalArithmetic.Mul.radix2_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter09.html#decl-FormalArithmetic.Mul.radix2_correct">FormalArithmetic.Mul.radix2_correct</a></h3><div class="english-statement"><p>The weighted radix-2 digits reconstruct the signed multiplier.</p></div><pre><code>theorem radix2_correct {w : Nat} (y : BitVec w) :
     weightedDigits 1 (radix2Digit y) w = y.toInt</code></pre></article>
