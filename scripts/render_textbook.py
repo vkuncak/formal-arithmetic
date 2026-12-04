@@ -26,6 +26,7 @@ from xml.etree.ElementTree import Element
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path(__file__).resolve().parent / "textbook_assets"
+FIGURE_DIRECTORY = PROJECT_ROOT / "book" / "figures"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ASSETS / "python"))
 try:
@@ -752,7 +753,7 @@ class SafeHtml(HTMLParser):
     allowed = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "em", "strong", "code", "pre",
                "blockquote", "ul", "ol", "li", "a", "hr", "br", "table", "thead", "tbody",
                "tr", "th", "td", "del", "sup", "sub", "span", "div", "details", "summary"}
-    void = {"hr", "br"}
+    void = {"hr", "br", "img"}
 
     def __init__(self, references: ReferenceIndex | None = None, page: str = "",
                  result_anchors: set[str] | None = None):
@@ -764,6 +765,9 @@ class SafeHtml(HTMLParser):
         self.stack: list[tuple[str, bool]] = []
 
     def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            self.add_figure(dict(attrs))
+            return
         if tag not in self.allowed:
             self.parts.append(html.escape(self.get_starttag_text()))
             return
@@ -791,6 +795,26 @@ class SafeHtml(HTMLParser):
                     safe.append((name, value))
         self.parts.append("<" + tag + "".join(f' {name}="{html.escape(value, quote=True)}"' for name, value in safe)
                           + lemma_attribute + ">")
+
+    def add_figure(self, attributes: dict[str, str | None]) -> None:
+        source = attributes.get("src") or ""
+        match = re.fullmatch(r"reader-figure:([a-z0-9-]+)", source)
+        if not match:
+            self.parts.append(html.escape(self.get_starttag_text()))
+            return
+        alt = attributes.get("alt") or ""
+        if not alt.strip():
+            raise RenderError(f"Figure {source} needs descriptive alternate text")
+        path = FIGURE_DIRECTORY / f"{match[1]}.png"
+        try:
+            png = path.read_bytes()
+        except OSError as exc:
+            raise RenderError(f"Could not read figure {path.name}") from exc
+        if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+            raise RenderError(f"Expected a PNG figure at {path.name}")
+        image = base64.b64encode(png).decode("ascii")
+        description = html.escape(alt, quote=True)
+        self.parts.append(f'<img class="reader-figure" alt="{description}" src="data:image/png;base64,{image}">')
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -845,7 +869,7 @@ class NarrativeText(HTMLParser):
         excluded = ((not self.include_code and tag in {"pre", "code"}) or
                     (not self.include_math and ("math-inline" in cls or "math-display" in cls)) or
                     (not self.include_proofs and tag == "details" and "proof" in cls.split()))
-        if tag not in {"br", "hr"}:
+        if tag not in {"br", "hr", "img"}:
             self.stack.append(excluded or (self.stack[-1] if self.stack else False))
         if not excluded:
             self.parts.append(" ")

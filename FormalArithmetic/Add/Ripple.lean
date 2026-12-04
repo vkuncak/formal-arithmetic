@@ -11,8 +11,17 @@ together with the last carry, which has weight $2^w$.
 
 ## One column
 
+A wire carries either 0 or 1. AND is 1 when both inputs are 1.
+OR is 1 when either input is 1. XOR is 1 when the inputs differ.
+Two XOR gates give the low bit of the sum of three wires. The
+first XOR also feeds the carry logic. When both data inputs
+are 1, their AND sets the carry. When exactly one is 1, the
+first XOR is 1 and the outgoing carry is the incoming carry.
+
+![Gate schematic for a full adder. Two XOR gates compute the sum. The AND of the inputs and the AND of their XOR with the incoming carry feed the carry OR.](reader-figure:full-adder)
+
 A full adder reads the two input bits in one column and the carry from the
-column immediately to its right. Its sum bit is the parity of the three
+previous column of lower weight. Its sum bit is the parity of the three
 inputs. Its outgoing carry is set when at least two inputs are set. If
 $[b]$ denotes the number 0 or 1 represented by a bit, the outputs obey
 $[x]+[y]+[c_{\mathrm{in}}]=[s]+2[c_{\mathrm{out}}]$.
@@ -63,6 +72,18 @@ import FormalArithmetic.Add.Ripple
 
 #eval FormalArithmetic.Add.addCarry (0b1011 : BitVec 4) 0b0100 true
 ```
+-/
+
+/-!
+## Two columns and a carry across the boundary
+
+Each box marked FA is a copy of the one-column full adder. The
+orange wire is the carry chain. For $x=11_2$, $y=01_2$, and carry-in
+zero, column 0 receives two ones. It emits sum bit zero and carry one.
+Column 1 receives $1+0+1$, so it also emits zero and carry one.
+The result is the two-bit word $00_2$ with carry one, representing $4$.
+
+![Two-bit ripple adder. The first full adder uses the low input bits and feeds its carry into the second full adder. Each box also emits its own sum bit.](reader-figure:ripple-2)
 -/
 
 private def addPrefix {w : Nat} (x y : BitVec w) (cin : Bool) :

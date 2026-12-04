@@ -13,6 +13,17 @@ If the result is a pair $(s,c)$, its value is $s+2c$, interpreting both
 words as natural numbers. Keeping $c$ unshifted preserves the carry from
 the top column. To realize the factor of two with a shift, widen the carry
 word before shifting.
+
+## Why keep two words?
+
+The compressor has no wire from one column to its neighbor. Each
+column emits its parity bit and its own carry bit in parallel. During
+the next stage, a carry from column 0 joins the wires of weight 2.
+At the top boundary, the carry from column 1 represents weight 4.
+Only one later carry-propagating addition is needed once a larger
+collection of rows has been reduced to two words.
+
+![Two-bit carry-save compressor. Two independent full adders take three input bits per column. Their sum weights are 1 and 2 and their carry weights are 2 and 4.](reader-figure:carry-save-2)
 -/
 
 namespace FormalArithmetic.Add

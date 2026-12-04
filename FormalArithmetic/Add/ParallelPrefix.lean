@@ -6,6 +6,27 @@ import FormalArithmetic.Add.Lookahead
 Each network computes the carry pair for the prefix ending at every column.
 They differ in which adjacent blocks they join at each stage. The carry-in
 and output sum use the same rules for every network.
+
+## How to read the diagrams
+
+Columns run from least significant on the left to most significant
+on the right. A numbered circle is one $(g,p)$ pair from the two
+operand bits. An open circle passes the previous pair through.
+A filled circle joins the pair from directly above with the lower
+block arriving on the orange arrow. At the end, column $i$ describes
+all bits from 0 through $i$. Applying its pair to the original
+carry-in gives the carry into bit $i+1$.
+
+For example, add $0111_2+0001_2$ with carry-in zero. Column 0
+generates a carry. Columns 1 and 2 pass it through, so the prefixes
+ending at columns 0, 1, and 2 all give carry one. Column 3 clears
+the carry. XOR each column's propagate bit with the carry entering
+that column to obtain $1000_2$ and final carry zero.
+
+All four constructions prove the same interval contract. The diagrams
+show the work required to establish those intervals. A join computes
+the same two Boolean formulas at any stage, so different schedules can
+share subexpressions and have different wiring without changing the sum.
 -/
 
 namespace FormalArithmetic.Add
@@ -30,6 +51,10 @@ aligned block of size $2^d$. In the first half of a doubled block, the
 previous result already starts in the right place. In the second half,
 join the previous result with the full prefix ending at the last column
 of the first half. Several columns can consume that same pair.
+At width four, columns 2 and 3 both use the pair at column 1 from
+the previous stage.
+
+![Four-bit Ladner–Fischer diagram. Stage one joins adjacent pairs. In stage two the prefix ending at column 1 feeds both upper columns.](reader-figure:ladner-fischer-4)
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.5 and Figure 8.9.
@@ -116,6 +141,10 @@ A stage doubles the largest interval that a column can see. Its two
 children are the previous prefix at the same column and the prefix a
 half-block to its right. Near the low end there is no earlier column
 at that distance, so the result already reaches the beginning.
+At width four, the first stage joins at columns 1, 2, and 3. In the
+second stage columns 2 and 3 reach back by two columns.
+
+![Four-bit Kogge–Stone diagram. Arrows join adjacent columns in the first stage and columns two apart in the second stage.](reader-figure:kogge-stone-4)
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.6 and Figure 8.10.
@@ -186,6 +215,11 @@ The reduction stage joins two halves only at the last column of each
 aligned block. At its end, each column has the pair for the largest
 aligned block ending there. The distribution stage joins that result
 to the completed prefix before the block.
+At width four, the reduction levels complete prefixes at columns 1
+and 3. Distributing the prefix from column 1 to column 2 fills the
+one remaining gap.
+
+![Four-bit Brent–Kung diagram. Reduction joins at columns 1 and 3, then completes column 3. Distribution joins column 2 with the completed column 1.](reader-figure:brent-kung-4)
 
 An aligned block of size $2^d$ ends at column $i$ exactly when $2^d$
 divides $i+1$. We use this divisibility test directly. For columns in
@@ -193,11 +227,19 @@ the network, the largest aligned block can be capped at the maximum
 stage depth because $i+1$ cannot exceed the word width.
 -/
 
-private def alignedSpan (endpoint : Nat) : Nat → Nat
+/-- **Source:** Russinoff, Chapter 8, Definition 8.7.
+**Definition:** The largest power of two up to the stage limit that divides the endpoint.
+**Rationale:** Such an endpoint can end an aligned reduction block of that size.
+**Formalization:** Test each power down to one, which divides every endpoint. -/
+def alignedSpan (endpoint : Nat) : Nat → Nat
   | 0 => 1
   | d + 1 => if 2 ^ (d + 1) ∣ endpoint then 2 ^ (d + 1) else alignedSpan endpoint d
 
-private theorem alignedSpan_pos (endpoint d : Nat) : 0 < alignedSpan endpoint d := by
+/-- **Source:** Russinoff, Chapter 8, Definitions 8.7–8.8.
+**Statement:** The aligned span is always positive.
+**Proof:** It is a power of two or the previous stage's positive span.
+**Formalization:** Use this bound to justify decreasing distribution indices. -/
+theorem alignedSpan_pos (endpoint d : Nat) : 0 < alignedSpan endpoint d := by
   induction d with
   | zero => exact Nat.zero_lt_one
   | succ d ih =>
@@ -328,6 +370,14 @@ in $d-k$ sliding-window levels. Finally, columns inside those blocks
 extend their shorter aligned block with the preceding prefix. At $k=0$
 the network uses only sliding windows. At $k=d$ it uses reduction and
 distribution as in Brent–Kung.
+
+The eight-column example uses $k=1$. It first reduces adjacent
+pairs to the odd columns. Two sliding-window levels compute only at
+those endpoints. One distribution level gives the missing prefixes
+at columns 2, 4, and 6. At width four this choice of $k$ would give
+the same joins as Brent–Kung. Width eight shows the difference.
+
+![Eight-bit Han–Carlson diagram with one reduction level. Odd columns receive the reduction and sliding-window joins. The final row distributes to columns 2, 4, and 6.](reader-figure:han-carlson-8)
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.8 and Figure 8.12.

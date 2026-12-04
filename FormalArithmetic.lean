@@ -23,3 +23,5 @@ import FormalArithmetic.Mul.CorrectedRows
 import FormalArithmetic.Mul.PartialProducts
 import FormalArithmetic.Mul.SignedCorrectedRows
 import FormalArithmetic.Mul.CorrectedMultiplier
+import FormalArithmetic.Add.Circuit
+import FormalArithmetic.Add.CircuitNetlist

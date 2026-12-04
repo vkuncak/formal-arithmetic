@@ -360,6 +360,17 @@ Use **hiddenneedle** and $a<b<c$.
         with self.assertRaises(reader.RenderError):
             reader.render_markdown('<details class="proof">\n<summary>Solution</summary>\n\nUnparsed prose.\n\n</details>', "unindexed-proof")
 
+    def test_reader_figures_are_embedded_without_remote_images(self):
+        text = ("![Carry wire between two full adders](reader-figure:ripple-2)\n\n"
+                '<img src="https://example.com/pixel.png" alt="remote">')
+        rendered, _, _, _ = reader.render_markdown(text, "diagrams")
+        self.assertIn('alt="Carry wire between two full adders"', rendered)
+        self.assertIn('src="data:image/png;base64,iVBORw0KGgo', rendered)
+        self.assertIn("&lt;img src=", rendered)
+        self.assertEqual(rendered.count("<img "), 1)
+        with self.assertRaisesRegex(reader.RenderError, "needs descriptive alternate text"):
+            reader.render_markdown("![](reader-figure:ripple-2)", "diagram-no-alt")
+
     def test_raw_html_and_javascript_links_are_inert(self):
         text = '<script>alert(1)</script>\n\n<img src="https://bad.example/a" onerror="alert(1)">\n\n[bad](javascript:alert(1))'
         rendered, _, _, _ = reader.render_markdown(text, "test")
