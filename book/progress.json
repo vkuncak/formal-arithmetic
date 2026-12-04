@@ -55,13 +55,14 @@
       "title": "Addition",
       "status": "in_progress",
       "manifest": "book/chapter08.json",
-      "summary": "Add two words and an incoming carry, with a proof of the sum and final carry at every width.",
+      "summary": "Add two words with carry-in, or compress three words to a sum word and a carry word. Both algorithms have exact weighted-sum proofs at every width.",
       "completed_items": [
         {"title": "One-bit full adder", "theorems": ["FormalArithmetic.Add.fullAdder_correct"]},
-        {"title": "Ripple-carry adder", "theorems": ["FormalArithmetic.Add.addCarry_correct"]}
+        {"title": "Ripple-carry adder", "theorems": ["FormalArithmetic.Add.addCarry_correct"]},
+        {"title": "Unsigned 3:2 carry-save compressor", "theorems": ["FormalArithmetic.Add.compress3_correct"]}
       ],
       "pending_items": [
-        "Carry-save addition, trailing-zero prediction and carry lookahead",
+        "Trailing-zero prediction and carry lookahead",
         "Parallel-prefix adders",
         "Leading-zero anticipation and counting"
       ]

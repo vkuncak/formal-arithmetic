@@ -1,11 +1,15 @@
 {
   "chapter": "8",
   "title": "Addition",
-  "subtitle": "In progress · Full adders and ripple-carry addition (§8.1)",
+  "subtitle": "In progress · Full adders, ripple carry, and carry-save compression (§8.1)",
   "modules": [
     {
       "path": "FormalArithmetic/Add/Ripple.lean",
       "title": "From one-bit addition to ripple carry"
+    },
+    {
+      "path": "FormalArithmetic/Add/CarrySave.lean",
+      "title": "Carry-save compression"
     }
   ]
 }
