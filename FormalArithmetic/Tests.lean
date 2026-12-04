@@ -17,3 +17,4 @@ import FormalArithmetic.Tests.Root4
 import FormalArithmetic.Tests.Tininess
 import FormalArithmetic.Tests.PrecisionOdd
 import FormalArithmetic.Tests.SquareRoot
+import FormalArithmetic.Tests.FusedDivision

@@ -38,3 +38,5 @@ import FormalArithmetic.Float.TininessThreshold
 import FormalArithmetic.Float.RationalOdd
 import FormalArithmetic.Float.PrecisionOdd
 import FormalArithmetic.Float.InjectedTininess
+import FormalArithmetic.Div.SingleCorrect
+import FormalArithmetic.Div.DoubleCorrect

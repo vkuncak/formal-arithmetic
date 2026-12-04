@@ -376,12 +376,33 @@
     {
       "chapter": 11,
       "title": "Division Based on Fused Multiply-Add",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Reciprocal approximation and refinement",
-        "Single- and double-precision division"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Reciprocal approximation and refinement",
+          "theorems": [
+            "FormalArithmetic.Div.rcp24_correct",
+            "FormalArithmetic.Div.reciprocalRefinement_bounds",
+            "FormalArithmetic.Div.quotientRefinement_error",
+            "FormalArithmetic.Div.finalCorrection"
+          ]
+        },
+        {
+          "title": "Single-precision division",
+          "theorems": [
+            "FormalArithmetic.Div.divsp_correct"
+          ]
+        },
+        {
+          "title": "Double-precision division",
+          "theorems": [
+            "FormalArithmetic.Div.divdp_correct"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter11.json",
+      "summary": "The quadratic reciprocal approximation, refinement stages, and final fused correction compute correctly rounded quotients at binary32 and binary64 precision."
     }
   ]
 }

@@ -6,7 +6,7 @@ Start with a ripple-carry adder at arbitrary width. If `addCarry x y cin` return
 
 $$x_{\rm nat}+y_{\rm nat}+[c_{\rm in}]=s_{\rm nat}+2^w[c_{\rm out}].$$
 
-Here brackets turn a carry bit into 0 or 1. This equation specifies every result bit *and* the carry that would disappear in a same-width addition. Build, audit, and render this result before porting whole chapters. All targets below are planned work.
+Here brackets turn a carry bit into 0 or 1. This equation specifies every result bit *and* the carry that would disappear in a same-width addition. Build, audit, and render this result before porting whole chapters. The coverage ledger links these targets to their implemented algorithms and checked theorems. [Coverage ledger](../book/progress.json)
 
 ## Lean representations and proof strategy
 
