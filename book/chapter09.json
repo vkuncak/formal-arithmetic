@@ -1,0 +1,11 @@
+{
+  "chapter": "9",
+  "title": "Multiplication",
+  "subtitle": "In progress · Radix-2, radix-4, and radix-8 Booth digits (§§9.1, 9.2, 9.5)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Mul/Booth.lean",
+      "title": "Reconstructing a multiplier from signed digits"
+    }
+  ]
+}
