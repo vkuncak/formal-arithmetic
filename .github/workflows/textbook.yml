@@ -1,0 +1,65 @@
+name: Lean and textbook
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - '[0-9][0-9][0-9]-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: textbook-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lean:
+    name: Verify Lean build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the pinned Lean toolchain
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'
+      - name: Build and audit the Lean development
+        run: bash scripts/verify.sh
+      - name: Upload the Lean audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lean-audit
+          path: verification/
+          if-no-files-found: error
+
+  render:
+    name: Generate textbook HTML
+    needs: lean
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Download the audit from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: lean-audit
+          path: verification/
+      - name: Test the audit and reader scripts
+        run: python3 -B -I -S -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Generate the chapter readers and progress index
+        run: python3 -I -S scripts/render_chapters.py --output-dir "$RUNNER_TEMP/arithmetic-reader"
+      - name: Upload the offline reader
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: arithmetic-reader
+          path: ${{ runner.temp }}/arithmetic-reader/
+          if-no-files-found: error

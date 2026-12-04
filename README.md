@@ -11,7 +11,7 @@ bash scripts/verify.sh
 python3 -I -S scripts/render_chapters.py
 ```
 
-Open `build/reader/index.html` for chapter progress and the worked examples and proofs linked from completed items. The reader runs offline. Lean checks the library and regressions, and the renderer uses the declaration audit in `verification/overall-audit-report.json`.
+Open `build/reader/index.html` for chapter progress and the worked examples and proofs linked from completed items. The reader runs offline. In GitHub Actions, download and extract the `arithmetic-reader` artifact and open its `index.html`. Lean checks the library and regressions, and the renderer uses the declaration audit in `verification/overall-audit-report.json`.
 
 ## Milestones
 
