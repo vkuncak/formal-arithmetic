@@ -63,3 +63,5 @@ jobs:
           name: arithmetic-reader
           path: ${{ runner.temp }}/arithmetic-reader/
           if-no-files-found: error
+      - name: Check the committed reader checkpoint
+        run: python3 -I -S scripts/checkpoint_reader.py --check --generated-dir "$RUNNER_TEMP/arithmetic-reader"

@@ -78,6 +78,8 @@ end FormalArithmetic
         self.assertIn(f'id="decl-{self.theorem}"', chapter)
         self.assertIn("Grid truncation", index)
         self.assertNotIn("Chapter01.html", index)
+        self.assertNotIn('href="progress.json"', index)
+        self.assertNotIn('href="chapters.render-report.json"', index)
         self.assertTrue((self.output / "progress.json").is_file())
         self.assertTrue((self.output / "lemma-index.html").is_file())
 
