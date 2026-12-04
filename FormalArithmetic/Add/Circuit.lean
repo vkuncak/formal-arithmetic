@@ -27,7 +27,7 @@ inductive Input where
   | y (i : Nat)
   | z (i : Nat)
   | carry
-  deriving BEq, Repr
+  deriving BEq, DecidableEq, Repr
 
 /-- **Source:** Russinoff, Chapter 8, Figures 8.3–8.5.
 **Definition:** A wire expression represents a primary input, a constant, or a Boolean gate.

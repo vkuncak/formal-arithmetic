@@ -241,7 +241,8 @@
             "FormalArithmetic.Add.Circuit.ladnerFischer_eval",
             "FormalArithmetic.Add.Circuit.koggeStone_eval",
             "FormalArithmetic.Add.Circuit.brentKung_eval",
-            "FormalArithmetic.Add.Circuit.hanCarlson_eval"
+            "FormalArithmetic.Add.Circuit.hanCarlson_eval",
+            "FormalArithmetic.Add.Circuit.sharedNetlist_eval"
           ]
         }
       ],
