@@ -9,8 +9,20 @@
 <body><nav aria-label="Book navigation"><a href="index.html">Formal Arithmetic contents</a></nav>
 <main><h1>Lemma index</h1><p>Browse the English and Lean statements by chapter. Select a Lean name to open the checked declaration.</p>
 <div class="filters"><label>Filter by Lean name <input id="lemma-filter" type="search" autocomplete="off"></label>
-<label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option></select></label></div>
-<p id="lemma-count" role="status">53 statements</p><details class="lemma-chapter" data-chapter="Chapter02.html"><summary>2. Bit Vectors <span>(12)</span></summary><article id="decl-FormalArithmetic.Word.append_adjacent_slices" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_adjacent_slices">FormalArithmetic.Word.append_adjacent_slices</a></h3><div class="english-statement"><p>Two adjacent slices concatenate to the combined slice.</p></div><pre><code>theorem append_adjacent_slices {w : Nat} (x : BitVec w) (start loLen hiLen : Nat) :
+<label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter01.html">1. Basic Arithmetic Functions</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter04.html">4. Floating-Point Numbers</option><option value="Chapter05.html">5. Floating-Point Formats</option><option value="Chapter06.html">6. Rounding</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option></select></label></div>
+<p id="lemma-count" role="status">94 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
+    binaryScale (a + b) = binaryScale a * binaryScale b</code></pre></article>
+<article id="decl-FormalArithmetic.Float.binaryScale_pos" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_pos">FormalArithmetic.Float.binaryScale_pos</a></h3><div class="english-statement"><p>Every binary grid has positive spacing.</p></div><pre><code>theorem binaryScale_pos (e : Int) : 0 &lt; binaryScale e</code></pre></article>
+<article id="decl-FormalArithmetic.Float.floor_ceil_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.floor_ceil_bounds">FormalArithmetic.Float.floor_ceil_bounds</a></h3><div class="english-statement"><p>Floor and ceiling bracket the input and each miss it by less than one.</p></div><pre><code>theorem floor_ceil_bounds (x : Rat) :
+    (x.floor : Rat) ≤ x ∧ x &lt; ((x.floor + 1 : Int) : Rat) ∧ x ≤ (x.ceil : Rat) ∧ (x.ceil : Rat) &lt; x + 1</code></pre></article>
+<article id="decl-FormalArithmetic.Float.floorRemainder_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.floorRemainder_bounds">FormalArithmetic.Float.floorRemainder_bounds</a></h3><div class="english-statement"><p>A positive divisor bounds its remainder, including for negative inputs.</p></div><pre><code>theorem floorRemainder_bounds (x d : Rat) (hd : 0 &lt; d) :
+    0 ≤ floorRemainder x d ∧ floorRemainder x d &lt; d</code></pre></article>
+<article id="decl-FormalArithmetic.Float.gridTruncate_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.gridTruncate_bounds">FormalArithmetic.Float.gridTruncate_bounds</a></h3><div class="english-statement"><p>The input lies between the selected point and its successor.</p></div><pre><code>theorem gridTruncate_bounds (x : Rat) (k : Int) :
+    gridTruncate x k ≤ x ∧ x &lt; gridTruncate x k + binaryScale (-k)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.gridTruncate_eq_floor" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.gridTruncate_eq_floor">FormalArithmetic.Float.gridTruncate_eq_floor</a></h3><div class="english-statement"><p>The shifted-integer implementation computes a scaled floor.</p></div><pre><code>theorem gridTruncate_eq_floor (x : Rat) (k : Int) :
+    gridTruncate x k = ((x * binaryScale k).floor : Rat) / binaryScale k</code></pre></article>
+<article id="decl-FormalArithmetic.Float.gridTruncate_greatest" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.gridTruncate_greatest">FormalArithmetic.Float.gridTruncate_greatest</a></h3><div class="english-statement"><p>The selected point is the greatest grid point at or below the input.</p></div><pre><code>theorem gridTruncate_greatest (x : Rat) (k m : Int) :
+    ((m : Rat) / binaryScale k ≤ gridTruncate x k) ↔ ((m : Rat) / binaryScale k ≤ x)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter02.html"><summary>2. Bit Vectors <span>(12)</span></summary><article id="decl-FormalArithmetic.Word.append_adjacent_slices" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_adjacent_slices">FormalArithmetic.Word.append_adjacent_slices</a></h3><div class="english-statement"><p>Two adjacent slices concatenate to the combined slice.</p></div><pre><code>theorem append_adjacent_slices {w : Nat} (x : BitVec w) (start loLen hiLen : Nat) :
     (x.extractLsb&#x27; (start + loLen) hiLen ++ x.extractLsb&#x27; start loLen) =
       x.extractLsb&#x27; start (hiLen + loLen)</code></pre></article>
 <article id="decl-FormalArithmetic.Word.append_toNat" class="lemma-entry"><h3><a class="lemma-name" href="Chapter02.html#decl-FormalArithmetic.Word.append_toNat">FormalArithmetic.Word.append_toNat</a></h3><div class="english-statement"><p>Concatenation adds the lower word to the upper word shifted by
@@ -73,7 +85,122 @@ bits, and extracting a slice commutes with it.</p></div><pre><code>theorem or_bi
 bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_bits {w : Nat} (x y : BitVec w) (i start len : Nat) :
     (x ^^^ y).getLsbD i = xor (x.getLsbD i) (y.getLsbD i) ∧
       (x ^^^ y).extractLsb&#x27; start len =
-        (x.extractLsb&#x27; start len ^^^ y.extractLsb&#x27; start len)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter08.html"><summary>8. Addition <span>(24)</span></summary><article id="decl-FormalArithmetic.Add.addBrentKung_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addBrentKung_correct">FormalArithmetic.Add.addBrentKung_correct</a></h3><div class="english-statement"><p>The Brent–Kung network returns the exact sum and carry-out.</p></div><pre><code>theorem addBrentKung_correct (d : Nat) (x y : BitVec (2 ^ d)) (cin : Bool) :
+        (x.extractLsb&#x27; start len ^^^ y.extractLsb&#x27; start len)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter04.html"><summary>4. Floating-Point Numbers <span>(11)</span></summary><article id="decl-FormalArithmetic.Float.binaryExponent_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.binaryExponent_bounds">FormalArithmetic.Float.binaryExponent_bounds</a></h3><div class="english-statement"><p>The returned exponent brackets the magnitude between consecutive powers of two.</p></div><pre><code>theorem binaryExponent_bounds (x : Rat) (hx : x ≠ 0) :
+    binaryScale (binaryExponent x) ≤ x.abs ∧ x.abs &lt; binaryScale (binaryExponent x + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.decompose" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.decompose">FormalArithmetic.Float.decompose</a></h3><div class="english-statement"><p>Sign, significand, and the power of two reconstruct every rational input.</p></div><pre><code>theorem decompose (x : Rat) : sign x * significand x * binaryScale (binaryExponent x) = x</code></pre></article>
+<article id="decl-FormalArithmetic.Float.decompose_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.decompose_zero">FormalArithmetic.Float.decompose_zero</a></h3><div class="english-statement"><p>Zero has zero sign, exponent, and significand.</p></div><pre><code>theorem decompose_zero : sign 0 = 0 ∧ binaryExponent 0 = 0 ∧ significand 0 = 0</code></pre></article>
+<article id="decl-FormalArithmetic.Float.exponent_of_interval" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.exponent_of_interval">FormalArithmetic.Float.exponent_of_interval</a></h3><div class="english-statement"><p>Membership of a positive rational in a specified power-of-two interval determines its exponent.</p></div><pre><code>theorem exponent_of_interval {x : Rat} (hx : 0 &lt; x) {e : Int}
+    (hl : binaryScale e ≤ x) (hu : x &lt; binaryScale (e+1)) : binaryExponent x = e</code></pre></article>
+<article id="decl-FormalArithmetic.Float.le_previousPositive" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.le_previousPositive">FormalArithmetic.Float.le_previousPositive</a></h3><div class="english-statement"><p>Every smaller positive p-exact value is at most the computed predecessor.</p></div><pre><code>theorem le_previousPositive (x y : Rat) (p : Nat) (hy : 0 &lt; y) (hxy : y &lt; x) (hp : 0 &lt; p)
+    (ex : precisionExact x p) (ey : precisionExact y p) : y ≤ previousPositive x p</code></pre></article>
+<article id="decl-FormalArithmetic.Float.nextPositive_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.nextPositive_exact">FormalArithmetic.Float.nextPositive_exact</a></h3><div class="english-statement"><p>Advancing a positive exact value yields another p-exact value, including at an exponent change.</p></div><pre><code>theorem nextPositive_exact (x : Rat) (p : Nat) (hx : 0 &lt; x) (hp : 0 &lt; p) (ex : precisionExact x p) :
+    precisionExact (nextPositive x p) p</code></pre></article>
+<article id="decl-FormalArithmetic.Float.nextPositive_le" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.nextPositive_le">FormalArithmetic.Float.nextPositive_le</a></h3><div class="english-statement"><p>Every larger p-exact positive value is at least the computed successor.</p></div><pre><code>theorem nextPositive_le (x y : Rat) (p : Nat) (hx : 0 &lt; x) (hxy : x &lt; y)
+    (ex : precisionExact x p) (ey : precisionExact y p) : nextPositive x p ≤ y</code></pre></article>
+<article id="decl-FormalArithmetic.Float.precisionExact_iff_grid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.precisionExact_iff_grid">FormalArithmetic.Float.precisionExact_iff_grid</a></h3><div class="english-statement"><p>Precision-exact rationals are precisely the integer multiples of their local spacing.</p></div><pre><code>theorem precisionExact_iff_grid (x : Rat) (p : Nat) :
+    precisionExact x p ↔ ∃ i : Int, x = (i : Rat) * binaryScale (unitExponent x p)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.precisionExact_mono" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.precisionExact_mono">FormalArithmetic.Float.precisionExact_mono</a></h3><div class="english-statement"><p>Widening the significand preserves exactness.</p></div><pre><code>theorem precisionExact_mono (x : Rat) {p q : Nat} (h : p ≤ q) (hx : precisionExact x p) :
+    precisionExact x q</code></pre></article>
+<article id="decl-FormalArithmetic.Float.previousPositive_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.previousPositive_correct">FormalArithmetic.Float.previousPositive_correct</a></h3><div class="english-statement"><p>The computed predecessor is positive and p-exact and its successor is x.</p></div><pre><code>theorem previousPositive_correct (x : Rat) (p : Nat) (hx : 0 &lt; x) (hp : 0 &lt; p) (ex : precisionExact x p) :
+    0 &lt; previousPositive x p ∧ precisionExact (previousPositive x p) p ∧
+      nextPositive (previousPositive x p) p = x</code></pre></article>
+<article id="decl-FormalArithmetic.Float.significand_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.significand_bounds">FormalArithmetic.Float.significand_bounds</a></h3><div class="english-statement"><p>The significand of every nonzero rational lies between one (inclusive) and two.</p></div><pre><code>theorem significand_bounds (x : Rat) (hx : x ≠ 0) :
+    1 ≤ significand x ∧ significand x &lt; 2</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter05.html"><summary>5. Floating-Point Formats <span>(9)</span></summary><article id="decl-FormalArithmetic.Float.canonicalize_idempotent" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.canonicalize_idempotent">FormalArithmetic.Float.canonicalize_idempotent</a></h3><div class="english-statement"><p>The canonical encoding has no pseudo-denormal alias, and a second pass leaves it unchanged.</p></div><pre><code>theorem canonicalize_idempotent {f : Format} (fields : Fields f) :
+    canonicalize (canonicalize fields) = canonicalize fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.classify_unsupported" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.classify_unsupported">FormalArithmetic.Float.classify_unsupported</a></h3><div class="english-statement"><p>An encoding is unsupported exactly when it is explicit, its exponent is nonzero, and its integer bit is zero.</p></div><pre><code>theorem classify_unsupported {f : Format} (fields : Fields f) :
+    classify fields = .unsupported ↔
+      f.explicit = true ∧ fields.exponent ≠ 0 ∧ explicitBit fields = false</code></pre></article>
+<article id="decl-FormalArithmetic.Float.decode_canonicalize" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.decode_canonicalize">FormalArithmetic.Float.decode_canonicalize</a></h3><div class="english-statement"><p>Canonicalization preserves the finite value and sign.</p></div><pre><code>theorem decode_canonicalize {f : Format} (fields : Fields f) :
+    decodeFinite (canonicalize fields) = decodeFinite fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.decode_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.decode_zero">FormalArithmetic.Float.decode_zero</a></h3><div class="english-statement"><p>The zero encoder and finite decoder preserve the requested zero sign.</p></div><pre><code>theorem decode_zero (f : Format) (negative : Bool) :
+    decodeFinite (zeroFields f negative) = some (negative, 0)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encodeFinite_sound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encodeFinite_sound">FormalArithmetic.Float.encodeFinite_sound</a></h3><div class="english-statement"><p>Every successful finite encoding decodes to its original exact value and sign.</p></div><pre><code>theorem encodeFinite_sound (f : Format) (negativeZero : Bool) (x : Rat) (fields : Fields f)
+    (accepted : encodeFinite f negativeZero x = some fields) :
+    decodeFinite fields = some ((if x = 0 then negativeZero else decide (x &lt; 0)), x)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encodeFinite_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encodeFinite_zero">FormalArithmetic.Float.encodeFinite_zero</a></h3><div class="english-statement"><p>Either sign of zero is accepted and encoded in the corresponding fields.</p></div><pre><code>theorem encodeFinite_zero (f : Format) (negativeZero : Bool) :
+    encodeFinite f negativeZero 0 = some (zeroFields f negativeZero)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.pack_unpack" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.pack_unpack">FormalArithmetic.Float.pack_unpack</a></h3><div class="english-statement"><p>Every encoding is recovered by assembling its fields.</p></div><pre><code>theorem pack_unpack {f : Format} (word : BitVec f.width) :
+    packFields (unpackFields word) = word</code></pre></article>
+<article id="decl-FormalArithmetic.Float.quietNaN_bit" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.quietNaN_bit">FormalArithmetic.Float.quietNaN_bit</a></h3><div class="english-statement"><p>Quieting sets the quiet bit and preserves every other bit.</p></div><pre><code>theorem quietNaN_bit {f : Format} (word : BitVec f.width) (i : Nat) :
+    (quietNaN word).getLsbD i = if i = f.precision - 2 then true else word.getLsbD i</code></pre></article>
+<article id="decl-FormalArithmetic.Float.unpack_pack" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.unpack_pack">FormalArithmetic.Float.unpack_pack</a></h3><div class="english-statement"><p>Unpacking assembled fields gives back all three inputs.</p></div><pre><code>theorem unpack_pack {f : Format} (fields : Fields f) :
+    unpackFields (packFields fields) = fields</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter06.html"><summary>6. Rounding <span>(14)</span></summary><article id="decl-FormalArithmetic.Float.fixedGuardSticky_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.fixedGuardSticky_exact">FormalArithmetic.Float.fixedGuardSticky_exact</a></h3><div class="english-statement"><p>The bit extraction produces the same guard and sticky as the
+exact rational remainder fraction for any shift distance.</p></div><pre><code>theorem fixedGuardSticky_exact (magnitude dropped : Nat) :
+    fixedGuardSticky magnitude dropped =
+      guardSticky ((magnitude % 2 ^ dropped : Nat) / ((2 ^ dropped : Nat) : Rat))</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundDenormal_eq_precision" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundDenormal_eq_precision">FormalArithmetic.Float.roundDenormal_eq_precision</a></h3><div class="english-statement"><p>Rounding on the fixed grid agrees with rounding at the book's
+effective precision.</p></div><pre><code>theorem roundDenormal_eq_precision (mode : RoundingMode) (precision minNormalExponent : Int)
+    (input : Rat) :
+    roundDenormal mode precision minNormalExponent input =
+      roundPrecision mode (precision + binaryExponent input - minNormalExponent) input</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundFixed_eq_grid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundFixed_eq_grid">FormalArithmetic.Float.roundFixed_eq_grid</a></h3><div class="english-statement"><p>The widened fixed-point result agrees with exact rounding on the
+grid of spacing <span class="math-inline" data-math-id="math-ic-float-roundfixed-eq-grid-statement-leanprotectedmathae1c60c213be5134x0end-dea7dd6d75" data-tex="2^k">2^k</span>, including the inexact flag and the sign.</p></div><pre><code>theorem roundFixed_eq_grid (mode : RoundingMode) (negative : Bool) (magnitude dropped : Nat)
+    (canonical : negative = true → magnitude ≠ 0) :
+    let step : Rat := ((2 ^ dropped : Nat) : Rat)
+    let input : Rat := if negative then -(magnitude : Rat) else magnitude
+    let result := roundFixed mode negative magnitude dropped
+    roundGrid mode step input =
+      ⟨if negative then -((result.1 : Rat) * step) else (result.1 : Rat) * step, result.2⟩</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundFixed_odd_intermediate" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundFixed_odd_intermediate">FormalArithmetic.Float.roundFixed_odd_intermediate</a></h3><div class="english-statement"><p>For fixed-point inputs, odd rounding before a final rounding
+that discards at least two additional bits gives the direct result and its flag.</p></div><pre><code>theorem roundFixed_odd_intermediate (mode : RoundingMode) (negative : Bool)
+    (magnitude first extra : Nat) :
+    roundFixed mode negative (roundFixed .toOdd negative magnitude first).1 (extra + 2) =
+      roundFixed mode negative magnitude (first + (extra + 2))</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundFixedInjected_eq_roundFixed" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundFixedInjected_eq_roundFixed">FormalArithmetic.Float.roundFixedInjected_eq_roundFixed</a></h3><div class="english-statement"><p>Constant-injection rounding returns the same value and inexact flag
+as the guard and sticky bit algorithm.</p></div><pre><code>theorem roundFixedInjected_eq_roundFixed (mode : RoundingMode) (negative : Bool)
+    (magnitude dropped : Nat) :
+    roundFixedInjected mode negative magnitude dropped =
+      roundFixed mode negative magnitude dropped</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_endpoints" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_endpoints">FormalArithmetic.Float.roundGrid_endpoints</a></h3><div class="english-statement"><p>The rounded value is one of the two grid points adjacent to the
+scaled magnitude, with the original sign applied.</p></div><pre><code>theorem roundGrid_endpoints (mode : RoundingMode) (step input : Rat) :
+    let negative := decide (input &lt; 0)
+    let scaled := (if negative then -input else input) / step
+    let index := scaled.floor
+    let lower := (index : Rat) * step
+    let upper := ((index + 1 : Int) : Rat) * step
+    (roundGrid mode step input).value = (if negative then -lower else lower) ∨
+    (roundGrid mode step input).value = (if negative then -upper else upper)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_inexact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_inexact">FormalArithmetic.Float.roundGrid_inexact</a></h3><div class="english-statement"><p>The inexact flag reports precisely whether the scaled magnitude
+has a nonzero fractional part.</p></div><pre><code>theorem roundGrid_inexact (mode : RoundingMode) (step input : Rat) :
+    (roundGrid mode step input).inexact =
+      let scaled := (if input &lt; 0 then -input else input) / step
+      decide (scaled ≠ (scaled.floor : Rat))</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_inexact_eq_valueChange" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_inexact_eq_valueChange">FormalArithmetic.Float.roundGrid_inexact_eq_valueChange</a></h3><div class="english-statement"><p>The inexact flag is true precisely when rounding changed the input.</p></div><pre><code>theorem roundGrid_inexact_eq_valueChange (mode : RoundingMode) (step input : Rat)
+    (nonzero : step ≠ 0) :
+    (roundGrid mode step input).inexact = decide ((roundGrid mode step input).value ≠ input)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_onGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_onGrid">FormalArithmetic.Float.roundGrid_onGrid</a></h3><div class="english-statement"><p>An exact signed grid multiple is returned unchanged with its
+inexact flag clear.</p></div><pre><code>theorem roundGrid_onGrid (mode : RoundingMode) (step : Rat) (nonzero : step ≠ 0) (index : Int) :
+    roundGrid mode step ((index : Rat) * step) = ⟨(index : Rat) * step, false⟩</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundIncrement_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundIncrement_exact">FormalArithmetic.Float.roundIncrement_exact</a></h3><div class="english-statement"><p>The bit decision agrees with comparing the exact tail to zero
+and one half, including parity and the directed modes.</p></div><pre><code>theorem roundIncrement_exact (mode : RoundingMode) (negative odd : Bool) (tail : Rat) :
+    roundIncrement mode negative odd (guardSticky tail).1 (guardSticky tail).2 =
+      match mode with
+      | .towardZero =&gt; false
+      | .awayFromZero =&gt; decide (tail ≠ 0)
+      | .nearestEven =&gt; decide ((1 / 2 : Rat) &lt; tail) ||
+          (decide (tail = (1 / 2 : Rat)) &amp;&amp; odd)
+      | .nearestAway =&gt; decide ((1 / 2 : Rat) ≤ tail)
+      | .toOdd =&gt; decide (tail ≠ 0) &amp;&amp; !odd
+      | .towardPositive =&gt; decide (tail ≠ 0) &amp;&amp; !negative
+      | .towardNegative =&gt; decide (tail ≠ 0) &amp;&amp; negative</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundPrecision_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundPrecision_exact">FormalArithmetic.Float.roundPrecision_exact</a></h3><div class="english-statement"><p>A number exact at the target binary precision is returned unchanged
+with the inexact flag clear.</p></div><pre><code>theorem roundPrecision_exact (mode : RoundingMode) (precision : Nat) (input : Rat)
+    (representable : precisionExact input precision) :
+    roundPrecision mode precision input = ⟨input, false⟩</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundPrecision_onGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundPrecision_onGrid">FormalArithmetic.Float.roundPrecision_onGrid</a></h3><div class="english-statement"><p>A rational that is already a multiple of its precision grid rounds
+to itself with the inexact flag clear.</p></div><pre><code>theorem roundPrecision_onGrid (mode : RoundingMode) (precision : Int) (input : Rat) (index : Int)
+    (exact : input = (index : Rat) * binaryScale (binaryExponent input + 1 - precision)) :
+    roundPrecision mode precision input = ⟨input, false⟩</code></pre></article>
+<article id="decl-FormalArithmetic.Float.underflows_iff" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.underflows_iff">FormalArithmetic.Float.underflows_iff</a></h3><div class="english-statement"><p>Underflow signals exactly when the selected tininess test succeeds
+and the denormal-rounded value differs from the input.</p></div><pre><code>theorem underflows_iff (timing : TininessMode) (mode : RoundingMode) (precision minNormalExponent : Int)
+    (input : Rat) :
+    underflows timing mode precision minNormalExponent input = true ↔
+      isTiny timing mode precision minNormalExponent input = true ∧
+      (roundDenormal mode precision minNormalExponent input).value ≠ input</code></pre></article>
+<article id="decl-FormalArithmetic.Float.underflows_onGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.underflows_onGrid">FormalArithmetic.Float.underflows_onGrid</a></h3><div class="english-statement"><p>An exact multiple of the denormal grid step does not signal underflow.</p></div><pre><code>theorem underflows_onGrid (timing : TininessMode) (mode : RoundingMode) (precision minNormalExponent : Int)
+    (index : Int) :
+    underflows timing mode precision minNormalExponent
+      ((index : Rat) * binaryScale (minNormalExponent + 1 - precision)) = false</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter08.html"><summary>8. Addition <span>(24)</span></summary><article id="decl-FormalArithmetic.Add.addBrentKung_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addBrentKung_correct">FormalArithmetic.Add.addBrentKung_correct</a></h3><div class="english-statement"><p>The Brent–Kung network returns the exact sum and carry-out.</p></div><pre><code>theorem addBrentKung_correct (d : Nat) (x y : BitVec (2 ^ d)) (cin : Bool) :
     x.toNat + y.toNat + cin.toNat =
       (addBrentKung d x y cin).1.toNat + 2 ^ (2 ^ d) * (addBrentKung d x y cin).2.toNat</code></pre></article>
 <article id="decl-FormalArithmetic.Add.addCarry_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter08.html#decl-FormalArithmetic.Add.addCarry_correct">FormalArithmetic.Add.addCarry_correct</a></h3><div class="english-statement"><p>The returned word and carry give the exact unsigned sum, treating the final carry

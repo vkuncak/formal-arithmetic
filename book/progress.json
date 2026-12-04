@@ -16,11 +16,21 @@
     {
       "chapter": 1,
       "title": "Basic Arithmetic Functions",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Floor, ceiling, modulus and binary grid truncation"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Floor, ceiling, modulus and binary grid truncation",
+          "theorems": [
+            "FormalArithmetic.Float.floor_ceil_bounds",
+            "FormalArithmetic.Float.floorRemainder_bounds",
+            "FormalArithmetic.Float.gridTruncate_bounds",
+            "FormalArithmetic.Float.gridTruncate_greatest"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter01.json",
+      "summary": "Floor, ceiling, positive-divisor remainder, and truncation toward the lower point of a signed binary grid."
     },
     {
       "chapter": 2,
@@ -70,31 +80,83 @@
     {
       "chapter": 4,
       "title": "Floating-Point Numbers",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": [
-        "Binary decomposition, exactness and representable neighbors"
-      ]
+      "status": "completed",
+      "completed_items": [
+        {
+          "title": "Binary decomposition, exactness and representable neighbors",
+          "theorems": [
+            "FormalArithmetic.Float.binaryExponent_bounds",
+            "FormalArithmetic.Float.decompose",
+            "FormalArithmetic.Float.significand_bounds",
+            "FormalArithmetic.Float.nextPositive_exact",
+            "FormalArithmetic.Float.nextPositive_le",
+            "FormalArithmetic.Float.previousPositive_correct",
+            "FormalArithmetic.Float.le_previousPositive"
+          ]
+        }
+      ],
+      "pending_items": [],
+      "manifest": "book/chapter04.json",
+      "summary": "Normalized exponent and significand with exact neighboring positive values and the smaller gap below a power of two."
     },
     {
       "chapter": 5,
       "title": "Floating-Point Formats",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Field extraction and classification",
+          "theorems": [
+            "FormalArithmetic.Float.unpack_pack",
+            "FormalArithmetic.Float.pack_unpack",
+            "FormalArithmetic.Float.classify_unsupported"
+          ]
+        },
+        {
+          "title": "Exact finite encoding soundness and pseudo-denormal canonicalization",
+          "theorems": [
+            "FormalArithmetic.Float.encodeFinite_sound",
+            "FormalArithmetic.Float.encodeFinite_zero",
+            "FormalArithmetic.Float.decode_canonicalize",
+            "FormalArithmetic.Float.canonicalize_idempotent",
+            "FormalArithmetic.Float.quietNaN_bit"
+          ]
+        }
+      ],
       "pending_items": [
-        "Field extraction and classification",
-        "Encoding and decoding"
-      ]
+        "Completeness of exact normal and denormal encoding"
+      ],
+      "manifest": "book/chapter05.json",
+      "summary": "Field extraction and classification, exact finite decoding, pseudo-denormal normalization, and an exact finite encoder checked against the decoder."
     },
     {
       "chapter": 6,
       "title": "Rounding",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Exact rounding and bit-level decisions",
+          "theorems": [
+            "FormalArithmetic.Float.roundGrid_inexact",
+            "FormalArithmetic.Float.roundFixed_eq_grid",
+            "FormalArithmetic.Float.roundFixedInjected_eq_roundFixed",
+            "FormalArithmetic.Float.roundFixed_odd_intermediate"
+          ]
+        },
+        {
+          "title": "Denormal grids and exact-input underflow exclusion",
+          "theorems": [
+            "FormalArithmetic.Float.roundDenormal_eq_precision",
+            "FormalArithmetic.Float.underflows_onGrid"
+          ]
+        }
+      ],
       "pending_items": [
-        "Exact rounding and bit-level decisions",
-        "Denormal rounding and underflow"
-      ]
+        "Arbitrary-rational round-to-odd composition",
+        "Optimized tininess and underflow comparisons"
+      ],
+      "manifest": "book/chapter06.json",
+      "summary": "Exact rounding for seven modes, symbolic guard/sticky and constant-injection proofs, denormal rounding, and underflow detection."
     },
     {
       "chapter": 7,

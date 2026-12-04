@@ -1,0 +1,11 @@
+{
+  "chapter": "1",
+  "title": "Basic Arithmetic Functions",
+  "subtitle": "Floor, ceiling, remainder, and binary grid truncation (§§1.1–1.3)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Float/ExactGrid.lean",
+      "title": "Exact arithmetic on binary grids"
+    }
+  ]
+}

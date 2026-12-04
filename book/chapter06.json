@@ -1,0 +1,27 @@
+{
+  "chapter": "6",
+  "title": "Rounding",
+  "subtitle": "In progress · Grid rounding, fixed-point decisions, and tininess (§§6.1–6.7)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Float/Rounding.lean",
+      "title": "The exact rational grid and seven rounding modes"
+    },
+    {
+      "path": "FormalArithmetic/Float/PrecisionRounding.lean",
+      "title": "Significand precision, denormal rounding, and tininess"
+    },
+    {
+      "path": "FormalArithmetic/Float/WordRounding.lean",
+      "title": "Guard and sticky bits"
+    },
+    {
+      "path": "FormalArithmetic/Float/OddRounding.lean",
+      "title": "Round-to-odd on fixed-point inputs"
+    },
+    {
+      "path": "FormalArithmetic/Float/InjectedRounding.lean",
+      "title": "Constant injection"
+    }
+  ]
+}

@@ -34,6 +34,11 @@ private def hasGeneratedSegment : Name → Bool
       name.isInternalDetail || Lean.Meta.isEqnLikeSuffix segment || hasGeneratedSegment parent
   | .num _ _ => true
 
+private def belongsToInstance (env : Environment) : Name → Bool
+  | .anonymous => false
+  | name@(.str parent _) | name@(.num parent _) =>
+    Meta.isInstanceCore env name || belongsToInstance env parent
+
 private def declarationKind : ConstantInfo → Option String
   | .defnInfo _ => some "definition"
   | .thmInfo _ => some "theorem"
@@ -73,6 +78,10 @@ elab "#audit_arithmetic " output:str : command => do
       continue
     let doc ← liftIO <| findDocString? env name
     unless doc.any (fun s => !s.trimAscii.toString.isEmpty) do
+      -- `deriving` can give instance methods a source range. They still
+      -- pass the axiom checks above. The source audit matches written instances.
+      if belongsToInstance env name then
+        continue
       throwError "Public mathematical declaration lacks documentation: {name}"
     for axiomName in axioms do
       allAxioms := allAxioms.insert axiomName
