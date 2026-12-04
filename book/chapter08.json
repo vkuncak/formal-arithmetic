@@ -1,7 +1,7 @@
 {
   "chapter": "8",
   "title": "Addition",
-  "subtitle": "In progress · Carry-save, ripple, lookahead, four prefix adders, and zero prediction (§§8.1–8.4)",
+  "subtitle": "Carry-save, ripple, lookahead, prefix adders, and zero prediction (§§8.1–8.4)",
   "modules": [
     {
       "path": "FormalArithmetic/Add/Ripple.lean",
@@ -34,6 +34,10 @@
     {
       "path": "FormalArithmetic/Add/LeadingZero.lean",
       "title": "Leading-zero counter and right padding"
+    },
+    {
+      "path": "FormalArithmetic/Add/UnorderedLZA.lean",
+      "title": "Leading-zero anticipation with unknown operand order"
     }
   ]
 }

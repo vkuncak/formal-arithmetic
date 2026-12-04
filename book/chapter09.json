@@ -1,11 +1,31 @@
 {
   "chapter": "9",
   "title": "Multiplication",
-  "subtitle": "In progress · Radix-2, radix-4, and radix-8 Booth digits (§§9.1, 9.2, 9.5)",
+  "subtitle": "Booth, carry-save, and static multiplier arrays (§§9.1–9.5)",
   "modules": [
     {
       "path": "FormalArithmetic/Mul/Booth.lean",
       "title": "Reconstructing a multiplier from signed digits"
+    },
+    {
+      "path": "FormalArithmetic/Mul/Recoding.lean",
+      "title": "Recoding carry-save operands and statically encoded multipliers"
+    },
+    {
+      "path": "FormalArithmetic/Mul/CorrectedRows.lean",
+      "title": "Injected corrections in the unsigned radix-4 array"
+    },
+    {
+      "path": "FormalArithmetic/Mul/PartialProducts.lean",
+      "title": "Selected multiples and carry-save compression to a product"
+    },
+    {
+      "path": "FormalArithmetic/Mul/SignedCorrectedRows.lean",
+      "title": "Signed correction bits in the radix-4 array"
+    },
+    {
+      "path": "FormalArithmetic/Mul/CorrectedMultiplier.lean",
+      "title": "Compressing the source arrays to the product"
     }
   ]
 }

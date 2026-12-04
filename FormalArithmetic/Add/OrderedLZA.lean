@@ -29,7 +29,7 @@ private theorem xor_vanish {x y : Nat} (h : x ^^^ y = 0) : x = y := by
 private theorem firstMismatch {a b : Nat} (ha : b < a) :
     let j := (a ^^^ b).log2
     let p := 2 ^ j
-    a - b + b % p = p + a % p := by
+    (a - b + b % p = p + a % p) ∧ a.testBit j = true := by
   let j := (a ^^^ b).log2
   let p := 2 ^ j
   have diff : a ^^^ b ≠ 0 := fun h => (Nat.ne_of_gt ha) (xor_vanish h)
@@ -54,8 +54,22 @@ private theorem firstMismatch {a b : Nat} (ha : b < a) :
   simp only [Nat.add_mul, Nat.one_mul] at weighted
   have ax := Nat.mod_add_div' a p
   have bx := Nat.mod_add_div' b p
-  change a - b + b % p = p + a % p
-  omega
+  constructor
+  · change a - b + b % p = p + a % p
+    omega
+  · change a.testBit j = true
+    rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
+    change a / p % 2 = 1
+    omega
+
+/-- **Source:** Russinoff, Chapter 8, §8.3, highest differing bit used by the predictors.
+**Statement:** The larger unsigned integer has a one at its highest mismatch with the smaller.
+**Proof:** Divide at the mismatching bit. The quotients have equal halves but differ by one,
+so the larger quotient is odd.
+**Formalization:** The binary logarithm of the XOR locates the mismatch for arbitrary naturals. -/
+theorem largerBitAtMismatch {a b : Nat} (h : b < a) :
+    a.testBit (a ^^^ b).log2 = true :=
+  (firstMismatch h).2
 
 private theorem mismatchBounds (a k : Nat) (greater : 2 * k < a)
     (included : k &&& a = k) :
@@ -64,7 +78,7 @@ private theorem mismatchBounds (a k : Nat) (greater : 2 * k < a)
     d < 2 ^ (j + 1) ∧ (0 < j → 2 ^ (j - 1) < d) := by
   let j := (a ^^^ (2 * k)).log2
   let p := 2 ^ j
-  have eqn := firstMismatch greater
+  have eqn := (firstMismatch greater).1
   change a - 2 * k + (2 * k) % p = p + a % p at eqn
   have low := Nat.mod_lt a (Nat.two_pow_pos j)
   change a % p < p at low
@@ -104,6 +118,33 @@ kill vectors.
 def orderedSumPredictor {w : Nat} (x y : BitVec w) : BitVec w :=
   ~~~((x ^^^ y) ^^^ ((~~~(x ||| y)) <<< 1))
 
+/-- **Source:** Russinoff, Chapter 8, §8.3, Lemma 8.27 and the propagate/kill decomposition.
+**Statement:** Above or at the carry threshold the low sum with carry-in one is the complement of
+propagate minus the shifted kill. The ordered predictor marks every bit where those terms differ.
+**Proof:** The two operands plus propagate equal twice their OR. Taking the appropriate
+width-limited complements gives the sum equation and shows that shifting the kill fits.
+**Formalization:** Use unsigned naturals for the identity so the subtraction cannot wrap. -/
+theorem orderedSumPredictor_difference {w : Nat} (x y : BitVec w) (carry : 2 ^ w ≤ x.toNat + y.toNat) :
+    let a := ~~~(x ^^^ y)
+    let k := ~~~(x ||| y)
+    let s := x.toNat + y.toNat - 2 ^ w
+    a.toNat = 2 * k.toNat + (s + 1) ∧ (orderedSumPredictor x y).toNat = a.toNat ^^^ (2 * k.toNat) := by
+  let a := ~~~(x ^^^ y)
+  let k := ~~~(x ||| y)
+  let s := x.toNat + y.toNat - 2 ^ w
+  have expr : a.toNat = 2 * k.toNat + (s + 1) := by
+    have sum := sum_add_xor x y
+    have hor := (x ||| y).isLt
+    have hxor := (x ^^^ y).isLt
+    dsimp only [a, k, s]
+    rw [BitVec.toNat_not, BitVec.toNat_not]
+    omega
+  refine ⟨expr, ?_⟩
+  have small : k.toNat * 2 < 2 ^ w := by have := a.isLt; omega
+  change (~~~((x ^^^ y) ^^^ (k <<< 1))).toNat = _
+  rw [BitVec.not_xor_left, BitVec.toNat_xor, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq,
+    Nat.pow_one, Nat.mod_eq_of_lt small, Nat.mul_comm k.toNat 2]
+
 /-- **Source:** Russinoff, Chapter 8, §8.3, Lemma 8.27.
 **Statement:** At the carry threshold the prediction is one. Above it, the true leading index
 of each low sum, with and without an incoming carry, equals the predicted index or one less.
@@ -124,23 +165,14 @@ theorem orderedSumPredictor_correct {w : Nat} (x y : BitVec w)
   let k := ~~~(x ||| y)
   let s := x.toNat + y.toNat - 2 ^ w
   let pred := (orderedSumPredictor x y).toNat
-  have expr : a.toNat = 2 * k.toNat + (s + 1) := by
-    have sum := sum_add_xor x y
-    have hor := (x ||| y).isLt
-    have hxor := (x ^^^ y).isLt
-    dsimp only [a, k, s]
-    rw [BitVec.toNat_not, BitVec.toNat_not]
-    omega
+  obtain ⟨expr, predExpr⟩ := orderedSumPredictor_difference x y carry
+  change a.toNat = 2 * k.toNat + (s + 1) at expr
+  change pred = a.toNat ^^^ (2 * k.toNat) at predExpr
   have greater : 2 * k.toNat < a.toNat := by omega
   have included : k &&& a = k := by
     ext i hi
     simp only [a, k, BitVec.getElem_and, BitVec.getElem_not, BitVec.getElem_or, BitVec.getElem_xor]
     cases x[i] <;> cases y[i] <;> decide
-  have kSmall : k.toNat * 2 < 2 ^ w := by have := a.isLt; omega
-  have predExpr : pred = a.toNat ^^^ (2 * k.toNat) := by
-    change (~~~((x ^^^ y) ^^^ (k <<< 1))).toNat = _
-    rw [BitVec.not_xor_left, BitVec.toNat_xor, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq,
-      Nat.pow_one, Nat.mod_eq_of_lt kSmall, Nat.mul_comm k.toNat 2]
   have pPositive : pred ≠ 0 := fun hz => Nat.ne_of_gt greater (xor_vanish (predExpr ▸ hz))
   have subset : k.toNat &&& a.toNat = k.toNat := congrArg BitVec.toNat included
   have bounds := mismatchBounds a.toNat k.toNat greater subset

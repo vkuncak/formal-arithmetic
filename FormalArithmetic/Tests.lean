@@ -6,3 +6,7 @@ import FormalArithmetic.Tests.Prefix
 import FormalArithmetic.Tests.ExactValues
 import FormalArithmetic.Tests.Rounding
 import FormalArithmetic.Tests.Format
+import FormalArithmetic.Tests.Recoding
+import FormalArithmetic.Tests.CorrectedRows
+import FormalArithmetic.Tests.PartialProducts
+import FormalArithmetic.Tests.SignedCorrectedRows
