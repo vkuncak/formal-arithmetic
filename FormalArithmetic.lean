@@ -9,3 +9,11 @@ import FormalArithmetic.Add.TrailingZero
 import FormalArithmetic.Add.LeadingZero
 import FormalArithmetic.Add.AlignedLZA
 import FormalArithmetic.Add.OrderedLZA
+import FormalArithmetic.Float.ExactGrid
+import FormalArithmetic.Float.Normalization
+import FormalArithmetic.Float.Format
+import FormalArithmetic.Float.Rounding
+import FormalArithmetic.Float.PrecisionRounding
+import FormalArithmetic.Float.WordRounding
+import FormalArithmetic.Float.OddRounding
+import FormalArithmetic.Float.InjectedRounding

@@ -74,3 +74,80 @@ Add an entry when a Lean experiment changes a proof or representation decision. 
 - Brent–Kung and Han–Carlson need a bounded version of the number of trailing zeros of the positive column endpoint. Compute its span by searching only the network depths for the largest power of two dividing `i + 1`. For the reduction proof, use `Nat.pow_dvd_pow`, `Nat.dvd_sub`, and `Nat.le_of_dvd` to show that the earlier child is aligned and subtraction stays in range. After reduction, each distribution step strictly decreases the high column because the span is positive. The direct recursive implementation follows the book's node dependencies. A stage table would save repeated work when evaluating shared children in software.
 - Lean 4.36 warns on `if_pos` and `if_neg`. Use `ite_eq_left` and `ite_eq_right`. In symbolic power-of-two window proofs, `change` often exposes a definitional equality such as `2 ^ (k + (d + 1)) = 2 ^ (k + d) * 2` in a form easier to match than `rw`. The explicit `rfl` after simplification in the block-joining induction handles definitionally equal forms that simplification prints as `m + n` and `m.add n`.
 - `#print axioms` on all five exact adder theorems reports `propext` and `Quot.sound`. The regression module compares quotient and remainder with natural-number addition exhaustively for lookahead widths 0–4 and all four network topologies at widths 1, 2, and 4. It also checks representative 8-, 16-, 32-, and 64-bit inputs, including every admissible Han–Carlson parameter for those cases.
+## Exact grids and binary normalization (Chapters 1 and 4)
+
+Lean 4.36 provides a fast signed-shift implementation of rational grid truncation in
+`Rat.toDyadic`. Its semantics and enclosure lemmas in `Init.Data.Dyadic.Basic`
+already cover negative inputs and negative fractional bit counts. For example, truncating
+$-5/3$ at $-2$ fractional bits gives $-4$. The greatest-point proof uses
+`Rat.le_floor_iff` after multiplying by the positive scale.
+
+For a nonzero rational magnitude $m$, shifting by the bit length of its denominator gives
+a rational at least one. The binary logarithm of its integer part, minus the shift,
+then locates the original exponent with one integer logarithm. Comparing exponents
+using their interval bounds avoids unfolding those computations in the neighbor proofs.
+Representing exact values as integer multiples of a binary scale makes adjacency reduce
+to an integer gap of at least one. The predecessor of an exact power of two uses the
+preceding exponent interval. At precision one this gives neighbors $1/2$ and $2$ around $1$.
+
+## Rounding (Chapter 6)
+
+- The exact reference rounds the unsigned magnitude on a positive rational
+  grid, then restores the sign. One Boolean rule handles all seven modes.
+  Carry is represented by the widened grid index, which allows the upper
+  neighbor to cross into the next binade.
+- In Lean 4.36.0, kernel `decide` can get stuck evaluating a closed
+  inequality involving rational division, even `0 < (1 / 2 : Rat)`.
+  Rewrite `Rat.div_def` and use `Rat.mul_pos` and `Rat.inv_pos`. Use
+  `#guard` for executable regressions and algebraic proofs for contracts.
+- `Rat.floor_le`, `Rat.lt_floor_add_one`, and `Rat.le_floor_iff` bridge
+  integer and rational calculations. To identify the floor of a natural
+  quotient, use `Nat.div_mul_le_self` and `Nat.div_lt_iff_lt_mul` after
+  multiplying by the positive divisor. An explicit
+  `((m / d : Nat) : Rat)` preserves integer division where coercion
+  inference might choose a different domain. Expand `Rat.sub_eq_add_neg`
+  before distributing multiplication over subtraction.
+- `Nat.mod_mul` gives the discarded remainder in two pieces and
+  `Nat.testBit_eq_decide_div_mod_eq` supplies the guard bit. Use
+  `simp only` while matching a cast of a natural product with
+  `frac_half_le` or `frac_half_eq`. Unrestricted simplification can
+  distribute that cast and hide the lemma's left-hand side. To rewrite
+  an equivalence under `decide (x ≠ y)`, expose the equality using
+  `ne_eq`. Parenthesize a Boolean disjunction before comparing it for
+  equality. Otherwise precedence and Boolean coercions can produce a
+  different proposition that still elaborates.
+- `roundFixed_eq_grid` treats a negative sign as a nonzero magnitude so
+  it agrees with the rational sign test. The algorithm is total and also
+  produces zero and an exact flag for a zero magnitude with either sign.
+  Chapter 5's encoding type is where signed zero belongs.
+- `roundDenormal_eq_precision` requires only the exponent identity. It
+  covers negative effective precision without a separate rounding
+  implementation. In `underflows`, the inexact flag comes from the
+  denormal grid in both timing modes. The after-rounding test compares
+  the unrestricted precision result to the smallest normal. The
+  threshold shortcuts and injected-sum tininess tests in 6.108 and
+  6.110 remain separate proof targets.
+- `roundFixed_odd_intermediate` proves the fixed-point version of the
+  two-extra-bit result. The intermediate round-to-odd operation is
+  equivalent to OR-ing the retained index with the one-bit inexact
+  flag. `Nat.shiftRight_or_distrib`, `Nat.or_mod_two_pow`,
+  and `Nat.testBit_or` then show that it changes only the final
+  sticky contribution. Extending the result to arbitrary rational
+  inputs requires a proof that the fine and coarse grids align and
+  that the intermediate rounding preserves the relevant binade.
+- `roundFixedInjected_eq_roundFixed` verifies the constant-injection
+  algorithm and the inexact flag obtained from the injected residue.
+  For nearest-even the retained parity selects either $h$ or $h-1$,
+  where $2h$ is the grid step. This equivalent midpoint adjustment
+  presupposes the original retained parity. For verification,
+  `Nat.mul_add_div` keeps the retained quotient and bounds the
+  rounding carry by one. Convert obligations such as
+  `decide (d ≤ remainder + bias) = true` with `decide_eq_true`
+  before calling `omega`.
+
+## Format fields (Chapter 5)
+
+- Match the sign bit with `BitVec.cons` and do all field extraction on the remaining word. Reassembling the exponent and significand then uses `BitVec.extractLsb'_append_extractLsb'`. The width alias can obscure this rewrite under tactic transparency. Expose its definition with `change` before rewriting.
+- At exponent field zero, an explicit integer bit distinguishes the pseudo-denormal alias. When that bit is one, `BitVec.setWidth_succ` equates the stored significand to the fraction plus the leading weight. The corresponding normal uses exponent field one. This is enough to show exact decoding and sign are preserved by canonicalization.
+- The exact rational encoder calculates a candidate from the normalized exponent or the denormal grid and checks its decoded value. The current soundness theorem covers every accepted candidate. Completeness for all representable finite inputs remains a separate theorem.
+- **Derived instances in the audit.** The elaborator can assign a source range to a generated instance method such as `instReprRoundingMode.repr`. Audit its axioms before excluding an undocumented instance artifact from the reader inventory. The source audit still requires a match for every written instance.

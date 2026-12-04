@@ -1,0 +1,11 @@
+{
+  "chapter": "4",
+  "title": "Floating-Point Numbers",
+  "subtitle": "Normalized components and exact representable numbers (§§4.1–4.2)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Float/Normalization.lean",
+      "title": "Binary normalization and representable neighbors"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "chapter": "5",
+  "title": "Floating-Point Formats",
+  "subtitle": "In progress · Classification and exact finite values (§§5.1–5.4)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Float/Format.lean",
+      "title": "Floating-point encodings, finite values, and NaN payloads"
+    }
+  ]
+}
