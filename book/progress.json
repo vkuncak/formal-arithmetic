@@ -1,54 +1,84 @@
 {
-  "target_chapters": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  "target_chapters": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
   "chapters": [
     {
       "chapter": 1,
       "title": "Basic Arithmetic Functions",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Floor, ceiling, modulus and binary grid truncation"]
+      "pending_items": [
+        "Floor, ceiling, modulus and binary grid truncation"
+      ]
     },
     {
       "chapter": 2,
       "title": "Bit Vectors",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Slices and concatenation", "Integer and fixed-point encoding"]
+      "pending_items": [
+        "Slices and concatenation",
+        "Integer and fixed-point encoding"
+      ]
     },
     {
       "chapter": 3,
       "title": "Logical Operations",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Bitwise operations and their integer interpretation"]
+      "pending_items": [
+        "Bitwise operations and their integer interpretation"
+      ]
     },
     {
       "chapter": 4,
       "title": "Floating-Point Numbers",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Binary decomposition, exactness and representable neighbors"]
+      "pending_items": [
+        "Binary decomposition, exactness and representable neighbors"
+      ]
     },
     {
       "chapter": 5,
       "title": "Floating-Point Formats",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Field extraction and classification", "Encoding and decoding"]
+      "pending_items": [
+        "Field extraction and classification",
+        "Encoding and decoding"
+      ]
     },
     {
       "chapter": 6,
       "title": "Rounding",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Exact rounding and bit-level decisions", "Denormal rounding and underflow"]
+      "pending_items": [
+        "Exact rounding and bit-level decisions",
+        "Denormal rounding and underflow"
+      ]
     },
     {
       "chapter": 7,
       "title": "IEEE-Compliant Square Root",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Truncated and odd-rounded square root", "Rounded square-root specification"]
+      "pending_items": [
+        "Truncated and odd-rounded square root",
+        "Rounded square-root specification"
+      ]
     },
     {
       "chapter": 8,
@@ -57,9 +87,24 @@
       "manifest": "book/chapter08.json",
       "summary": "Add two words with carry-in, or compress three words to a sum word and a carry word. Both algorithms have exact weighted-sum proofs at every width.",
       "completed_items": [
-        {"title": "One-bit full adder", "theorems": ["FormalArithmetic.Add.fullAdder_correct"]},
-        {"title": "Ripple-carry adder", "theorems": ["FormalArithmetic.Add.addCarry_correct"]},
-        {"title": "Unsigned 3:2 carry-save compressor", "theorems": ["FormalArithmetic.Add.compress3_correct"]}
+        {
+          "title": "One-bit full adder",
+          "theorems": [
+            "FormalArithmetic.Add.fullAdder_correct"
+          ]
+        },
+        {
+          "title": "Ripple-carry adder",
+          "theorems": [
+            "FormalArithmetic.Add.addCarry_correct"
+          ]
+        },
+        {
+          "title": "Unsigned 3:2 carry-save compressor",
+          "theorems": [
+            "FormalArithmetic.Add.compress3_correct"
+          ]
+        }
       ],
       "pending_items": [
         "Trailing-zero prediction and carry lookahead",
@@ -70,23 +115,45 @@
     {
       "chapter": 9,
       "title": "Multiplication",
-      "status": "pending",
-      "completed_items": [],
-      "pending_items": ["Radix-2, radix-4 and radix-8 Booth encoding", "Carry-save and statically encoded multiplier arrays"]
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Booth digits and multiplier reconstruction",
+          "theorems": [
+            "FormalArithmetic.Mul.radix2_correct",
+            "FormalArithmetic.Mul.radix4_correct",
+            "FormalArithmetic.Mul.radix8_correct",
+            "FormalArithmetic.Mul.radix4_unsigned",
+            "FormalArithmetic.Mul.radix8_unsigned"
+          ]
+        }
+      ],
+      "pending_items": [
+        "Signed and unsigned partial-product arrays",
+        "Carry-save and statically encoded multiplier arrays"
+      ],
+      "manifest": "book/chapter09.json",
+      "summary": "Radix-2, radix-4, and radix-8 Booth digits reconstruct signed and unsigned multipliers."
     },
     {
       "chapter": 10,
       "title": "SRT Division and Square Root",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Division and square-root recurrences", "Radix-4 and radix-8 selectors"]
+      "pending_items": [
+        "Division and square-root recurrences",
+        "Radix-4 and radix-8 selectors"
+      ]
     },
     {
       "chapter": 11,
       "title": "Division Based on Fused Multiply-Add",
       "status": "pending",
       "completed_items": [],
-      "pending_items": ["Reciprocal approximation and refinement", "Single- and double-precision division"]
+      "pending_items": [
+        "Reciprocal approximation and refinement",
+        "Single- and double-precision division"
+      ]
     }
   ]
 }
