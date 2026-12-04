@@ -173,8 +173,16 @@
       "title": "Addition",
       "status": "completed",
       "manifest": "book/chapter08.json",
-      "summary": "Verified carry-save, ripple, lookahead, and parallel-prefix addition, with trailing-zero prediction, three leading-zero anticipators, and a leading-zero counter.",
+      "summary": "Self-contained tutorials and small circuit diagrams, with gate-level evaluation theorems for the adders and verified zero predictors and counting.",
       "completed_items": [
+        {
+          "title": "Half adders",
+          "theorems": [
+            "FormalArithmetic.Add.halfAdder_correct",
+            "FormalArithmetic.Add.halfAdderWord_correct",
+            "FormalArithmetic.Add.Circuit.halfAdder_eval"
+          ]
+        },
         {
           "title": "One-bit full adder",
           "theorems": [
@@ -229,6 +237,20 @@
           "theorems": [
             "FormalArithmetic.Add.unorderedSumPredictor_cancellation",
             "FormalArithmetic.Add.unorderedSumPredictor_correct"
+          ]
+        },
+        {
+          "title": "Executable gate-level adder circuits",
+          "theorems": [
+            "FormalArithmetic.Add.Circuit.fullAdder_eval",
+            "FormalArithmetic.Add.Circuit.carrySave_eval",
+            "FormalArithmetic.Add.Circuit.ripple_eval",
+            "FormalArithmetic.Add.Circuit.lookahead_eval",
+            "FormalArithmetic.Add.Circuit.ladnerFischer_eval",
+            "FormalArithmetic.Add.Circuit.koggeStone_eval",
+            "FormalArithmetic.Add.Circuit.brentKung_eval",
+            "FormalArithmetic.Add.Circuit.hanCarlson_eval",
+            "FormalArithmetic.Add.Circuit.sharedNetlist_eval"
           ]
         }
       ],

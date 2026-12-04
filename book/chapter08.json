@@ -1,7 +1,7 @@
 {
   "chapter": "8",
   "title": "Addition",
-  "subtitle": "Carry-save, ripple, lookahead, prefix adders, and zero prediction (§§8.1–8.4)",
+  "subtitle": "Ripple, carry-save, lookahead, and parallel-prefix adders with circuit diagrams (§§8.1–8.4)",
   "modules": [
     {
       "path": "FormalArithmetic/Add/Ripple.lean",
@@ -38,6 +38,14 @@
     {
       "path": "FormalArithmetic/Add/UnorderedLZA.lean",
       "title": "Leading-zero anticipation with unknown operand order"
+    },
+    {
+      "path": "FormalArithmetic/Add/Circuit.lean",
+      "title": "Boolean gates, circuit evaluation, and correspondence with the arithmetic functions"
+    },
+    {
+      "path": "FormalArithmetic/Add/CircuitNetlist.lean",
+      "title": "Sharing wires and exporting a gate list"
     }
   ]
 }

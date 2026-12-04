@@ -13,6 +13,17 @@ If the result is a pair $(s,c)$, its value is $s+2c$, interpreting both
 words as natural numbers. Keeping $c$ unshifted preserves the carry from
 the top column. To realize the factor of two with a shift, widen the carry
 word before shifting.
+
+## Why keep two words?
+
+The compressor has no wire from one column to its neighbor. Each
+column emits its parity bit and its own carry bit in parallel. During
+the next stage, a carry from column 0 joins the wires of weight 2.
+At the top boundary, the carry from column 1 represents weight 4.
+Only one later carry-propagating addition is needed once a larger
+collection of rows has been reduced to two words.
+
+![Two-bit carry-save compressor. Two independent full adders take three input bits per column. Their sum weights are 1 and 2 and their carry weights are 2 and 4.](reader-figure:carry-save-2)
 -/
 
 namespace FormalArithmetic.Add
@@ -74,5 +85,20 @@ theorem compress3_correct {w : Nat} (x y z : BitVec w) :
     simp only [compress3, BitVec.cons_or_cons, BitVec.cons_and_cons, BitVec.cons_xor_cons,
       BitVec.toNat_cons', Nat.shiftLeft_eq, Nat.mul_add]
     omega
+
+/-- **Source:** Russinoff, Chapter 8, Figure 8.2.
+**Definition:** Apply a half adder independently at each word position.
+**Rationale:** Carry and sum bits remain in separate words until another stage uses them.
+**Formalization:** The two result words are propagate and generate in that order. -/
+def halfAdderWord {w : Nat} (x y : BitVec w) : BitVec w × BitVec w :=
+  (x ^^^ y, x &&& y)
+
+/-- **Source:** Russinoff, Chapter 8, Lemma 8.2 on unsigned words.
+**Statement:** The weighted half-adder words equal the exact sum of the inputs.
+**Proof:** Specialize the compressor theorem to a zero third word.
+**Formalization:** The carry word retains its high bit, including when the exact sum exceeds the input width. -/
+theorem halfAdderWord_correct {w : Nat} (x y : BitVec w) :
+    x.toNat + y.toNat = (halfAdderWord x y).1.toNat + 2 * (halfAdderWord x y).2.toNat := by
+  simpa [compress3, halfAdderWord] using compress3_correct x y (0 : BitVec w)
 
 end FormalArithmetic.Add

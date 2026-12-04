@@ -65,6 +65,8 @@ Start each verified milestone from the current `origin/main` and compare the che
 
 Record any discrepancy beside the affected statement. For example, Lemma 8.6 (p. 143) prints `v & v` as the final term of the full-adder carry. On `(u,v,w) = (0,1,0)` this gives a spurious carry. Use `v & w` as in Fig. 8.3 and the preceding identity, and keep that input as a regression. In §11.4, Lemma 11.7 introduces `y1` and prints a bound using `y3`. State the bound for the value `y1` actually consumed by `divsp`, and check the seven cases before using it.
 
+For the Chapter 8 tutorial, explain the bit weights, carry function, and prefix joins in the Lean narrative before showing their proofs. Use small labeled diagrams that expose the distinguishing wires of each network. Link each circuit representation to a verified evaluation theorem. Embed the diagrams in the generated HTML so the chapter can be read from an offline checkout.
+
 ## Generated reader and CI
 
 At commit `98c894a`, this repository contains the Lean 4.36.0 pin, Python scripts, and offline reader assets. The copied verifier expects a vendored `con-leche`, Jech audit modules, and a finite-fragment report. The first milestone must supply the arithmetic Lake targets, declaration audit, manifests, and workflow. Use the Jech project's verify → render sequence as the model. [Current verifier](../scripts/verify.sh) · [Reference workflow](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/.github/workflows/textbook.yml)

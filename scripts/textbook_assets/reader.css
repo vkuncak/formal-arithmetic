@@ -102,3 +102,5 @@ html{scroll-padding-top:calc(var(--toolbar-height) + var(--chapter-navigation-he
   .chapter-navigation .book-title{font-size:26pt}
   .chapter-lemma-index{display:none!important}
 }
+
+.reader-figure{display:block;max-width:100%;height:auto;margin:1.1rem auto;border:1px solid #d5ded7;border-radius:8px}

@@ -10,7 +10,21 @@ generate a carry itself, pass through an incoming carry, or clear it.
 
 The same rule describes an entire contiguous block. To combine two
 blocks, feed the carry from the less significant block into the more
-significant block. The resulting pair describes their union.
+significant block. The resulting pair describes their union. If the
+upper block is $(g_H,p_H)$ and the lower one is $(g_L,p_L)$, the join
+has generate $g_H\lor(p_H\land g_L)$ and propagate $p_H\land p_L$.
+A block generates on its own or passes a carry generated below it.
+
+## Look ahead over two columns
+
+A pair at column 0 already describes its whole prefix. The pair at
+column 1 combines the high and low column pairs. Apply the original
+carry-in to both prefixes to get the carries after columns 0 and 1.
+The low sum bit is $p_0$ XOR the carry-in. The high sum bit is $p_1$
+XOR the carry after column 0. This turns carry calculation into a
+problem of joining blocks in advance.
+
+![Two-column prefix diagram. The low pair passes through while the high pair joins it to produce the two-column carry pair.](reader-figure:lookahead-2)
 -/
 
 namespace FormalArithmetic.Add
@@ -181,6 +195,29 @@ private def sumFromCarries {w : Nat} (x y : BitVec w) (cin : Bool)
 def addFromPrefixes {w : Nat} (x y : BitVec w) (cin : Bool) (prefixes : Nat → CarryPair) :
     BitVec w × Bool :=
   (sumFromCarries x y cin prefixes w, carryApply (prefixes w) cin)
+
+private theorem sumFromCarries_getLsbD {w : Nat} (x y : BitVec w) (cin : Bool)
+    (prefixes : Nat → CarryPair) (n i : Nat) (hi : i < n) :
+    (sumFromCarries x y cin prefixes n).getLsbD i =
+      (fullAdder (x.getLsbD i) (y.getLsbD i) (carryApply (prefixes i) cin)).1 := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    rw [sumFromCarries, BitVec.getLsbD_cons]
+    by_cases last : i = n
+    · subst i
+      rw [ite_eq_left rfl]
+    · rw [ite_eq_right last, ih (by omega)]
+
+/-- **Source:** Russinoff, Chapter 8, §8.2, parallel prefix adder step 4.
+**Statement:** A sum bit reads the carry computed from its own low prefix.
+**Proof:** Pass over subsequent high columns until the requested bit is the highest one.
+**Formalization:** State the result for in-range indices with `getLsbD`. -/
+theorem addFromPrefixes_sumBit {w : Nat} (x y : BitVec w) (cin : Bool)
+    (prefixes : Nat → CarryPair) (i : Nat) (hi : i < w) :
+    (addFromPrefixes x y cin prefixes).1.getLsbD i =
+      (fullAdder (x.getLsbD i) (y.getLsbD i) (carryApply (prefixes i) cin)).1 :=
+  sumFromCarries_getLsbD x y cin prefixes w i hi
 
 private theorem sumFromCarries_correct {w : Nat} (x y : BitVec w) (cin : Bool)
     (prefixes : Nat → CarryPair)

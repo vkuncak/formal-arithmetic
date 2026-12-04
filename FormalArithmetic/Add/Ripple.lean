@@ -8,11 +8,49 @@ An unsigned word of width $w$ contains bits numbered $0$ through $w-1$.
 Bit $i$ contributes $2^i$ when it is set. The sum of two words and an
 incoming carry bit can require $w+1$ bits. We return the low $w$ bits
 together with the last carry, which has weight $2^w$.
+-/
 
+namespace FormalArithmetic.Add
+
+/-!
+## Half adders
+
+With two input bits and no incoming carry, XOR directly supplies the
+low bit, and AND supplies the bit of weight two. This two-gate circuit
+is a half adder. The full adder uses two half adders. The first adds $x$ and $y$. The second adds their low
+bit to the carry-in. An OR combines their carry outputs.
+
+![One-bit half adder. Both inputs feed an XOR for the sum and an AND for the carry.](reader-figure:half-adder)
+-/
+
+/-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.1.
+**Definition:** Compute the low bit and carry of the sum of two bits.
+**Rationale:** XOR gives the sum bit and AND detects the total of two.
+**Formalization:** Return the low bit first and then the carry of weight two. -/
+def halfAdder (x y : Bool) : Bool × Bool := (xor x y, x && y)
+
+/-- **Source:** Russinoff, Chapter 8, Lemma 8.1.
+**Statement:** The weighted half-adder outputs equal the exact total of the inputs.
+**Proof:** Check the four Boolean input pairs.
+**Formalization:** Interpret bits as natural numbers. -/
+theorem halfAdder_correct (x y : Bool) :
+    x.toNat + y.toNat = (halfAdder x y).1.toNat + 2 * (halfAdder x y).2.toNat := by
+  cases x <;> cases y <;> rfl
+
+/-!
 ## One column
 
+A wire carries either 0 or 1. AND is 1 when both inputs are 1.
+OR is 1 when either input is 1. XOR is 1 when the inputs differ.
+Two XOR gates give the low bit of the sum of three wires. The
+first XOR also feeds the carry logic. When both data inputs
+are 1, their AND sets the carry. When exactly one is 1, the
+first XOR is 1 and the outgoing carry is the incoming carry.
+
+![Gate schematic for a full adder. Two XOR gates compute the sum. The AND of the inputs and the AND of their XOR with the incoming carry feed the carry OR.](reader-figure:full-adder)
+
 A full adder reads the two input bits in one column and the carry from the
-column immediately to its right. Its sum bit is the parity of the three
+previous column of lower weight. Its sum bit is the parity of the three
 inputs. Its outgoing carry is set when at least two inputs are set. If
 $[b]$ denotes the number 0 or 1 represented by a bit, the outputs obey
 $[x]+[y]+[c_{\mathrm{in}}]=[s]+2[c_{\mathrm{out}}]$.
@@ -24,8 +62,6 @@ $yc_{\mathrm{in}}$. The last term printed in Lemma 8.6 repeats the second
 input. Taking $(x,y,c_{\mathrm{in}})=(0,1,0)$ exposes the difference
 because the only set bit should appear in the sum.
 -/
-
-namespace FormalArithmetic.Add
 
 /-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.3 and Lemma 8.6.
 **Definition:** Compute the sum and outgoing carry of three bits.
@@ -63,6 +99,18 @@ import FormalArithmetic.Add.Ripple
 
 #eval FormalArithmetic.Add.addCarry (0b1011 : BitVec 4) 0b0100 true
 ```
+-/
+
+/-!
+## Two columns and a carry across the boundary
+
+Each box marked FA is a copy of the one-column full adder. The
+orange wire is the carry chain. For $x=11_2$, $y=01_2$, and carry-in
+zero, column 0 receives two ones. It emits sum bit zero and carry one.
+Column 1 receives $1+0+1$, so it also emits zero and carry one.
+The result is the two-bit word $00_2$ with carry one, representing $4$.
+
+![Two-bit ripple adder. The first full adder uses the low input bits and feeds its carry into the second full adder. Each box also emits its own sum bit.](reader-figure:ripple-2)
 -/
 
 private def addPrefix {w : Nat} (x y : BitVec w) (cin : Bool) :

@@ -66,4 +66,23 @@ theorem trailingZeroPredictor_correct {w : Nat} (x y : BitVec w) (cin : Bool)
   change BitVec.ofNat k (x.toNat + y.toNat + cin.toNat) = 0#k ↔ _
   rw [← BitVec.toNat_inj, BitVec.toNat_ofNat, BitVec.toNat_zero]
 
+/-- **Source:** Russinoff, Chapter 8, §8.1, Lemma 8.5.
+**Statement:** With carry-in one, the low zero prefixes are determined by the complement
+of the operand XOR alone.
+**Proof:** A complemented XOR vanishes when the two low words are complements. Adding the
+incoming one turns this condition into equality to zero in the prefix-width arithmetic.
+**Formalization:** Reducing the exact natural sum modulo a power of two handles every prefix. -/
+theorem trailingZeroPredictor_carryOne {w : Nat} (x y : BitVec w) (k : Nat) (hk : k ≤ w) :
+    (~~~(x ^^^ y)).setWidth k = 0#k ↔ (x.toNat + y.toNat + 1) % 2^k = 0 := by
+  have low (u : BitVec w) : u.setWidth k = BitVec.ofNat k u.toNat := by
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+  rw [BitVec.setWidth_not hk, BitVec.setWidth_xor, BitVec.not_xor_right, BitVec.xor_eq_zero_iff,
+    BitVec.not_eq_neg_add, BitVec.eq_sub_iff_add_eq]
+  rw [← BitVec.add_left_inj (y.setWidth k), BitVec.add_left_neg, low x, low y]
+  change (BitVec.ofNat k x.toNat + BitVec.ofNat k 1) + BitVec.ofNat k y.toNat = 0#k ↔ _
+  rw [BitVec.ofNat_add_ofNat, BitVec.ofNat_add_ofNat, ← BitVec.toNat_inj, BitVec.toNat_ofNat,
+    BitVec.toNat_zero]
+  rw [show x.toNat + 1 + y.toNat = x.toNat + y.toNat + 1 by omega]
+
 end FormalArithmetic.Add

@@ -10,3 +10,5 @@ import FormalArithmetic.Tests.Recoding
 import FormalArithmetic.Tests.CorrectedRows
 import FormalArithmetic.Tests.PartialProducts
 import FormalArithmetic.Tests.SignedCorrectedRows
+import FormalArithmetic.Tests.Circuit
+import FormalArithmetic.Tests.LeadingZero
