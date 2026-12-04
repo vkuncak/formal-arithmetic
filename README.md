@@ -17,7 +17,7 @@ The command writes a fresh reader to `build/reader/index.html`. Lean checks the 
 
 ## Checkpoints
 
-Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. Squash-merge the checkpoint after CI passes to add one commit to `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 013-short-description origin/main`.
+Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. Squash-merge the checkpoint after CI passes to add one commit to `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 014-short-description origin/main`.
 
 Update the Lean implementation, chapter manifests, and `book/progress.json` together. Use module comments to introduce the mathematics and declaration docstrings to give the book citation, mathematical contract, and proof idea. Record proof difficulties, useful lemmas, and design decisions as they occur. [Reader source example](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/Jech/Chapter02/Orders.lean) · [Lean development notes](docs/lean-notes.md)
 
@@ -33,6 +33,6 @@ CI builds the HTML from the audited sources on pull requests, `main`, and number
 
 ## Chapter 8 diagrams
 
-The reader embeds the checked PNGs in `book/figures/`. To rebuild them after changing the diagram layouts, install Graphviz and run `python3 -I -S scripts/build_adder_figures.py`, then regenerate the HTML. The normal reader build uses the committed images.
+The reader embeds the checked SVGs in `book/figures/`. To rebuild them after changing the diagram layouts, install Graphviz and run `python3 -I -S scripts/build_adder_figures.py`, then regenerate the HTML. The normal reader build uses the committed images.
 
-Use `![Descriptive alternate text](reader-figure:diagram-name)` in a Lean narrative comment to embed a PNG from that directory.
+Use `![Descriptive alternate text](reader-figure:diagram-name)` in a Lean narrative comment to embed an SVG from that directory.

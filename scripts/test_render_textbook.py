@@ -6,6 +6,7 @@ No Lean package build or network access is performed.
 """
 from __future__ import annotations
 
+import base64
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -365,7 +366,10 @@ Use **hiddenneedle** and $a<b<c$.
                 '<img src="https://example.com/pixel.png" alt="remote">')
         rendered, _, _, _ = reader.render_markdown(text, "diagrams")
         self.assertIn('alt="Carry wire between two full adders"', rendered)
-        self.assertIn('src="data:image/png;base64,iVBORw0KGgo', rendered)
+        svg = (reader.FIGURE_DIRECTORY / "ripple-2.svg").read_bytes()
+        self.assertIn(b"viewBox=", svg)
+        payload = base64.b64encode(svg).decode("ascii")
+        self.assertIn(f'src="data:image/svg+xml;base64,{payload}"', rendered)
         self.assertIn("&lt;img src=", rendered)
         self.assertEqual(rendered.count("<img "), 1)
         with self.assertRaisesRegex(reader.RenderError, "needs descriptive alternate text"):

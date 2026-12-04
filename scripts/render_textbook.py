@@ -22,7 +22,7 @@ import re
 import sys
 from typing import Any
 from urllib.parse import quote, unquote, urlparse
-from xml.etree.ElementTree import Element
+from xml.etree.ElementTree import Element, ParseError, fromstring
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ASSETS = Path(__file__).resolve().parent / "textbook_assets"
@@ -805,16 +805,20 @@ class SafeHtml(HTMLParser):
         alt = attributes.get("alt") or ""
         if not alt.strip():
             raise RenderError(f"Figure {source} needs descriptive alternate text")
-        path = FIGURE_DIRECTORY / f"{match[1]}.png"
+        path = FIGURE_DIRECTORY / f"{match[1]}.svg"
         try:
-            png = path.read_bytes()
+            svg = path.read_bytes()
         except OSError as exc:
             raise RenderError(f"Could not read figure {path.name}") from exc
-        if not png.startswith(b"\x89PNG\r\n\x1a\n"):
-            raise RenderError(f"Expected a PNG figure at {path.name}")
-        image = base64.b64encode(png).decode("ascii")
+        try:
+            root = fromstring(svg)
+        except ParseError as exc:
+            raise RenderError(f"Invalid SVG figure {path.name}") from exc
+        if root.tag != "{http://www.w3.org/2000/svg}svg":
+            raise RenderError(f"Expected an SVG figure at {path.name}")
+        image = base64.b64encode(svg).decode("ascii")
         description = html.escape(alt, quote=True)
-        self.parts.append(f'<img class="reader-figure" alt="{description}" src="data:image/png;base64,{image}">')
+        self.parts.append(f'<img class="reader-figure" alt="{description}" src="data:image/svg+xml;base64,{image}">')
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
