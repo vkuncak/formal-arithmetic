@@ -1,6 +1,8 @@
 # Formal Arithmetic
 
-An executable Lean 4 companion to the arithmetic algorithms in Chapters 1–11 of David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design*, second edition. The Lean package uses the pinned toolchain and bundled libraries. [Monograph](https://doi.org/10.1007/978-3-030-87181-9) · [Chapters 1–11 plan](docs/formalization-plan.md) · [Sequential circuit plan for Chapters 12–22](docs/sequential-circuit-plan.md)
+An executable Lean 4 companion to David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design*, second edition. The verified algorithms in Chapters 1–11 provide arithmetic specifications for the upcoming circuit models. The package uses the pinned Lean toolchain and its bundled libraries. [Monograph](https://doi.org/10.1007/978-3-030-87181-9) · [Chapters 1–11 plan](docs/formalization-plan.md)
+
+Work on Chapters 12–22 starts with Chapter 15’s modeling language. Describe the combinational datapath first. When the source identifies registers, feedback, or work grouped into a cycle, model those boundaries and explain what can be observed there. [Datapath and circuit plan for Chapters 12–22](docs/sequential-circuit-plan.md)
 
 ## Verify and read
 
@@ -23,7 +25,7 @@ Set **Settings → Pages → Build and deployment → Source** to **GitHub Actio
 
 ## Checkpoints
 
-Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. Squash-merge the checkpoint after CI passes to add one commit to `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 014-short-description origin/main`.
+After the previous checkpoint lands, fetch `origin` and branch from `origin/main`. Name the branch with the next three-digit number followed by a hyphen and a short description. Open the PR against `main` and squash-merge after CI passes.
 
 Update the Lean implementation, chapter manifests, and `book/progress.json` together. Use module comments to introduce the mathematics and declaration docstrings to give the book citation, mathematical contract, and proof idea. Record proof difficulties, useful lemmas, and design decisions as they occur. [Reader source example](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/Jech/Chapter02/Orders.lean) · [Lean development notes](docs/lean-notes.md)
 

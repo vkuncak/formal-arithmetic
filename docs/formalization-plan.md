@@ -1,12 +1,12 @@
-# A Lean plan for Russinoff’s arithmetic algorithms
+# The Chapters 1–11 formalization plan
 
-The goal is an executable, verified Lean 4 companion to Parts I–III of David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design: A Mathematical Approach*, second edition (2022). The Lean development will use the pinned compiler and its bundled libraries, with no Mathlib dependency. A reader should be able to find an algorithm by chapter, run it, and see exactly what its correctness theorem guarantees. The coverage target is the algorithms in Chapters 1–11 and the supporting mathematics their proofs use. The continuation covers Chapters 12–22 and the architecture policies that their circuit contracts need. [Sequential circuit plan](sequential-circuit-plan.md) · [Monograph and edition](https://doi.org/10.1007/978-3-030-87181-9)
+This document records the scope, milestones, and acceptance criteria for the completed Chapters 1–11 work on David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design: A Mathematical Approach*, second edition (2022). The next phase uses these proofs to verify datapaths and architectural behavior from Chapters 12–22. [Datapath and circuit plan for Chapters 12–22](sequential-circuit-plan.md) · [Monograph and edition](https://doi.org/10.1007/978-3-030-87181-9)
 
-Start with a ripple-carry adder at arbitrary width. If `addCarry x y cin` returns a word `s` and a bit `cout`, its first public theorem should say
+The first milestone was a ripple-carry adder at arbitrary width. If `addCarry x y cin` returns a word `s` and a bit `cout`, its correctness theorem gives
 
 $$x_{\rm nat}+y_{\rm nat}+[c_{\rm in}]=s_{\rm nat}+2^w[c_{\rm out}].$$
 
-Here brackets turn a carry bit into 0 or 1. This equation specifies every result bit *and* the carry that would disappear in a same-width addition. Build, audit, and render this result before porting whole chapters. The coverage ledger links these targets to their implemented algorithms and checked theorems. [Coverage ledger](../book/progress.json)
+Here brackets turn a carry bit into 0 or 1. This equation specifies every result bit *and* the carry that would disappear in a same-width addition. The coverage ledger links the chapter targets to their implemented algorithms and checked theorems. [Coverage ledger](../book/progress.json)
 
 ## Lean representations and proof strategy
 
