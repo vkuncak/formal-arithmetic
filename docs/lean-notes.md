@@ -350,3 +350,10 @@ from modular compression. The older relation is the preceding word update
 viewed at the smaller modulus. The exact dividend equation is a separate
 invariant of the decoded arithmetic state and yields a quotient error
 bound at any observed clock.
+
+The paired circuit's digits need only be admissible. They can differ
+from those of the exact-floor estimator. For final rounding, prove
+that both paths give the same truncated coefficient and exactness at
+their common grid. The on-the-fly predecessor resolves a negative
+residual, and its 56-bit width is justified by the bound of nine
+iterative clocks.

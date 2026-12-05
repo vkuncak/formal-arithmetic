@@ -684,14 +684,20 @@
             "FormalArithmetic.Datapath.Radix8.arithmeticAt_represents",
             "FormalArithmetic.Datapath.Radix8.arithmeticAt_error"
           ]
+        },
+        {
+          "title": "Stored quotient correction and rounding from the emitted digits",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.outputAt_correct",
+            "FormalArithmetic.Datapath.Radix8.roundOutput_correct"
+          ]
         }
       ],
       "pending_items": [
-        "Connect the actually selected digits to stored on-the-fly quotient words and the guard, sticky, and rounding logic.",
         "Complete operand normalization and the power-of-two path, subnormal alignment, overflow and Arm special-case and flag writeback for the packed output of Theorem 18.1."
       ],
       "manifest": "book/chapter18.json",
-      "summary": "The normalized radix-8 model verifies 71-bit residual feedback using both word estimate paths. From normalized fixed-point inputs, every iterative clock preserves the decoded recurrence and improves the quotient bound. A separate rounding theorem covers the exact-floor reference."
+      "summary": "The paired radix-8 circuit verifies 71-bit residual feedback, both estimate paths, and 56-bit on-the-fly quotient words. From normalized fixed-point operands it returns exact-grid rounding and the inexact flag at all three chapter precisions."
     },
     {
       "chapter": 19,

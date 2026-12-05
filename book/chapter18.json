@@ -18,6 +18,10 @@
     {
       "path": "FormalArithmetic/Datapath/Radix8Clock.lean",
       "title": "Running the paired radix-8 residual kernel"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/Radix8Output.lean",
+      "title": "Stored quotient words, exactness, and rounding"
     }
   ]
 }
