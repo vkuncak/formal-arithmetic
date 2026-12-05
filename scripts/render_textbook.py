@@ -86,6 +86,10 @@ class Declaration:
     def is_private(self) -> bool:
         return "private" in self.modifiers or "local" in self.modifiers
 
+    @property
+    def is_public_math(self) -> bool:
+        return not self.is_private and self.kind != "example"
+
 
 @dataclass(frozen=True)
 class Span:
@@ -973,7 +977,7 @@ class ReferenceIndex:
         for page, modules in pages:
             for module in modules:
                 for decl in module.declarations:
-                    if decl.is_private:
+                    if not decl.is_public_math:
                         continue
                     target = ReferenceTarget(page, decl.anchor)
                     self.declarations.setdefault(decl.anchor, []).append(target)
@@ -1403,7 +1407,7 @@ def load_manifest(path: Path, project_root: Path = PROJECT_ROOT) -> tuple[dict, 
         source = resolved.read_bytes().decode("utf-8")
         module = parse_module(relative.as_posix(), item["title"], source, item.get("kind", "main"))
         for decl in module.declarations:
-            if not decl.is_private:
+            if decl.is_public_math:
                 if decl.qualified_name in names:
                     raise RenderError(f"Duplicate public declaration anchor: {decl.qualified_name}")
                 names.add(decl.qualified_name)
@@ -1524,10 +1528,10 @@ def build(manifest_path: Path, output: Path, check: bool = False, strict: bool =
         references = ReferenceIndex(pages, load_numbered_lemma_overrides(project_root))
     renderer = BookRenderer(modules, references, page)
     body = renderer.render_body()
-    public = [decl.qualified_name for module in modules for decl in module.declarations if not decl.is_private]
+    public = [decl.qualified_name for module in modules for decl in module.declarations if decl.is_public_math]
     private = [decl.qualified_name for module in modules for decl in module.declarations if decl.is_private]
     missing_metadata = [decl.qualified_name for module in modules for decl in module.declarations
-                        if not decl.is_private and not decl.docs]
+                        if decl.is_public_math and not decl.docs]
     comparison: dict = {"status": "not_requested"}
     if audit_path and audit_path.exists():
         audit = json.loads(audit_path.read_text(encoding="utf-8"))

@@ -418,34 +418,111 @@
     {
       "chapter": 12,
       "title": "SSE Floating-Point Instructions",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Exact-normal binary operations and sound finite word encoding",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.binaryLane_exact",
+            "FormalArithmetic.ISA.SSE.Value.encode_sound"
+          ]
+        },
+        {
+          "title": "Normal-range rounding, fused single rounding and a square-root bracket",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.postFinite_normal",
+            "FormalArithmetic.ISA.SSE.postFinite_exact",
+            "FormalArithmetic.ISA.SSE.fmaLane_normal",
+            "FormalArithmetic.ISA.SSE.sqrtLane_bracket"
+          ]
+        },
+        {
+          "title": "Packed write suppression and the two mask decisions",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.writeback_pre_trap",
+            "FormalArithmetic.ISA.SSE.writeback_iff"
+          ]
+        }
+      ],
       "pending_items": [
-        "MXCSR policies, scalar data results, and packed writeback"
-      ]
+        "Prove that every eligible finite lane result encodes successfully in its SP or DP destination, including denormal and overflow-boundary cases.",
+        "Connect raw XMM/YMM lane packing and the destination register update to the list-level packed contract."
+      ],
+      "manifest": "book/chapter12.json",
+      "summary": "Executable lane specifications cover signed zeros, NaN selection, gradual underflow and flushing, binary operations, fused multiply-add, and square root. Packed writeback combines all new pre-computation flags before admitting the lanes’ post-computation flags."
     },
     {
       "chapter": 13,
       "title": "x87 Instructions",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Precision-controlled exact binary results and rounding",
+          "theorems": [
+            "FormalArithmetic.ISA.X87.binary_exact",
+            "FormalArithmetic.ISA.X87.postFinite_exact"
+          ]
+        },
+        {
+          "title": "NaN payload selection independent of operand order",
+          "theorems": [
+            "FormalArithmetic.ISA.X87.selectNaN_comm"
+          ]
+        },
+        {
+          "title": "Deferred-exception status, destination writes, and shifted overflow results",
+          "theorems": [
+            "FormalArithmetic.ISA.X87.status_bits",
+            "FormalArithmetic.ISA.X87.writeback_iff",
+            "FormalArithmetic.ISA.X87.unmasked_overflow_shift"
+          ]
+        }
+      ],
       "pending_items": [
-        "x87 precision control, exceptional operands, and writeback"
-      ]
+        "Prove total extended-word encoding for writes on legal inputs and connect the remaining underflow-shift and square-root paths to arithmetic contracts."
+      ],
+      "manifest": "book/chapter13.json",
+      "summary": "The model distinguishes FCW precision from the 80-bit result format, widens NaN payloads, handles pseudo-denormals, and permits writes after unmasked post-computation exceptions. Binary arithmetic and square root share the extended result and status logic."
     },
     {
       "chapter": 14,
       "title": "Arm Floating-Point Instructions",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Finite addition, multiplication, and fused operation under disabled input flushing",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.binary_add_finite",
+            "FormalArithmetic.ISA.Arm.binary_mul_finite",
+            "FormalArithmetic.ISA.Arm.fused_finite"
+          ]
+        },
+        {
+          "title": "Signed zero, flushed tiny results, and division by negative zero",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.finish_zero",
+            "FormalArithmetic.ISA.Arm.finish_flush",
+            "FormalArithmetic.ISA.Arm.divide_negative_zero"
+          ]
+        },
+        {
+          "title": "Priority of signaling NaNs and undefined products in fused arithmetic",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.fused_nan_priority",
+            "FormalArithmetic.ISA.Arm.fused_invalid_product"
+          ]
+        }
+      ],
       "pending_items": [
-        "FPSCR scalar result and status reference"
-      ]
+        "Prove total result encoding for all three legal formats and general output-and-status contracts for division, square root, and the remaining exceptional rounding paths."
+      ],
+      "manifest": "book/chapter14.json",
+      "summary": "Half-, single-, and double-precision instruction references classify operands, handle input flushing and NaN priority, then round once with cumulative FPSCR updates. The arithmetic interfaces include binary operations, fused multiply-add, square root, and power-of-two scaling."
     },
     {
       "chapter": 15,
       "title": "The RAC Modeling Language",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Typed expressions and acyclic lowering",
@@ -466,76 +543,307 @@
             "FormalArithmetic.Model.koggeLevel_interval",
             "FormalArithmetic.Model.modelKoggeStone_correct"
           ]
+        },
+        {
+          "title": "The scaled radix-4 digit and quotient approximation",
+          "theorems": [
+            "FormalArithmetic.Model.Radix4.digitStep_refines",
+            "FormalArithmetic.Model.Radix4.observe_represents",
+            "FormalArithmetic.Model.Radix4.observe_bounds"
+          ]
+        },
+        {
+          "title": "Clock observations refine the digit trace",
+          "theorems": [
+            "FormalArithmetic.Model.DigitSchedule.clockRun_eq_digitRun"
+          ]
         }
       ],
-      "pending_items": [
-        "Fixed-width SRT digit refinement"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter15.json",
-      "summary": "A RAC-inspired typed word language, equivalent acyclic circuits and register traces, and a Kogge–Stone adder."
+      "summary": "A typed RAC-inspired language, acyclic lowering, explicit clock edges, and two verified arithmetic examples."
     },
     {
       "chapter": 16,
       "title": "Double-Precision Multiplication and Scaling",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Exact significand and unrounded product",
+          "theorems": [
+            "FormalArithmetic.Datapath.product53_correct",
+            "FormalArithmetic.Datapath.unrounded64_correct",
+            "FormalArithmetic.Datapath.finite64_sound"
+          ]
+        },
+        {
+          "title": "Binary64 data and status from the FMUL wrapper",
+          "theorems": [
+            "FormalArithmetic.Datapath.multiply64_correct"
+          ]
+        },
+        {
+          "title": "Exact ordinary scaling and bounded shifter controls",
+          "theorems": [
+            "FormalArithmetic.Datapath.Scale64.exponentControl_ordinary",
+            "FormalArithmetic.Datapath.Scale64.scaleOrdinary_correct",
+            "FormalArithmetic.Datapath.Scale64.cut_clamp"
+          ]
+        }
+      ],
       "pending_items": [
-        "Booth product, unrounded handoff, FMUL and FSCALE"
-      ]
+        "Connect the full saturated FSCALE result and flags to the unbounded scale reference",
+        "Match the book’s shared 29-input compressor wiring and unrounded record fields"
+      ],
+      "manifest": "book/chapter16.json",
+      "summary": "An exact Booth product with leading-bit correction, a binary64 FMUL wrapper, and the ordinary and extreme FSCALE exponent controls."
     },
     {
       "chapter": 17,
       "title": "Double-Precision Addition and Fused Multiply-Add",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Exact alignment and discarded-bit summaries",
+          "theorems": [
+            "FormalArithmetic.Datapath.alignAdd_correct",
+            "FormalArithmetic.Datapath.alignmentTail_correct"
+          ]
+        },
+        {
+          "title": "Leading-zero anticipation and cancellation normalization",
+          "theorems": [
+            "FormalArithmetic.Datapath.cancellationLZA64_correct",
+            "FormalArithmetic.Datapath.normalizeNear64_value"
+          ]
+        },
+        {
+          "title": "FADD and FMA agreement with the Arm reference",
+          "theorems": [
+            "FormalArithmetic.Datapath.add64_correct",
+            "FormalArithmetic.Datapath.fused64_correct"
+          ]
+        }
+      ],
       "pending_items": [
-        "Alignment, normalization and fused rounding"
-      ]
+        "Connect the bounded near and far datapaths to the reference wrappers, including inexact alignment",
+        "Prove the register correspondence for the source’s two-cycle schedule"
+      ],
+      "manifest": "book/chapter17.json",
+      "summary": "Exact alignment and a verified multiplier-to-adder handoff, an ordered 108-bit near path, and FADD/FMA results and status with shared Arm rounding."
     },
     {
       "chapter": 18,
       "title": "Multi-precision Radix-8 SRT Division",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Redundant 71-bit remainder, direct RS10 circuit and on-the-fly quotient conversion",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.updateRows_correct",
+            "FormalArithmetic.Datapath.Radix8.directEstimate_accurate",
+            "FormalArithmetic.Datapath.Radix8.estimateExpr_correct",
+            "FormalArithmetic.Datapath.Radix8.appendDigit_correct"
+          ]
+        },
+        {
+          "title": "Two-digit cycle, reusable estimate contract, clock-indexed quotient bound",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.cycle_bound",
+            "FormalArithmetic.Datapath.Radix8.observed_eq",
+            "FormalArithmetic.Datapath.Radix8.observed_error"
+          ]
+        },
+        {
+          "title": "Residual sign correction, guard, sticky and rounded normalized quotient",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.corrected_spec",
+            "FormalArithmetic.Datapath.Radix8.quotientBits_correct",
+            "FormalArithmetic.Datapath.Radix8.roundedQuotient_correct"
+          ]
+        },
+        {
+          "title": "Two linked RS11/RS10 look-ahead adders and the second selector error bound",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.lookahead_error",
+            "FormalArithmetic.Datapath.Radix8.lookahead_accurate"
+          ]
+        }
+      ],
       "pending_items": [
-        "Redundant remainder and two-digit cycles, rounding and flags"
-      ]
+        "Connect both truncated estimate circuits and the RTL-specific upstream carry-save rows to one complete feedback machine. Their error bounds hold at their stated input interfaces; the runnable reference uses the Chapter 10 exact-floor estimator.",
+        "Complete operand normalization and the power-of-two path, subnormal alignment, overflow and Arm special-case and flag writeback for the packed output of Theorem 18.1."
+      ],
+      "manifest": "book/chapter18.json",
+      "summary": "The normalized radix-8 division model proves the two-digit clock schedule and correct rounding of its signed significand at arbitrary precision. The direct 10-bit estimate and 71-bit redundant feedback have separate word-level proofs."
     },
     {
       "chapter": 19,
       "title": "64-bit Integer Division",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Signed-digit reconstruction, residual bound and the short penultimate clock",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.digitsAt_invariant",
+            "FormalArithmetic.Datapath.IntegerDivision.completedDigits_step",
+            "FormalArithmetic.Datapath.IntegerDivision.completedDigits_last"
+          ]
+        },
+        {
+          "title": "Magnitude correction, power-of-two shortcut, both port widths and signed overflow encoding",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.magnitude_correct",
+            "FormalArithmetic.Datapath.IntegerDivision.divide_correct"
+          ]
+        }
+      ],
       "pending_items": [
-        "Variable dividend lengths, early exits and quotient encoding"
-      ]
+        "Refine the exact midpoint selector to Chapter 18's phase-dependent truncated estimates, including the shared raw signed remainder and incremented quotient paths. The arithmetic endpoint for the reference implementation is proved."
+      ],
+      "manifest": "book/chapter19.json",
+      "summary": "The reference magnitude datapath uses exact midpoint selection and paired signed digits. Its sign correction and port packing return the prescribed truncating quotient for every control setting and every operand pair."
     },
     {
       "chapter": 20,
       "title": "Multi-precision Radix-4 SRT Square Root",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Exponent parity and the common dyadic input grid",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.normalized_range",
+            "FormalArithmetic.Datapath.SquareRoot.normalized_scale",
+            "FormalArithmetic.Datapath.SquareRoot.normalized_word_grid"
+          ]
+        },
+        {
+          "title": "The lowered signed selector and a digit-level invariant",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.selector_correct",
+            "FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_bound"
+          ]
+        },
+        {
+          "title": "Redundant remainder and on-the-fly root registers",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.updateRows_correct",
+            "FormalArithmetic.Datapath.SquareRoot.updateRows_decode",
+            "FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct"
+          ]
+        },
+        {
+          "title": "Clock schedule, exact decoding, and squared bounds",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.decision_count",
+            "FormalArithmetic.Datapath.SquareRoot.observed_eq",
+            "FormalArithmetic.Datapath.SquareRoot.observed_represents",
+            "FormalArithmetic.Datapath.SquareRoot.observed_bounds"
+          ]
+        },
+        {
+          "title": "Rounded-reference bracket and agreement",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.observed_round_bracket",
+            "FormalArithmetic.Datapath.SquareRoot.observed_rounded_agreement"
+          ]
+        }
+      ],
       "pending_items": [
-        "Root selection, two-digit cycles and rounded result"
-      ]
+        "Connect the truncated redundant-row estimate and full precision-specific rounder to the reference run, including special operands and result flags."
+      ],
+      "manifest": "book/chapter20.json",
+      "summary": "The radix-four square-root model verifies parity normalization, the signed digit selector, the redundant word update, two-digit clock observations, and a rounding guarantee from the observed interval."
     },
     {
       "chapter": 21,
       "title": "Multi-precision Radix-2 SRT Division",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "The 57-bit signed head estimate and lowered selector",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.headSum_bounds",
+            "FormalArithmetic.Datapath.Radix2.selector_correct",
+            "FormalArithmetic.Datapath.Radix2.selector_residual_bound"
+          ]
+        },
+        {
+          "title": "Modular carry-save updates and the three-digit clock invariant",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.updateRows_correct",
+            "FormalArithmetic.Datapath.Radix2.appendDigit_correct",
+            "FormalArithmetic.Datapath.Radix2.observed_eq",
+            "FormalArithmetic.Datapath.Radix2.observed_correct"
+          ]
+        },
+        {
+          "title": "Corrected quotient floor, guard, sticky, and rounding",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.truncated_spec",
+            "FormalArithmetic.Datapath.Radix2.quotientBits_correct",
+            "FormalArithmetic.Datapath.Radix2.roundedQuotient_correct"
+          ]
+        },
+        {
+          "title": "Binary32 and binary16 lane packing and status accumulation",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.runSingle_lane",
+            "FormalArithmetic.Datapath.Radix2.runHalf_lane",
+            "FormalArithmetic.Datapath.Radix2.runSingle_status",
+            "FormalArithmetic.Datapath.Radix2.runHalf_status"
+          ]
+        }
+      ],
       "pending_items": [
-        "Redundant radix-2 lane, three-digit cycles and packed output"
-      ]
+        "Verify the exact signed-row update and repair, including per-format low-bit correction and the 58-bit comparison of Lemmas 21.8–21.14.",
+        "Connect initialized normalized operand lanes to the repaired bit-level recurrence and prove the result after the configured number of clocks.",
+        "Connect each scalar encoding and exception path to the arithmetic circuit and prove Theorem 21.1 against the Arm reference."
+      ],
+      "manifest": "book/chapter21.json",
+      "summary": "The radix-2 core proves the lowered signed head selector, modular carry-save updates, the three-digit clock schedule, exact quotient truncation and guard/sticky rounding, and the binary32/binary16 packed data and status interfaces."
     },
     {
       "chapter": 22,
       "title": "Fused Multiply-Add of a Graphics Processor",
-      "status": "pending",
-      "completed_items": [],
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Exact product and rescaling",
+          "theorems": [
+            "FormalArithmetic.Datapath.product24_correct",
+            "FormalArithmetic.Datapath.graphicsScaledSum_correct"
+          ]
+        },
+        {
+          "title": "Padded 52-bit Han–Carlson addition and the cancellation pattern",
+          "theorems": [
+            "FormalArithmetic.Datapath.graphicsAdd_correct",
+            "FormalArithmetic.Datapath.graphicsAdd52_correct",
+            "FormalArithmetic.Datapath.graphicsPredict_cancellation"
+          ]
+        },
+        {
+          "title": "One final rounding of the scaled fused sum",
+          "theorems": [
+            "FormalArithmetic.Datapath.graphicsFMA_correct"
+          ]
+        },
+        {
+          "title": "Encoded inputs and the unsaturated scale interval",
+          "theorems": [
+            "FormalArithmetic.Datapath.decodeGraphicsInput_agrees",
+            "FormalArithmetic.Datapath.graphicsScaleControl_fits",
+            "FormalArithmetic.Datapath.graphicsFMAWords_correct"
+          ]
+        }
+      ],
       "pending_items": [
-        "Product, rescaling, prefix and leading-zero stages, rounded encoding"
-      ]
+        "Connect the unknown-order leading-zero and alignment stages to the exact-sum model",
+        "Prove that scale saturation preserves the full output conditions of Theorem 22.1"
+      ],
+      "manifest": "book/chapter22.json",
+      "summary": "The graphics FMA reader verifies the full-width product, compensated rescaling, 52-bit prefix addition, and the encoded finite reference with an unsaturated scale."
     }
   ]
 }

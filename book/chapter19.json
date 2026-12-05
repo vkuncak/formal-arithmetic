@@ -1,0 +1,11 @@
+{
+  "chapter": "19",
+  "title": "64-bit Integer Division",
+  "subtitle": "In progress · Variable-length radix-8 division for signed and unsigned integers",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Datapath/IntegerDivision.lean",
+      "title": "Variable cycle count, early exits and exact integer quotient"
+    }
+  ]
+}

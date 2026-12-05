@@ -543,4 +543,36 @@ theorem root4_squared_bounds (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (j : Nat) :
     (by rw [p]; exact Rat.pow_nonneg (by decide +kernel)) (root4_run_bound x xl xh j).1
   rwa [p] at bound
 
+/-- **Source:** Russinoff, §10.5, Figure 10.4 and Lemma 10.15.
+**Definition:** Expose the saved row at the digit boundary, including row eight at reset.
+**Rationale:** A cycle model needs the table row as well as the numerical state.
+**Formalization:** Read the row from the reference digit driver. -/
+def root4Row (x : Rat) (j : Nat) : Fin 9 := (registers x j).row
+
+/-- **Source:** Russinoff, §10.5, Figure 10.4 and Lemma 10.15.
+**Definition:** Compute the saved row from the old row and selected digit.
+After the first pair of digits the row stays fixed.
+**Rationale:** The startup digits choose the row for the rest of the iteration.
+**Formalization:** Use the reference driver’s transition on the indexed row. -/
+def root4NextRow (row : Fin 9) (j : Nat) (digit : Int) : Fin 9 :=
+  nextRow row j digit
+
+/-- **Source:** Russinoff, §10.5, Figure 10.4 and Lemma 10.15.
+**Statement:** The reference square-root state takes one selected radix-four digit.
+**Proof:** Unfold the reference driver at a successor digit count.
+**Formalization:** Project the arithmetic component. -/
+theorem root4_step (x : Rat) (j : Nat) :
+    root4 x (j+1) =
+      rootStep 4 (root4 x j)
+        (root4Digit (root4Row x j) j (128 * (root4 x j).remainder).floor) := rfl
+
+/-- **Source:** Russinoff, §10.5, Figure 10.4 and Lemma 10.15.
+**Statement:** The saved threshold row follows the same digit selected for the arithmetic.
+**Proof:** Unfold the reference driver at a successor digit count.
+**Formalization:** Project the threshold-table component. -/
+theorem root4_row_succ (x : Rat) (j : Nat) :
+    root4Row x (j+1) =
+      root4NextRow (root4Row x j) j
+        (root4Digit (root4Row x j) j (128 * (root4 x j).remainder).floor) := rfl
+
 end FormalArithmetic.SRT

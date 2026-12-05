@@ -83,6 +83,15 @@ end FormalArithmetic
         self.assertTrue((self.output / "progress.json").is_file())
         self.assertTrue((self.output / "lemma-index.html").is_file())
 
+    def test_anonymous_example_is_rendered_outside_the_public_audit(self):
+        source = self.source.read_text(encoding="utf-8")
+        self.source.write_text(source + "\nexample : True := by trivial\n", encoding="utf-8")
+        self.audit["source_audit"]["source_sha256"] = hashes(lean_source_files(self.root), self.root)
+        self.audit["audited_inputs_sha256"] = hashes(audited_input_files(self.root), self.root)
+        self.assertEqual(self.render()["compiled_declaration_count"], 1)
+        chapter = (self.output / "Chapter08.html").read_text(encoding="utf-8")
+        self.assertIn('id="decl-example-', chapter)
+
     def test_completed_label_requires_a_theorem_in_its_reader(self):
         self.progress["chapters"][1]["completed_items"][0]["theorems"] = ["FormalArithmetic.unknown"]
         with self.assertRaisesRegex(RenderError, r"Adding zero.*audited theorems"):

@@ -362,8 +362,10 @@ An all-ones exponent with a valid integer bit selects the special-value
 path in Russinoff §5.4. A zero fraction gives infinity. A nonzero fraction
 gives a NaN, whose highest fraction bit is reserved to distinguish signaling
 from quiet. `infinityFields` builds the infinity encoding of either sign
-(Definition 5.21). `indefiniteNaN` constructs the book's negative quiet NaN
-encoding (Definition 5.23).
+(Definition 5.21). `indefiniteNaN` constructs the book's default quiet NaN
+(Definition 5.23). Its sign is zero, its exponent and quiet bit are set,
+and its remaining fraction bits are zero. In single precision the resulting
+word is `0x7fc00000`.
 
 When a NaN needs quieting, `quietNaN` ORs the entire word with a one-bit
 mask at position $p-2$ (Definition 5.22). For the seven-bit example,
@@ -429,10 +431,10 @@ def infinityFields (f : Format) (negative : Bool) : Fields f :=
 
 /-- **Source:** Russinoff, §5.4, Def. 5.23.
 **Definition:** Assemble the fields of the indefinite quiet NaN.
-**Rationale:** The encoding has a negative sign and the quiet bit set.
+**Rationale:** The default encoding has sign zero and the quiet bit set.
 **Formalization:** Start with the infinity fields and apply the quiet-bit operation. -/
 def indefiniteNaN (f : Format) : BitVec f.width :=
-  quietNaN (packFields (infinityFields f true))
+  quietNaN (packFields (infinityFields f false))
 
 private def finiteCandidate (f : Format) (negative : Bool) (x : Rat) : Fields f :=
   if x = 0 then zeroFields f negative else

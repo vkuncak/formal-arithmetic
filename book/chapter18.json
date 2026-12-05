@@ -1,0 +1,15 @@
+{
+  "chapter": "18",
+  "title": "Multi-precision Radix-8 SRT Division",
+  "subtitle": "In progress · Radix-8 digit pairs, redundant rows, and finite quotient rounding",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Datapath/Radix8.lean",
+      "title": "Two radix-8 digits per clock and quotient correction"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/Radix8Estimate.lean",
+      "title": "Predicting the second digit from two short sums"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "chapter": "16",
+  "title": "Double-Precision Multiplication and Scaling",
+  "subtitle": "In progress · Booth product, unrounded handoff, FMUL and FSCALE (§§16.1–16.5)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Datapath/Multiply64.lean",
+      "title": "Booth product and the binary64 multiplier"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/Scale64.lean",
+      "title": "Finite scaling and exponent controls"
+    }
+  ]
+}

@@ -305,9 +305,9 @@ def render_all(progress_path: Path, audit_path: Path, output_dir: Path,
         for module in modules:
             if audit["source_audit"]["source_sha256"].get(module.path) != module.sha256:
                 raise reader.RenderError(f"Reader source is not covered by the current source audit: {module.path}")
-        names = {decl.qualified_name for module in modules for decl in module.declarations if not decl.is_private}
+        names = {decl.qualified_name for module in modules for decl in module.declarations if decl.is_public_math}
         theorems = {decl.qualified_name for module in modules for decl in module.declarations
-                    if not decl.is_private and decl.kind in {"theorem", "lemma"}}
+                    if decl.is_public_math and decl.kind in {"theorem", "lemma"}}
         for item in row["completed_items"]:
             missing = set(item["theorems"]) - (theorems & by_name.keys())
             if missing:
@@ -327,7 +327,7 @@ def render_all(progress_path: Path, audit_path: Path, output_dir: Path,
                                        reader.load_numbered_lemma_overrides(root))
     expected_lemmas = {decl.qualified_name for _, _, _, (_, modules) in chapters
                        for module in modules for decl in module.declarations
-                       if not decl.is_private and decl.kind in {"theorem", "lemma"}}
+                       if decl.is_public_math and decl.kind in {"theorem", "lemma"}}
     if {entry.name for entry in references.lemmas.values()} != expected_lemmas:
         raise reader.RenderError("Lemma index does not cover the unique public theorems and lemmas")
     reports = {}

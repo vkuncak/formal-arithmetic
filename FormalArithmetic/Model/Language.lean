@@ -205,6 +205,64 @@ def Circuit.eval {g : List Ty} {t : Ty} (c : Circuit g t) (env : Env g) : t.deno
   | .output ref => env ref
   | .bind node next => next.eval (Env.push (node.eval env) env)
 
+private def Ref.index {g : List Ty} {t : Ty} : Ref g t → Nat
+  | .here => 0
+  | .there previous => previous.index + 1
+
+private def Ref.label {g : List Ty} {t : Ty} (nodes : Nat) (ref : Ref g t) : String :=
+  if ref.index < nodes then s!"w{nodes - 1 - ref.index}" else s!"i{ref.index - nodes}"
+
+private def Ty.valueLabel (t : Ty) (value : t.denote) : String :=
+  match t with
+  | .bit => toString value
+  | .word w => s!"{value.toNat}#{w}"
+
+private def Unary.label {a t : Ty} : Unary a t → String
+  | .not => "not"
+  | .wnot => "word-not"
+  | .shl n => s!"shift-left {n}"
+  | .lshr n => s!"shift-right {n}"
+  | .ashr n => s!"signed-shift-right {n}"
+  | .bitAt i => s!"bit {i}"
+  | .slice start len => s!"slice {start} {len}"
+  | .zeroExtend width => s!"zero-resize {width}"
+  | .signExtend width => s!"signed-resize {width}"
+
+private def Binary.label {a b t : Ty} : Binary a b t → String
+  | .and => "and"
+  | .or => "or"
+  | .xor => "xor"
+  | .wand => "word-and"
+  | .wor => "word-or"
+  | .wxor => "word-xor"
+  | .add => "add"
+  | .sub => "subtract"
+  | .mul => "multiply"
+  | .concat => "concatenate"
+  | .eq => "equal"
+  | .ult => "unsigned-less-than"
+  | .slt => "signed-less-than"
+
+private def Node.render {g : List Ty} {t : Ty} (node : Node g t) (nodes : Nat) : String :=
+  match node with
+  | .lit value => t.valueLabel value
+  | .unary op a => s!"{op.label} ({a.label nodes})"
+  | .binary op a b => s!"{op.label} ({a.label nodes}, {b.label nodes})"
+  | .mux c a b => s!"mux ({c.label nodes}, {a.label nodes}, {b.label nodes})"
+
+private def Circuit.lines {g : List Ty} {t : Ty} (c : Circuit g t) (nodes : Nat) :
+    List String :=
+  match c with
+  | .output ref => [s!"out = {ref.label nodes}"]
+  | .bind node next => s!"w{nodes} = {node.render nodes}" :: next.lines (nodes + 1)
+
+/-- **Source:** Word-graph presentation for the Lean model inspired by Russinoff, Chapter 15.
+**Definition:** Display the numbered wires and their drivers, ending with the output.
+**Rationale:** Repeated wire names make shared computation visible.
+**Formalization:** Input labels follow context order and internal labels follow evaluation order. -/
+def Circuit.render {g : List Ty} {t : Ty} (c : Circuit g t) : String :=
+  String.intercalate "\n" (c.lines 0)
+
 private abbrev Renaming (g d : List Ty) : Type := ∀ {t}, Ref g t → Ref d t
 
 private def Renaming.id {g : List Ty} : Renaming g g := fun {_} ref => ref
