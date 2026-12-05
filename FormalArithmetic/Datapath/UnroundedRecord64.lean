@@ -493,4 +493,27 @@ theorem unroundedRecord64_interval (p : Product64)
       dsimp only
       rw [ite_eq_left zero]
 
+/-- **Source:** Russinoff Lemma 16.8, the multiplier's inexact flag.
+**Statement:** The finite multiplier loses bits only in a tiny result, whose record
+has zero exponent and a clear exponent-overflow flag.
+**Proof:** Zero, normal, and exponent-overflow branches all clear sticky.
+**Formalization:** A tiny sticky result stays on the fixed $2^{-1127}$ grid. -/
+theorem unroundedRecord64_sticky (p : Product64) (hs : (unroundedRecord64 p).sticky = true) :
+    (unroundedRecord64 p).exponent = 0 ∧ (unroundedRecord64 p).exponentOverflow = false := by
+  unfold unroundedRecord64 at hs ⊢
+  dsimp only at hs ⊢
+  split at hs
+  · contradiction
+  · rename_i nz
+    rw [ite_eq_right nz]
+    split at hs
+    · contradiction
+    · rename_i high
+      rw [ite_eq_right high]
+      split at hs
+      · rename_i small
+        rw [ite_eq_left small]
+        exact ⟨rfl,rfl⟩
+      · contradiction
+
 end FormalArithmetic.Datapath

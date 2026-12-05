@@ -1,7 +1,7 @@
 {
   "chapter": "17",
   "title": "Double-Precision Addition and Fused Multiply-Add",
-  "subtitle": "In progress · Exact and bounded alignment, cancellation, and two-cycle encoding (§§17.1–17.7)",
+  "subtitle": "Two-cycle binary64 addition and fused multiply-add (§§17.1–17.7)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/Add64.lean",
@@ -18,6 +18,22 @@
     {
       "path": "FormalArithmetic/Datapath/ScheduledAdd64.lean",
       "title": "Binary64 rounding and encoded status after two cycles"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/AddAdmission64.lean",
+      "title": "Ordering decoded operands and encoded FADD"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/FusedOverflow64.lean",
+      "title": "Fused exponent overflow and cancellation"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/FusedAdmission64.lean",
+      "title": "Encoded FMA, exact and sticky multiplier handoffs"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/AddSchedule17.lean",
+      "title": "The register interface, far shift, and two rounding cuts"
     }
   ]
 }

@@ -586,11 +586,19 @@
             "FormalArithmetic.ISA.Arm.binary_div_finite",
             "FormalArithmetic.ISA.Arm.squareRoot_finite"
           ]
+        },
+        {
+          "title": "Post-flush numerical paths for word-level implementations",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.binary_add_effective",
+            "FormalArithmetic.ISA.Arm.fused_effective",
+            "FormalArithmetic.ISA.Arm.finish_big"
+          ]
         }
       ],
       "pending_items": [],
       "manifest": "book/chapter14.json",
-      "summary": "AArch32 binary and fused arithmetic and square root return a data word and status for every supported precision and input encoding. The exact finite rounder is total across normal, subnormal, flushed and overflow paths."
+      "summary": "AArch32 binary and fused arithmetic and square root return a data word and status for every supported precision and input encoding. Effective-input decoding includes flush-to-zero and cumulative flags. The exact finite rounder is total across normal, subnormal, flushed and overflow paths."
     },
     {
       "chapter": 15,
@@ -686,6 +694,13 @@
           "theorems": [
             "FormalArithmetic.Datapath.Scale64.scale64_correct"
           ]
+        },
+        {
+          "title": "Common coefficient-interval contract for consuming the handoff",
+          "theorems": [
+            "FormalArithmetic.Datapath.unroundedRecord64_interval",
+            "FormalArithmetic.Datapath.unroundedRecord64_sticky"
+          ]
         }
       ],
       "pending_items": [],
@@ -695,7 +710,7 @@
     {
       "chapter": 17,
       "title": "Double-Precision Addition and Fused Multiply-Add",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Exact alignment and discarded-bit summaries",
@@ -735,14 +750,42 @@
             "FormalArithmetic.Datapath.NearFar64.finishPacket_correct",
             "FormalArithmetic.Datapath.NearFar64.encodedObservation_normalized"
           ]
+        },
+        {
+          "title": "Admission of effective finite operands, first packet, and full FADD result",
+          "theorems": [
+            "FormalArithmetic.Datapath.AddAdmission64.prepare_correct",
+            "FormalArithmetic.Datapath.AddAdmission64.fromFinite_correct",
+            "FormalArithmetic.Datapath.AddAdmission64.addObservation_first",
+            "FormalArithmetic.Datapath.AddAdmission64.addObservation_correct"
+          ]
+        },
+        {
+          "title": "Fused multiplier handoff, sticky loss and saturated exponent",
+          "theorems": [
+            "FormalArithmetic.Datapath.NearFar64.finishOpenUnit_correct",
+            "FormalArithmetic.Datapath.FusedAdmission64.exactProductObservation_correct",
+            "FormalArithmetic.Datapath.FusedAdmission64.tinyRepresentative_correct",
+            "FormalArithmetic.Datapath.fusedOverflow64_correct",
+            "FormalArithmetic.Datapath.FusedAdmission64.fusedObservation_correct"
+          ]
+        },
+        {
+          "title": "First-edge register capture, far subtraction, parallel rounding cuts, and retirement",
+          "theorems": [
+            "FormalArithmetic.Datapath.AddSchedule17.alignmentShift_correct",
+            "FormalArithmetic.Datapath.AddSchedule17.captureNumerical_represents",
+            "FormalArithmetic.Datapath.AddSchedule17.roundControlsBeforeShift_correct",
+            "FormalArithmetic.Datapath.AddSchedule17.special_two_edges",
+            "FormalArithmetic.Datapath.AddSchedule17.observe_enabled_edges",
+            "FormalArithmetic.Datapath.AddSchedule17.numerical_two_edges",
+            "FormalArithmetic.Datapath.AddSchedule17.numerical_two_edges_normalized"
+          ]
         }
       ],
-      "pending_items": [
-        "Connect the scheduled finite packet directly to the encoded operand and multiplier handoff paths, including the multiplier's lost precision in Lemma 17.10",
-        "Refine the two-cycle stage correspondence to the source’s exact register fields and far-subtraction left shift"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter17.json",
-      "summary": "The bounded near and far paths reproduce exact alignment followed by Arm rounding, including a discarded tail on subtraction. With prepared normalized operands, the first clock exposes the word packet and the second yields the exact reference encoding and FPSCR flags. The existing encoded FADD/FMA wrappers also agree with the Arm reference."
+      "summary": "Bounded alignment and cancellation connect encoded binary64 operands to the Arm data and FPSCR after two cycles. With an exact product handoff the same adder handles FMA. Tiny sticky products and exponent-overflow products have separate verified endpoint paths."
     },
     {
       "chapter": 18,
@@ -820,16 +863,22 @@
             "FormalArithmetic.Datapath.Radix8.divideWords_correct",
             "FormalArithmetic.Datapath.Radix8.divideWords_total"
           ]
+        },
+        {
+          "title": "Physical data and exception-flag ports on all 64-bit operand patterns",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.division64_correct"
+          ]
         }
       ],
       "pending_items": [],
       "manifest": "book/chapter18.json",
-      "summary": "From half-, single- or double-precision operands, the divider restores subnormal significands, selects the estimate table, uses both digit paths or the power-of-two bypass, and returns the encoded result and all FPSCR bits of the Arm reference."
+      "summary": "The normalized radix-8 feedback machine uses both truncated estimates and its stored quotient words or the power-of-two shortcut. On all 64-bit operand ports, its encoded result equals the AArch32 result and its separate flag byte reproduces the architectural FPSCR when ORed into the incoming status."
     },
     {
       "chapter": 19,
       "title": "64-bit Integer Division",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Signed-digit reconstruction, residual bound and the short penultimate clock",
@@ -845,13 +894,48 @@
             "FormalArithmetic.Datapath.IntegerDivision.magnitude_correct",
             "FormalArithmetic.Datapath.IntegerDivision.divide_correct"
           ]
+        },
+        {
+          "title": "Six-stage one-hot detector, signed transition transform and masked 32-bit port",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.isPower64_iff",
+            "FormalArithmetic.Datapath.IntegerDivision.detectorPort_correct"
+          ]
+        },
+        {
+          "title": "Variable one- and two-decision clocks using the real redundant residual and 65-bit quotient registers",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.phaseAt_correct",
+            "FormalArithmetic.Datapath.IntegerDivision.fineFloor_correct"
+          ]
+        },
+        {
+          "title": "Leading-one alignment and exact magnitude at the integer boundary",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.integerPortBounds",
+            "FormalArithmetic.Datapath.IntegerDivision.portMagnitude_correct",
+            "FormalArithmetic.Datapath.IntegerDivision.dividePorts_correct"
+          ]
+        },
+        {
+          "title": "Incremented quotient concatenation and signed selection from the actual last clock",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.incrementPair_correct",
+            "FormalArithmetic.Datapath.IntegerDivision.selectSigned_correct",
+            "FormalArithmetic.Datapath.IntegerDivision.terminalSigned_correct"
+          ]
+        },
+        {
+          "title": "Theorem 19.1 for all signed and unsigned 32- and 64-bit operands",
+          "theorems": [
+            "FormalArithmetic.Datapath.IntegerDivision.signedPortResult_correct",
+            "FormalArithmetic.Datapath.IntegerDivision.divideInstruction_correct"
+          ]
         }
       ],
-      "pending_items": [
-        "Refine the exact midpoint selector to Chapter 18's phase-dependent truncated estimates, including the shared raw signed remainder and incremented quotient paths. The arithmetic endpoint for the reference implementation is proved."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter19.json",
-      "summary": "The reference magnitude datapath uses exact midpoint selection and paired signed digits. Its sign correction and port packing return the prescribed truncating quotient for every control setting and every operand pair."
+      "summary": "The 32- and 64-bit instruction feeds masked signed or unsigned operands into the six-stage power detector and the variable-latency radix-8 divider. The actual phase-selected estimates, signed quotient words, incremented candidate, lost bits and residual sign return the truncating quotient on every input, including division by zero and signed overflow."
     },
     {
       "chapter": 20,
@@ -932,7 +1016,7 @@
     {
       "chapter": 21,
       "title": "Multi-precision Radix-2 SRT Division",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "The 57-bit signed head estimate and lowered selector",
@@ -967,15 +1051,35 @@
             "FormalArithmetic.Datapath.Radix2.runSingle_status",
             "FormalArithmetic.Datapath.Radix2.runHalf_status"
           ]
+        },
+        {
+          "title": "Repaired signed remainder rows, low-bit alignment, and auxiliary zero-digit carry",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.nextRemainder_correct",
+            "FormalArithmetic.Datapath.Radix2.zeroDigitCarryFits"
+          ]
+        },
+        {
+          "title": "Word state at each three-digit clock, quotient floor, and power-of-two bypass",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.wordObserved_correct",
+            "FormalArithmetic.Datapath.Radix2.wordTruncated_correct",
+            "FormalArithmetic.Datapath.Radix2.wordFine_correct"
+          ]
+        },
+        {
+          "title": "Normalized inputs, precision-specific rounding, encoded scalar and packed results",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix2.wordRoundAt_correct",
+            "FormalArithmetic.Datapath.Radix2.finishWordOperands_correct",
+            "FormalArithmetic.Datapath.Radix2.divideWords_correct",
+            "FormalArithmetic.Datapath.Radix2.divideInstruction_correct"
+          ]
         }
       ],
-      "pending_items": [
-        "Verify the exact signed-row update and repair, including per-format low-bit correction and the 58-bit comparison of Lemmas 21.8–21.14.",
-        "Connect initialized normalized operand lanes to the repaired bit-level recurrence and prove the result after the configured number of clocks.",
-        "Connect each scalar encoding and exception path to the arithmetic circuit and prove Theorem 21.1 against the Arm reference."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter21.json",
-      "summary": "The radix-2 core proves the lowered signed head selector, modular carry-save updates, the three-digit clock schedule, exact quotient truncation and guard/sticky rounding, and the binary32/binary16 packed data and status interfaces."
+      "summary": "The configured radix-2 word circuit preserves exact signed remainder rows, corrects the on-the-fly quotient, and returns the same data and cumulative FPSCR as the Lean Arm reference for binary16, binary32 and binary64 scalar and supported packed operations."
     },
     {
       "chapter": 22,

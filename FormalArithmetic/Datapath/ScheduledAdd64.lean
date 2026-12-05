@@ -104,70 +104,71 @@ private theorem exactPacket (packet : StageOne) (exact : Rat)
   simp only [Bool.false_eq_true, ite_false, Rat.add_zero]
   rw [← index, Rat.div_mul_cancel (Rat.ne_of_gt (binaryScale_pos _))]
 
-/-- **Source:** §§17.6–17.7, post-computation rounding and status.
-**Statement:** An admissible bounded packet and the exact signed sum produce the same binary64 encoding and FPSCR flags.
-**Proof:** For sticky packets, the common open unit fixes the sign, binade, and rounding result, including inexactness.
-**Formalization:** The condition on the selected grid applies only to packets carrying discarded bits. -/
-theorem finishPacket_correct (r : BitVec 32) (zeroSign : Bool) (packet : StageOne) (exact : Rat)
-    (rep : packet.Represents exact)
-    (retained : packet.sticky = true → packet.coefficient ≠ 0)
-    (coarse : packet.sticky = true → packet.exponent < roundingExponent (signed packet.negative exact)) :
-    finishPacket r zeroSign packet = Arm.finish .double r zeroSign (signed packet.negative exact) := by
-  unfold finishPacket
-  cases sticky : packet.sticky
-  · rw [exactPacket packet exact rep sticky]
-  let a := packetValue packet
-  let b := signed packet.negative exact
-  let unit := binaryScale packet.exponent
-  let m := packet.coefficient.toNat
-  let u := exact / unit
-  let v := representative packet
-  have he : u*unit = exact := Rat.div_mul_cancel (Rat.ne_of_gt (binaryScale_pos _))
-  have mnz : m ≠ 0 := by
-    intro h
-    apply retained sticky
-    exact BitVec.eq_of_toNat_eq h
-  have forRounding := rep
-  obtain ⟨lower, upper, eq⟩ := rep
-  change (m : Rat) ≤ u at lower
-  change u < (m : Rat)+1 at upper
-  change packet.sticky = false ↔ u = (m : Rat) at eq
-  have strict : (m : Rat) < u := by
-    have ne : u ≠ (m : Rat) := by intro h; have := eq.mpr h; rw [sticky] at this; contradiction
-    grind
-  have vlo : (m : Rat) < v := by simp [v, representative, sticky, m]; grind
-  have vhi : v < (m : Rat)+1 := by simp [v, representative, sticky, m]; grind
+/-- **Source:** Russinoff §§17.3 and 17.6, agreement of rounding for a sticky unit.
+**Statement:** Two signed values strictly inside a binary unit interval have equal
+binary64 data and status when the final rounding grid is coarser.
+**Proof:** The open interval fixes tininess, and fixes the binade when normal.
+Both values lie on the same side of each retained-index and midpoint cut.
+**Formalization:** The interval index is an arbitrary natural number, including zero
+when the unit is at most the minimum normal. -/
+theorem finishOpenUnit_correct (r : BitVec 32) (z neg : Bool) (m : Nat) (e : Int) (v u : Rat)
+    (vlo : (m : Rat) < v) (vhi : v < (m : Rat)+1)
+    (ulo : (m : Rat) < u) (uhi : u < (m : Rat)+1)
+    (minimumUnit : m = 0 → e ≤ minimum)
+    (hlt : e < roundingExponent (signed neg (u*binaryScale e))) :
+    Arm.finish .double r z (signed neg (v*binaryScale e)) =
+      Arm.finish .double r z (signed neg (u*binaryScale e)) := by
+  let unit := binaryScale e
+  let a := signed neg (v*unit)
+  let b := signed neg (u*unit)
   have vpos : 0 < v * unit := Rat.mul_pos (Std.lt_of_le_of_lt Rat.natCast_nonneg vlo) (binaryScale_pos _)
-  have upos : 0 < u * unit := Rat.mul_pos (Std.lt_of_le_of_lt Rat.natCast_nonneg strict) (binaryScale_pos _)
-  obtain ⟨_, anz, asg⟩ := signedFacts packet.negative (v*unit) vpos
-  obtain ⟨_, bnz, bsg⟩ := signedFacts packet.negative (u*unit) upos
+  have upos : 0 < u * unit := Rat.mul_pos (Std.lt_of_le_of_lt Rat.natCast_nonneg ulo) (binaryScale_pos _)
+  obtain ⟨_, anz, asg⟩ := signedFacts neg (v*unit) vpos
+  obtain ⟨_, bnz, bsg⟩ := signedFacts neg (u*unit) upos
   change a ≠ 0 at anz
-  change decide (a < 0) = packet.negative at asg
-  rw [he] at bnz bsg
+  change decide (a < 0) = neg at asg
   change b ≠ 0 at bnz
-  change decide (b < 0) = packet.negative at bsg
-  have aexp : binaryExponent a = (m.log2 : Int) + packet.exponent := by
-    change binaryExponent (signed packet.negative (v*unit)) = _
-    rw [signedExponent _ _ vpos, insideExponent m mnz v _ vlo vhi]
-  have bexp : binaryExponent b = (m.log2 : Int) + packet.exponent := by
-    change binaryExponent (signed packet.negative exact) = _
-    rw [← he, signedExponent _ _ upos, insideExponent m mnz u _ strict upper]
-  have et : binaryExponent a = binaryExponent b := aexp.trans bexp.symm
+  change decide (b < 0) = neg at bsg
+  have regimes :
+      (a.abs < binaryScale minimum ∧ b.abs < binaryScale minimum) ∨
+      binaryExponent a = binaryExponent b := by
+    by_cases h : m=0
+    · left
+      have hi (x : Rat) (xp : 0 < x*unit) (lt : x < (m : Rat)+1) :
+          (signed neg (x*unit)).abs < binaryScale minimum := by
+        rw [(signedFacts neg _ xp).1]
+        rw [h] at lt
+        have hx : x < 1 := by simpa only [Rat.natCast_ofNat,Rat.zero_add] using lt
+        have le : binaryScale e ≤ binaryScale minimum := binaryScale_le _ _ (minimumUnit h)
+        exact Std.lt_of_lt_of_le (by
+          have p := Rat.mul_lt_mul_of_pos_right hx (binaryScale_pos e)
+          rwa [Rat.one_mul] at p) le
+      exact ⟨hi v vpos vhi, hi u upos uhi⟩
+    · right
+      have aexp : binaryExponent a = (m.log2 : Int)+e := by
+        change binaryExponent (signed neg (v*unit)) = _
+        rw [signedExponent _ _ vpos, insideExponent m h v _ vlo vhi]
+      have bexp : binaryExponent b = (m.log2 : Int)+e := by
+        change binaryExponent (signed neg (u*unit)) = _
+        rw [signedExponent _ _ upos, insideExponent m h u _ ulo uhi]
+      exact aexp.trans bexp.symm
   have tiny : a.abs < binaryScale minimum ↔ b.abs < binaryScale minimum := by
-    rw [tiny_iff a anz, tiny_iff b bnz, et]
-  have hlt := coarse sticky
-  change packet.exponent < roundingExponent b at hlt
-  let k := (roundingExponent b - packet.exponent - 1).toNat
+    obtain ⟨la,lb⟩ | eq := regimes
+    · exact ⟨fun _ => lb, fun _ => la⟩
+    · rw [tiny_iff a anz, tiny_iff b bnz, eq]
+  change e < roundingExponent b at hlt
+  let k := (roundingExponent b - e - 1).toNat
   have grid : binaryScale (roundingExponent b) = unit * ((2^k * 2 : Nat) : Rat) := by
-    have sum : roundingExponent b = packet.exponent + (↑(k+1) : Int) := by unfold k; omega
+    have sum : roundingExponent b = e + (↑(k+1) : Int) := by unfold k; omega
     have natScale (n : Nat) : binaryScale (n : Int) = ((2^n : Nat) : Rat) := by
       simp [binaryScale, Rat.zpow_natCast]
     rw [sum, binaryScale_add, natScale, Nat.pow_succ]
   have roundEq : roundGrid (Arm.roundingMode r) (binaryScale (roundingExponent b)) a =
       roundGrid (Arm.roundingMode r) (binaryScale (roundingExponent b)) b := by
     rw [grid]
-    exact secondCycle_correct (Arm.roundingMode r) packet exact k forRounding
-  change Arm.finish .double r zeroSign a = Arm.finish .double r zeroSign b
+    exact roundGrid_openUnit (Arm.roundingMode r) neg unit v u m k
+      (binaryScale_pos _) vlo vhi ulo uhi
+  change Arm.finish .double r z a = Arm.finish .double r z b
   by_cases bt : b.abs < binaryScale minimum
   · have atiny := tiny.mpr bt
     rw [roundingExponent, ite_eq_left bt] at roundEq
@@ -181,7 +182,8 @@ theorem finishPacket_correct (r : BitVec 32) (zeroSign : Bool) (packet : StageOn
     simp only [Arm.finish, Arm.Precision.format, ite_eq_right anz, ite_eq_right bnz, asg, bsg,
       atiny, bt, ite_true]
     rw [rd]
-  · have ant : ¬ a.abs < binaryScale minimum := fun h => bt (tiny.mp h)
+  · have et : binaryExponent a = binaryExponent b := regimes.resolve_left (fun h => bt h.2)
+    have ant : ¬ a.abs < binaryScale minimum := fun h => bt (tiny.mp h)
     rw [roundingExponent, ite_eq_right bt] at roundEq
     have rd : roundPrecision (Arm.roundingMode r) doubleFormat.precision a =
         roundPrecision (Arm.roundingMode r) doubleFormat.precision b := by
@@ -192,6 +194,44 @@ theorem finishPacket_correct (r : BitVec 32) (zeroSign : Bool) (packet : StageOn
     simp only [Arm.finish, Arm.Precision.format, ite_eq_right anz, ite_eq_right bnz, asg, bsg,
       ite_eq_right ant, ite_eq_right bt]
     rw [rd]
+
+/-- **Source:** §§17.6–17.7, post-computation rounding and status.
+**Statement:** An admissible bounded packet and the exact signed sum produce the same binary64 encoding and FPSCR flags.
+**Proof:** For sticky packets, the common open unit fixes the sign, binade, and rounding result, including inexactness.
+**Formalization:** The condition on the selected grid applies only to packets carrying discarded bits. -/
+theorem finishPacket_correct (r : BitVec 32) (zeroSign : Bool) (packet : StageOne) (exact : Rat)
+    (rep : packet.Represents exact)
+    (retained : packet.sticky = true → packet.coefficient ≠ 0)
+    (coarse : packet.sticky = true → packet.exponent < roundingExponent (signed packet.negative exact)) :
+    finishPacket r zeroSign packet = Arm.finish .double r zeroSign (signed packet.negative exact) := by
+  unfold finishPacket
+  cases sticky : packet.sticky
+  · rw [exactPacket packet exact rep sticky]
+  let unit := binaryScale packet.exponent
+  let m := packet.coefficient.toNat
+  let u := exact / unit
+  let v := representative packet
+  have he : u*unit = exact := Rat.div_mul_cancel (Rat.ne_of_gt (binaryScale_pos _))
+  obtain ⟨lower, upper, eq⟩ := rep
+  change (m : Rat) ≤ u at lower
+  change u < (m : Rat)+1 at upper
+  change packet.sticky = false ↔ u = (m : Rat) at eq
+  have strict : (m : Rat) < u := by
+    have ne : u ≠ (m : Rat) := by
+      intro h
+      have := eq.mpr h
+      rw [sticky] at this
+      contradiction
+    grind
+  have vlo : (m : Rat) < v := by simp [v, representative, sticky, m]; grind
+  have vhi : v < (m : Rat)+1 := by simp [v, representative, sticky, m]; grind
+  change Arm.finish .double r zeroSign (signed packet.negative (v*unit)) = _
+  rw [← he]
+  apply finishOpenUnit_correct r zeroSign packet.negative m packet.exponent v u vlo vhi strict upper
+  · intro empty
+    exact False.elim (retained sticky (BitVec.eq_of_toNat_eq empty))
+  · rw [he]
+    exact coarse sticky
 
 /-- **Source:** Chapter 17 introduction, two-cycle timing, and §17.7.
 **Definition:** The clock-zero state has no output, the first clock exposes the word packet, and the second clock exposes encoded data and status.

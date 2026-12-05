@@ -1,11 +1,19 @@
 {
   "chapter": "21",
   "title": "Multi-precision Radix-2 SRT Division",
-  "subtitle": "In progress · Radix-2 digit selection, grouped clocks, quotient rounding and packed I/O (§§21.1–21.4)",
+  "subtitle": "Verified · Radix-2 word feedback and scalar and packed Arm division (§§21.1–21.4)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/Radix2.lean",
       "title": "Three radix-2 division digits per clock"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/Radix2Words.lean",
+      "title": "Exact signed rows and the finite-word divider"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/Radix2Instruction.lean",
+      "title": "Scalar and packed Arm division results"
     }
   ]
 }

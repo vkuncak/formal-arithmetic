@@ -1,11 +1,35 @@
 {
   "chapter": "19",
   "title": "64-bit Integer Division",
-  "subtitle": "In progress · Variable-length radix-8 division for signed and unsigned integers",
+  "subtitle": "Signed and unsigned variable-latency radix-8 instruction (§§19.1–19.4)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/IntegerDivision.lean",
       "title": "Variable cycle count, early exits and exact integer quotient"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/PowerOfTwo19.lean",
+      "title": "Detecting powers of two on positive and negative word inputs"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/IntegerPhases.lean",
+      "title": "The direct and look-ahead clocks, including the penultimate skip"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/IntegerTruncation.lean",
+      "title": "Recovering the fine quotient floor from the residual sign"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/IntegerPorts.lean",
+      "title": "Leading-one alignment, variable precision and magnitude truncation"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/IntegerIncrement.lean",
+      "title": "Final quotient increment, lost bits and signed candidate selection"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/IntegerInstruction.lean",
+      "title": "The complete 32- and 64-bit instruction"
     }
   ]
 }
