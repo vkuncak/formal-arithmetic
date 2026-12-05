@@ -1,7 +1,7 @@
 {
   "chapter": "14",
   "title": "Arm Floating-Point Instructions",
-  "subtitle": "In progress · AArch32 result and status specifications (§§14.1–14.3)",
+  "subtitle": "Finite encoding and total AArch32 scalar arithmetic (§§14.1–14.3)",
   "modules": [
     {
       "path": "FormalArithmetic/ISA/Arm.lean",

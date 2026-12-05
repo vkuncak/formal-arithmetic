@@ -170,6 +170,45 @@ theorem unmasked_overflow_shift (fcw : BitVec 16) (p : Nat) (u : Rat)
   unfold postFinite
   simp only [hr, overflow, decide_true, om, Bool.not_false, Bool.and_self, ite_true, Rat.not_lt.mpr fit, ite_false]
 
+private theorem ep_min_le_max : binaryScale (1 - (extendedFormat.bias : Int)) ≤ SSE.maxNormal extendedFormat := by
+  decide +kernel
+
+/-- **Source:** Chapter 13, §13.5, unmasked underflow.
+**Statement:** Multiply the precision-rounded input by 2^24576. If it reaches the normal range, return the shifted value, set UE, and retain the precision and C1 tests on the original rounding.
+**Proof:** Tininess excludes overflow, and the normal lower bound on the shifted result excludes the signed-zero fallback.
+**Formalization:** The mask bit is clear and the range test precedes extended-word encoding. -/
+theorem unmasked_underflow_shift (fcw : BitVec 16) (p : Nat) (u r : Rat)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb' 10 2)) p u).value = r)
+    (tiny : r.abs < binaryScale (1 - (extendedFormat.bias : Int))) (um : fcw.getLsbD 4 = false)
+    (fit : binaryScale (1 - (extendedFormat.bias : Int)) ≤ (r * binaryScale 24576).abs) :
+    postFinite fcw p u =
+      (.finite (decide (u < 0)) (r * binaryScale 24576), 16 ||| (if r = u then 0 else 32),
+       decide (r.abs > u.abs)) := by
+  have noOverflow := Rat.not_lt.mpr (Rat.le_trans (Rat.le_of_lt tiny) ep_min_le_max)
+  unfold postFinite
+  simp only [hr, noOverflow, decide_false, Bool.false_and, Bool.false_eq_true, ite_false,
+    tiny, decide_true, um, Bool.not_false, Bool.and_self, ite_true, Rat.not_lt.mpr fit]
+
+/-- **Source:** Chapter 13, §13.5, unmasked underflow.
+**Statement:** A shifted result that still falls below the extended normal range becomes a zero carrying the sign of the input, sets UE and PE, and clears C1.
+**Proof:** Both tininess tests succeed in the unmasked underflow branch.
+**Formalization:** The output tuple includes every newly raised flag before accumulation in FSW. -/
+theorem unmasked_underflow_zero (fcw : BitVec 16) (p : Nat) (u r : Rat)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb' 10 2)) p u).value = r)
+    (tiny : r.abs < binaryScale (1 - (extendedFormat.bias : Int))) (um : fcw.getLsbD 4 = false)
+    (stillTiny : (r * binaryScale 24576).abs < binaryScale (1 - (extendedFormat.bias : Int))) :
+    postFinite fcw p u = (.finite (decide (u < 0)) 0, 48, false) := by
+  have noOverflow := Rat.not_lt.mpr (Rat.le_trans (Rat.le_of_lt tiny) ep_min_le_max)
+  unfold postFinite
+  simp only [hr, noOverflow, decide_false, Bool.false_and, Bool.false_eq_true, ite_false,
+    tiny, decide_true, um, Bool.not_false, Bool.and_self, ite_true, stillTiny]
+
+private theorem postFinite_normal (fcw : BitVec 16) (p : Nat) (u r : Rat)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb' 10 2)) p u).value = r)
+    (lo : binaryScale (1 - (extendedFormat.bias : Int)) ≤ r.abs) (hi : r.abs ≤ SSE.maxNormal extendedFormat) :
+    postFinite fcw p u = (.finite (decide (u < 0)) r, if r = u then 0 else 32, decide (r.abs > u.abs)) := by
+  simp [postFinite, hr, Rat.not_lt.mpr lo, Rat.not_lt.mpr hi, SSE.postFinite_normal _ _ _ _ _ _ _ hr lo hi]
+
 /-- **Source:** Chapter 13, §13.3.
 **Definition:** Finalize a scalar operation using its pre flags and its proposed result, post flags, and C1.
 **Rationale:** An unmasked pre-computation exception prevents the destination write. An unmasked post-computation condition still writes a result.
@@ -264,6 +303,29 @@ def sqrt {f : Format} (fcw fsw : BitVec 16) (a : Fields f) :
     let (v, flags, c1) := postFinite fcw p (rootApprox x 65)
     return writeback fcw fsw (if denormalClass c then 2 else 0) flags c1 v
   | none => return invalid
+
+/-- **Source:** Chapter 7, Lemma 7.17 and Chapter 13, §13.5.
+**Statement:** At a valid precision, square root of a positive normal operand writes the rounded guarded root and its status in the normal range. The written value lies between the rounded endpoints of any positive-side square bracket.
+**Proof:** Use the normal-result rounding contract and Chapter 7's guarded-root theorem. All valid FCW precisions fit the 66-bit guarded input.
+**Formalization:** The output exposes both PE and C1 through the architectural status update, including when precision is unmasked. -/
+theorem sqrt_bracket {f : Format} (fcw fsw : BitVec 16) (p : Nat) (a : Fields f) (x l h r : Rat)
+    (pc : precision fcw = some p) (ca : classify a = .normal) (sign : a.negative = false)
+    (da : decodeFinite a = some (false,x)) (hx : 0 < x) (hh : 0 < h)
+    (ll : l*l ≤ x) (hhx : x ≤ h*h)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb' 10 2)) p (rootApprox x 65)).value = r)
+    (lo : binaryScale (1 - (extendedFormat.bias : Int)) ≤ r.abs) (hi : r.abs ≤ SSE.maxNormal extendedFormat) :
+    sqrt fcw fsw a = some (status fcw fsw (if r = rootApprox x 65 then 0 else 32)
+      (decide (r.abs > (rootApprox x 65).abs)), some (.finite false r)) ∧
+      (roundPrecision (SSE.roundingMode (fcw.extractLsb' 10 2)) p l).value ≤ r ∧
+      r ≤ (roundPrecision (SSE.roundingMode (fcw.extractLsb' 10 2)) p h).value := by
+  have legal : p = 24 ∨ p = 53 ∨ p = 64 := by unfold precision at pc; split at pc <;> simp_all
+  have lower := (rootApprox_range x hx 65 (by decide)).2.2.1
+  have nonneg : 0 ≤ rootApprox x 65 := Rat.le_trans (Rat.le_of_lt (binaryScale_pos _)) lower
+  constructor
+  · simp [sqrt, pc, ca, sign, nanClass, denormalClass, da, postFinite_normal _ _ _ _ hr lo hi,
+      Rat.not_lt.mpr nonneg, writeback]
+  · rw [← hr]
+    exact rootApprox_round_bracket _ _ _ _ p 65 hx hh (by omega) (by omega) ll hhx
 
 -- Six unmasked conditions, and a precision exception only. The write occurs
 -- while PE, ES and B all become visible in the returned status.

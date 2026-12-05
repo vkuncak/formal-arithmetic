@@ -38,6 +38,10 @@
     {
       "path": "FormalArithmetic/Float/InjectedTininess.lean",
       "title": "Tininess from the injected integer sum"
+    },
+    {
+      "path": "FormalArithmetic/Float/EncodeRounded.lean",
+      "title": "A finite encoding for every in-range rounded value"
     }
   ]
 }

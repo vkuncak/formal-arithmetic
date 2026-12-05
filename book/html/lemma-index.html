@@ -10,7 +10,7 @@
 <main><h1>Lemma index</h1><p>Browse the English and Lean statements by chapter. Select a Lean name to open the checked declaration.</p>
 <div class="filters"><label>Filter by Lean name <input id="lemma-filter" type="search" autocomplete="off"></label>
 <label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter01.html">1. Basic Arithmetic Functions</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter04.html">4. Floating-Point Numbers</option><option value="Chapter05.html">5. Floating-Point Formats</option><option value="Chapter06.html">6. Rounding</option><option value="Chapter07.html">7. IEEE-Compliant Square Root</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option><option value="Chapter10.html">10. SRT Division and Square Root</option><option value="Chapter11.html">11. Division Based on Fused Multiply-Add</option><option value="Chapter12.html">12. SSE Floating-Point Instructions</option><option value="Chapter13.html">13. x87 Instructions</option><option value="Chapter14.html">14. Arm Floating-Point Instructions</option><option value="Chapter15.html">15. The RAC Modeling Language</option><option value="Chapter16.html">16. Double-Precision Multiplication and Scaling</option><option value="Chapter17.html">17. Double-Precision Addition and Fused Multiply-Add</option><option value="Chapter18.html">18. Multi-precision Radix-8 SRT Division</option><option value="Chapter19.html">19. 64-bit Integer Division</option><option value="Chapter20.html">20. Multi-precision Radix-4 SRT Square Root</option><option value="Chapter21.html">21. Multi-precision Radix-2 SRT Division</option><option value="Chapter22.html">22. Fused Multiply-Add of a Graphics Processor</option></select></label></div>
-<p id="lemma-count" role="status">396 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
+<p id="lemma-count" role="status">459 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
     binaryScale (a + b) = binaryScale a * binaryScale b</code></pre></article>
 <article id="decl-FormalArithmetic.Float.binaryScale_pos" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_pos">FormalArithmetic.Float.binaryScale_pos</a></h3><div class="english-statement"><p>Every binary grid has positive spacing.</p></div><pre><code>theorem binaryScale_pos (e : Int) : 0 &lt; binaryScale e</code></pre></article>
 <article id="decl-FormalArithmetic.Float.floor_ceil_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.floor_ceil_bounds">FormalArithmetic.Float.floor_ceil_bounds</a></h3><div class="english-statement"><p>Floor and ceiling bracket the input and each miss it by less than one.</p></div><pre><code>theorem floor_ceil_bounds (x : Rat) :
@@ -106,8 +106,10 @@ bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_b
     0 &lt; previousPositive x p ∧ precisionExact (previousPositive x p) p ∧
       nextPositive (previousPositive x p) p = x</code></pre></article>
 <article id="decl-FormalArithmetic.Float.significand_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.significand_bounds">FormalArithmetic.Float.significand_bounds</a></h3><div class="english-statement"><p>The significand of every nonzero rational lies between one (inclusive) and two.</p></div><pre><code>theorem significand_bounds (x : Rat) (hx : x ≠ 0) :
-    1 ≤ significand x ∧ significand x &lt; 2</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter05.html"><summary>5. Floating-Point Formats <span>(12)</span></summary><article id="decl-FormalArithmetic.Float.canonicalize_idempotent" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.canonicalize_idempotent">FormalArithmetic.Float.canonicalize_idempotent</a></h3><div class="english-statement"><p>The canonical encoding has no pseudo-denormal alias, and a second pass leaves it unchanged.</p></div><pre><code>theorem canonicalize_idempotent {f : Format} (fields : Fields f) :
+    1 ≤ significand x ∧ significand x &lt; 2</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter05.html"><summary>5. Floating-Point Formats <span>(17)</span></summary><article id="decl-FormalArithmetic.Float.canonicalize_idempotent" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.canonicalize_idempotent">FormalArithmetic.Float.canonicalize_idempotent</a></h3><div class="english-statement"><p>The canonical encoding has no pseudo-denormal alias, and a second pass leaves it unchanged.</p></div><pre><code>theorem canonicalize_idempotent {f : Format} (fields : Fields f) :
     canonicalize (canonicalize fields) = canonicalize fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.classify_ne_pseudo_of_implicit" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.classify_ne_pseudo_of_implicit">FormalArithmetic.Float.classify_ne_pseudo_of_implicit</a></h3><div class="english-statement"><p>An implicit format cannot have a pseudo-denormal word.</p></div><pre><code>theorem classify_ne_pseudo_of_implicit {f : Format} (fields : Fields f) (h : f.explicit = false) :
+    classify fields ≠ .pseudoDenormal</code></pre></article>
 <article id="decl-FormalArithmetic.Float.classify_unsupported" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.classify_unsupported">FormalArithmetic.Float.classify_unsupported</a></h3><div class="english-statement"><p>An encoding is unsupported exactly when it is explicit, its exponent is nonzero, and its integer bit is zero.</p></div><pre><code>theorem classify_unsupported {f : Format} (fields : Fields f) :
     classify fields = .unsupported ↔
       f.explicit = true ∧ fields.exponent ≠ 0 ∧ explicitBit fields = false</code></pre></article>
@@ -115,12 +117,28 @@ bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_b
     decodeFinite (canonicalize fields) = decodeFinite fields</code></pre></article>
 <article id="decl-FormalArithmetic.Float.decode_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.decode_zero">FormalArithmetic.Float.decode_zero</a></h3><div class="english-statement"><p>The zero encoder and finite decoder preserve the requested zero sign.</p></div><pre><code>theorem decode_zero (f : Format) (negative : Bool) :
     decodeFinite (zeroFields f negative) = some (negative, 0)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.decodeFinite_magnitude_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.decodeFinite_magnitude_bounds">FormalArithmetic.Float.decodeFinite_magnitude_bounds</a></h3><div class="english-statement"><p>Every nonzero decoded finite number lies at or above one unit
+of the subnormal grid and strictly below the binade past the largest exponent.</p></div><pre><code>theorem decodeFinite_magnitude_bounds {f : Format} (fields : Fields f) (s : Bool) (x : Rat)
+    (hx : decodeFinite fields = some (s,x)) (nz : x≠0) :
+    binaryScale (2-(f.precision : Int)-f.bias) ≤ x.abs ∧
+      x.abs &lt; binaryScale ((f.bias : Int)+1)</code></pre></article>
 <article id="decl-FormalArithmetic.Float.encode_denormal_roundTrip" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encode_denormal_roundTrip">FormalArithmetic.Float.encode_denormal_roundTrip</a></h3><div class="english-statement"><p>Encoding the decoded value of any denormal word restores its fields.</p></div><pre><code>theorem encode_denormal_roundTrip {f : Format} (fields : Fields f)
     (hn : classify fields = .denormal) (negativeZero : Bool) :
     encodeFinite f negativeZero (subnormalValue fields) = some fields</code></pre></article>
 <article id="decl-FormalArithmetic.Float.encode_normal_roundTrip" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encode_normal_roundTrip">FormalArithmetic.Float.encode_normal_roundTrip</a></h3><div class="english-statement"><p>Encoding the decoded value of any normal word restores all of its fields.</p></div><pre><code>theorem encode_normal_roundTrip {f : Format} (fields : Fields f)
     (hn : classify fields = .normal) (negativeZero : Bool) :
     encodeFinite f negativeZero (normalValue fields) = some fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encodeFinite_largest" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encodeFinite_largest">FormalArithmetic.Float.encodeFinite_largest</a></h3><div class="english-statement"><p>The largest finite magnitude has an encoding with either sign.</p></div><pre><code>theorem encodeFinite_largest (f : Format) (z sign : Bool) :
+    let x := ((2^f.precision-1 : Nat) : Rat)*binaryScale ((f.bias : Int)+1-f.precision)
+    ∃ fields, encodeFinite f z (if sign then -x else x) = some fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encodeFinite_of_precisionExact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encodeFinite_of_precisionExact">FormalArithmetic.Float.encodeFinite_of_precisionExact</a></h3><div class="english-statement"><p>A precision-exact nonzero value in a normal exponent binade has a finite encoding.</p></div><pre><code>theorem encodeFinite_of_precisionExact (f : Format) (signOfZero : Bool) (x : Rat)
+    (nz : x ≠ 0) (exactness : precisionExact x f.precision)
+    (low : 1 ≤ binaryExponent x + f.bias) (high : binaryExponent x ≤ f.bias) :
+    ∃ fields, encodeFinite f signOfZero x = some fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encodeFinite_of_smallGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encodeFinite_of_smallGrid">FormalArithmetic.Float.encodeFinite_of_smallGrid</a></h3><div class="english-statement"><p>Every value on the smallest fixed grid through the smallest normal has a finite encoding.</p></div><pre><code>theorem encodeFinite_of_smallGrid (f : Format) (signOfZero : Bool) (x : Rat)
+    (cap : x.abs ≤ binaryScale (1-(f.bias : Int)))
+    (grid : ∃ i : Int, x = (i : Rat)*binaryScale (2-(f.precision : Int)-f.bias)) :
+    ∃ fields, encodeFinite f signOfZero x = some fields</code></pre></article>
 <article id="decl-FormalArithmetic.Float.encodeFinite_roundTrip" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encodeFinite_roundTrip">FormalArithmetic.Float.encodeFinite_roundTrip</a></h3><div class="english-statement"><p>Every finite encoding decodes to a signed rational that the encoder accepts. The result is the canonical form of the encoding.</p></div><pre><code>theorem encodeFinite_roundTrip {f : Format} (fields : Fields f) (negative : Bool) (value : Rat)
     (h : decodeFinite fields = some (negative, value)) :
     encodeFinite f negative value = some (canonicalize fields)</code></pre></article>
@@ -134,7 +152,9 @@ bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_b
 <article id="decl-FormalArithmetic.Float.quietNaN_bit" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.quietNaN_bit">FormalArithmetic.Float.quietNaN_bit</a></h3><div class="english-statement"><p>Quieting sets the quiet bit and preserves every other bit.</p></div><pre><code>theorem quietNaN_bit {f : Format} (word : BitVec f.width) (i : Nat) :
     (quietNaN word).getLsbD i = if i = f.precision - 2 then true else word.getLsbD i</code></pre></article>
 <article id="decl-FormalArithmetic.Float.unpack_pack" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.unpack_pack">FormalArithmetic.Float.unpack_pack</a></h3><div class="english-statement"><p>Unpacking assembled fields gives back all three inputs.</p></div><pre><code>theorem unpack_pack {f : Format} (fields : Fields f) :
-    unpackFields (packFields fields) = fields</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter06.html"><summary>6. Rounding <span>(28)</span></summary><article id="decl-FormalArithmetic.Float.afterRoundingTiny_below" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.afterRoundingTiny_below">FormalArithmetic.Float.afterRoundingTiny_below</a></h3><div class="english-statement"><p>An input below half the smallest normal remains tiny after
+    unpackFields (packFields fields) = fields</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter06.html"><summary>6. Rounding <span>(40)</span></summary><article id="decl-FormalArithmetic.Float.abs_mul_binaryScale" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.abs_mul_binaryScale">FormalArithmetic.Float.abs_mul_binaryScale</a></h3><div class="english-statement"><p>Scaling by a positive power of two changes the unsigned magnitude by the same factor.</p></div><pre><code>theorem abs_mul_binaryScale (x : Rat) (k : Int) :
+    (x * binaryScale k).abs = x.abs * binaryScale k</code></pre></article>
+<article id="decl-FormalArithmetic.Float.afterRoundingTiny_below" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.afterRoundingTiny_below">FormalArithmetic.Float.afterRoundingTiny_below</a></h3><div class="english-statement"><p>An input below half the smallest normal remains tiny after
 unrestricted-exponent precision rounding.</p></div><pre><code>theorem afterRoundingTiny_below (mode : RoundingMode) (input : Rat) (minNormalExponent : Int)
     (precision : Nat) (far : input.abs &lt; binaryScale (minNormalExponent - 1)) :
     isTiny .afterRounding mode precision minNormalExponent input = true</code></pre></article>
@@ -164,6 +184,8 @@ after-rounding tininess for all magnitudes below the smallest normal.</p></div><
     (below : input.abs &lt; binaryScale minNormalExponent) :
     afterTinyFromMagnitude mode precision minNormalExponent input =
       isTiny .afterRounding mode precision minNormalExponent input</code></pre></article>
+<article id="decl-FormalArithmetic.Float.binaryExponent_scale" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.binaryExponent_scale">FormalArithmetic.Float.binaryExponent_scale</a></h3><div class="english-statement"><p>Multiplication by a power of two adds its exponent to the binary exponent.</p></div><pre><code>theorem binaryExponent_scale (x : Rat) (nz : x≠0) (k : Int) :
+    binaryExponent (x*binaryScale k) = binaryExponent x + k</code></pre></article>
 <article id="decl-FormalArithmetic.Float.denormalTiny_threshold" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.denormalTiny_threshold">FormalArithmetic.Float.denormalTiny_threshold</a></h3><div class="english-statement"><p>For a value below the smallest normal, the boundary threshold
 predicts whether the denormal-rounded value stays below it.</p></div><pre><code>theorem denormalTiny_threshold (mode : RoundingMode) (input : Rat) (minNormalExponent : Int)
     (precision : Nat) (valid : 2 ≤ precision) (below : input.abs &lt; binaryScale minNormalExponent) :
@@ -172,10 +194,25 @@ predicts whether the denormal-rounded value stays below it.</p></div><pre><code>
       binaryScale minNormalExponent) =
       tinyBelowGridBoundary mode (decide (input &lt; 0)) ((2 ^ (precision - 1) : Nat) : Int)
         (input.abs / step)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encode_roundDenormal" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.encode_roundDenormal">FormalArithmetic.Float.encode_roundDenormal</a></h3><div class="english-statement"><p>A tiny value rounded on the subnormal grid always encodes.</p></div><pre><code>theorem encode_roundDenormal (f : Format) (m : RoundingMode) (z : Bool) (x : Rat)
+    (tiny : x.abs &lt; binaryScale (1-(f.bias : Int))) :
+    ∃ fields, encodeFinite f z (roundDenormal m f.precision (1-(f.bias : Int)) x).value = some fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encode_roundPrecision_of_inRange" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.encode_roundPrecision_of_inRange">FormalArithmetic.Float.encode_roundPrecision_of_inRange</a></h3><div class="english-statement"><p>An in-range rounded value of a normal magnitude encodes,
+also when arithmetic precision is smaller than the storage precision.</p></div><pre><code>theorem encode_roundPrecision_of_inRange (f : Format) (p : Nat) (hp : 0&lt;p) (wide : p≤f.precision)
+    (m : RoundingMode) (z : Bool) (x : Rat) (low : binaryScale (1-(f.bias : Int)) ≤ x.abs)
+    (hi : (roundPrecision m p x).value.abs ≤ largestFinite f) :
+    ∃ fields, encodeFinite f z (roundPrecision m p x).value = some fields</code></pre></article>
+<article id="decl-FormalArithmetic.Float.encodeFinite_of_normalRange" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.encodeFinite_of_normalRange">FormalArithmetic.Float.encodeFinite_of_normalRange</a></h3><div class="english-statement"><p>Any precision-exact value between the two normal bounds encodes.</p></div><pre><code>theorem encodeFinite_of_normalRange (f : Format) (z : Bool) (x : Rat)
+    (ex : precisionExact x f.precision)
+    (lo : binaryScale (1-(f.bias : Int)) ≤ x.abs) (hi : x.abs ≤ largestFinite f) :
+    ∃ fields, encodeFinite f z x = some fields</code></pre></article>
 <article id="decl-FormalArithmetic.Float.fixedGuardSticky_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.fixedGuardSticky_exact">FormalArithmetic.Float.fixedGuardSticky_exact</a></h3><div class="english-statement"><p>The bit extraction produces the same guard and sticky as the
 exact rational remainder fraction for any shift distance.</p></div><pre><code>theorem fixedGuardSticky_exact (magnitude dropped : Nat) :
     fixedGuardSticky magnitude dropped =
       guardSticky ((magnitude % 2 ^ dropped : Nat) / ((2 ^ dropped : Nat) : Rat))</code></pre></article>
+<article id="decl-FormalArithmetic.Float.largestFinite_lt_next" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.largestFinite_lt_next">FormalArithmetic.Float.largestFinite_lt_next</a></h3><div class="english-statement"><p>The largest finite value lies strictly below the next binary power.</p></div><pre><code>theorem largestFinite_lt_next (f : Format) : largestFinite f &lt; binaryScale ((f.bias : Int)+1)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.precisionExact_scale" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.precisionExact_scale">FormalArithmetic.Float.precisionExact_scale</a></h3><div class="english-statement"><p>Exact significand precision survives a power-of-two shift.</p></div><pre><code>theorem precisionExact_scale (x : Rat) (p : Nat) (h : precisionExact x p) (k : Int) :
+    precisionExact (x*binaryScale k) p</code></pre></article>
 <article id="decl-FormalArithmetic.Float.roundDenormal_eq_precision" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundDenormal_eq_precision">FormalArithmetic.Float.roundDenormal_eq_precision</a></h3><div class="english-statement"><p>Rounding on the fixed grid agrees with rounding at the book's
 effective precision.</p></div><pre><code>theorem roundDenormal_eq_precision (mode : RoundingMode) (precision minNormalExponent : Int)
     (input : Rat) :
@@ -204,6 +241,10 @@ word agree with the guard and sticky reference implementation.</p></div><pre><co
     (magnitude k : Nat) (common : mode ≠ .toOdd) :
     roundFromInjected mode negative k (magnitude + bookInjectionBias mode negative k) =
       roundFixed mode negative magnitude (k + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_abs_lower" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_abs_lower">FormalArithmetic.Float.roundGrid_abs_lower</a></h3><div class="english-statement"><p>If a nonnegative grid point is below the exact magnitude, it is also below the rounded magnitude.</p></div><pre><code>theorem roundGrid_abs_lower (m : RoundingMode) (x step : Rat) (pos : 0&lt;step)
+    (i : Int) (lo : (i : Rat)*step ≤ x.abs) : (i : Rat)*step ≤ (roundGrid m step x).value.abs</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_abs_upper" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_abs_upper">FormalArithmetic.Float.roundGrid_abs_upper</a></h3><div class="english-statement"><p>If the exact magnitude is strictly below a grid point, the rounded magnitude is at most that grid point.</p></div><pre><code>theorem roundGrid_abs_upper (m : RoundingMode) (x step : Rat) (pos : 0&lt;step)
+    (i : Int) (hi : x.abs &lt; (i : Rat)*step) : (roundGrid m step x).value.abs ≤ (i : Rat)*step</code></pre></article>
 <article id="decl-FormalArithmetic.Float.roundGrid_endpoints" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_endpoints">FormalArithmetic.Float.roundGrid_endpoints</a></h3><div class="english-statement"><p>The rounded value is one of the two grid points adjacent to the
 scaled magnitude, with the original sign applied.</p></div><pre><code>theorem roundGrid_endpoints (mode : RoundingMode) (step input : Rat) :
     let negative := decide (input &lt; 0)
@@ -234,6 +275,15 @@ the input magnitude to every even grid point.</p></div><pre><code>theorem roundG
 <article id="decl-FormalArithmetic.Float.roundGrid_onGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_onGrid">FormalArithmetic.Float.roundGrid_onGrid</a></h3><div class="english-statement"><p>An exact signed grid multiple is returned unchanged with its
 inexact flag clear.</p></div><pre><code>theorem roundGrid_onGrid (mode : RoundingMode) (step : Rat) (nonzero : step ≠ 0) (index : Int) :
     roundGrid mode step ((index : Rat) * step) = ⟨(index : Rat) * step, false⟩</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_small" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_small">FormalArithmetic.Float.roundGrid_small</a></h3><div class="english-statement"><p>A positive magnitude below half a grid unit has retained
+coefficient zero, guard false, and sticky true.</p></div><pre><code>theorem roundGrid_small (m : RoundingMode) (step x : Rat)
+    (pos : 0 &lt; step) (nz : x≠0) (tiny : x.abs &lt; step/2) :
+    roundGrid m step x =
+      let negative := decide (x&lt;0)
+      let magnitude := if roundIncrement m negative false false true then step else 0
+      ⟨if negative then -magnitude else magnitude,true⟩</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundGrid_value_onGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundGrid_value_onGrid">FormalArithmetic.Float.roundGrid_value_onGrid</a></h3><div class="english-statement"><p>The signed rounded value is an integral multiple of the step.</p></div><pre><code>theorem roundGrid_value_onGrid (m : RoundingMode) (step x : Rat) (pos : 0&lt;step) :
+    ∃ i : Int, (roundGrid m step x).value = (i : Rat)*step</code></pre></article>
 <article id="decl-FormalArithmetic.Float.roundIncrement_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundIncrement_exact">FormalArithmetic.Float.roundIncrement_exact</a></h3><div class="english-statement"><p>The bit decision agrees with comparing the exact tail to zero
 and one half, including parity and the directed modes.</p></div><pre><code>theorem roundIncrement_exact (mode : RoundingMode) (negative odd : Bool) (tail : Rat) :
     roundIncrement mode negative odd (guardSticky tail).1 (guardSticky tail).2 =
@@ -246,6 +296,9 @@ and one half, including parity and the directed modes.</p></div><pre><code>theor
       | .toOdd =&gt; decide (tail ≠ 0) &amp;&amp; !odd
       | .towardPositive =&gt; decide (tail ≠ 0) &amp;&amp; !negative
       | .towardNegative =&gt; decide (tail ≠ 0) &amp;&amp; negative</code></pre></article>
+<article id="decl-FormalArithmetic.Float.roundPrecision_abs_base" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundPrecision_abs_base">FormalArithmetic.Float.roundPrecision_abs_base</a></h3><div class="english-statement"><p>The magnitude after precision rounding remains at or above the
+smallest power of two in the input binade.</p></div><pre><code>theorem roundPrecision_abs_base (m : RoundingMode) (p : Nat) (hp : 0&lt;p) (x : Rat) (nz : x≠0) :
+    binaryScale (binaryExponent x) ≤ (roundPrecision m p x).value.abs</code></pre></article>
 <article id="decl-FormalArithmetic.Float.roundPrecision_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.roundPrecision_exact">FormalArithmetic.Float.roundPrecision_exact</a></h3><div class="english-statement"><p>A number exact at the target binary precision is returned unchanged
 with the inexact flag clear.</p></div><pre><code>theorem roundPrecision_exact (mode : RoundingMode) (precision : Nat) (input : Rat)
     (representable : precisionExact input precision) :
@@ -913,12 +966,36 @@ one half plus half a rounding step and one. Its scaled product error leaves room
 24 significant bits has relative error at most two to the power minus 22
 against the original denominator.</p></div><pre><code>theorem truncatedReciprocal_error (b : Rat) (hb0 : 1 ≤ b) (hb1 : b &lt; 2) :
     let b0 := (roundPrecision .towardZero 24 b).value
-    (1-b*rcp24 b0).abs ≤ (1/2^22 : Rat)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter12.html"><summary>12. SSE Floating-Point Instructions <span>(8)</span></summary><article id="decl-FormalArithmetic.ISA.SSE.binaryLane_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.binaryLane_exact">FormalArithmetic.ISA.SSE.binaryLane_exact</a></h3><div class="english-statement"><p>Any binary operation on two normal operands with an exactly representable normal result returns it with clear exception flags.</p></div><pre><code>theorem binaryLane_exact {f : Format} (op : BinaryOp) (mxcsr : BitVec 16) (a b : Fields f) (x y : Rat)
+    (1-b*rcp24 b0).abs ≤ (1/2^22 : Rat)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter12.html"><summary>12. SSE Floating-Point Instructions <span>(24)</span></summary><article id="decl-FormalArithmetic.ISA.SSE.binary_spec" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.binary_spec">FormalArithmetic.ISA.SSE.binary_spec</a></h3><div class="english-statement"><p>For raw binary inputs the very same MXCSR update and write decision are obtained from the earlier packed binary specification on the extracted operand pairs.</p></div><pre><code>theorem binary_spec (layout : Layout) (mxcsr : BitVec 16)
+    (a b : BitVec (layout.format.width * layout.count)) (op : BinaryOp) :
+    writeback mxcsr (List.ofFn (laneOf layout mxcsr (.binary op a b))) =
+      packedBinary layout.format op mxcsr (List.ofFn (fun i =&gt; (readLane a i, readLane b i)))</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.binaryLane_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.binaryLane_encodes">FormalArithmetic.ISA.SSE.binaryLane_encodes</a></h3><div class="english-statement"><p>A scalar binary result passing its post-computation mask test has a destination word.</p></div><pre><code>theorem binaryLane_encodes {f : Format} (m : BitVec 16) (op : BinaryOp) (a b : Fields f) :
+    (binaryLane op m a b).post &amp;&amp;&amp; ~~~(m.extractLsb&#x27; 7 6) = 0 → (binaryLane op m a b).result.encode.isSome</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.binaryLane_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.binaryLane_exact">FormalArithmetic.ISA.SSE.binaryLane_exact</a></h3><div class="english-statement"><p>Any binary operation on two normal operands with an exactly representable normal result returns it with clear exception flags.</p></div><pre><code>theorem binaryLane_exact {f : Format} (op : BinaryOp) (mxcsr : BitVec 16) (a b : Fields f) (x y : Rat)
     (ca : classify a = .normal) (cb : classify b = .normal)
     (da : decodeFinite a = some (a.negative, x)) (db : decodeFinite b = some (b.negative, y))
     (nz : op.eval x y ≠ 0) (hex : precisionExact (op.eval x y) f.precision)
     (lo : binaryScale (1 - (f.bias : Int)) ≤ (op.eval x y).abs) (hi : (op.eval x y).abs ≤ maxNormal f) :
     binaryLane op mxcsr a b = ⟨.finite (decide (op.eval x y &lt; 0)) (op.eval x y), 0, 0⟩</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.commitPacked_lanes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.commitPacked_lanes">FormalArithmetic.ISA.SSE.commitPacked_lanes</a></h3><div class="english-statement"><p>When the exception gates admit the destination and the produced lanes encode, every written lane has its proposed encoding and MXCSR has the specified status.</p></div><pre><code>theorem commitPacked_lanes {f : Format} {n : Nat} (mxcsr : BitVec 16)
+    (old : BitVec (f.width*n)) (lanes : Fin n → Lane f)
+    (admitWrite : (writeback mxcsr (List.ofFn lanes)).2.isSome)
+    (enc : ∀ i, (lanes i).result.encode.isSome) :
+    ∃ word, commitPacked mxcsr old lanes = some ⟨word, true, (writeback mxcsr (List.ofFn lanes)).1⟩ ∧
+      ∀ i, (lanes i).result.encode = some (readLane word i)</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.commitPacked_trap" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.commitPacked_trap">FormalArithmetic.ISA.SSE.commitPacked_trap</a></h3><div class="english-statement"><p>Every trap at either architectural exception gate retains the entire old register, clears its write enable, and records precisely the status from the lane specification.</p></div><pre><code>theorem commitPacked_trap {f : Format} {n : Nat} (mxcsr : BitVec 16)
+    (old : BitVec (f.width*n)) (lanes : Fin n → Lane f)
+    (h : (writeback mxcsr (List.ofFn lanes)).2 = none) :
+    commitPacked mxcsr old lanes = some ⟨old, false, (writeback mxcsr (List.ofFn lanes)).1⟩</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.executePacked_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.executePacked_total">FormalArithmetic.ISA.SSE.executePacked_total</a></h3><div class="english-statement"><p>Every raw packed instruction produces an architectural register update. Traps retain the old register, and successful writes have an encoding for every lane.</p></div><pre><code>theorem executePacked_total (layout : Layout) (m : BitVec 16)
+    (old : BitVec (layout.format.width * layout.count)) (op : PackedOp (layout.format.width * layout.count)) :
+    ∃ out, executePacked layout m old op = some out</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.finite_word" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.finite_word">FormalArithmetic.ISA.SSE.finite_word</a></h3><div class="english-statement"><p>Any witnessed finite-field encoding supplies a destination word.</p></div><pre><code>theorem finite_word {f : Format} {neg : Bool} {x : Rat}
+    (h : ∃ fields, encodeFinite f neg x = some fields) :
+    (Value.finite (f := f) neg x).encode.isSome</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.fmaLane_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.fmaLane_encodes">FormalArithmetic.ISA.SSE.fmaLane_encodes</a></h3><div class="english-statement"><p>A scalar fused result passing its post-computation mask test has a destination word.</p></div><pre><code>theorem fmaLane_encodes {f : Format} (m : BitVec 16) (a b c : Fields f) :
+    (fmaLane m a b c).post &amp;&amp;&amp; ~~~(m.extractLsb&#x27; 7 6) = 0 → (fmaLane m a b c).result.encode.isSome</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.SSE.fmaLane_normal" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.fmaLane_normal">FormalArithmetic.ISA.SSE.fmaLane_normal</a></h3><div class="english-statement"><p>For normal operands and a normal rounded nonzero fused sum, the lane does one rounding of the exact product plus addend and sets PE exactly on loss of precision.</p></div><pre><code>theorem fmaLane_normal {f : Format} (mxcsr : BitVec 16) (a b c : Fields f) (x y z r : Rat)
     (ca : classify a = .normal) (cb : classify b = .normal) (cc : classify c = .normal)
     (da : decodeFinite a = some (a.negative, x)) (db : decodeFinite b = some (b.negative, y))
@@ -927,6 +1004,19 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
     (lo : binaryScale (1 - (f.bias : Int)) ≤ r.abs) (hi : r.abs ≤ maxNormal f) :
     fmaLane mxcsr a b c =
       ⟨.finite (decide (x*y+z &lt; 0)) r, 0, if r = x*y+z then 0 else 32⟩</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.laneOf_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.laneOf_encodes">FormalArithmetic.ISA.SSE.laneOf_encodes</a></h3><div class="english-statement"><p>Every architecturally admitted lane of a packed binary, square-root or fused operation has an encoding in its destination format.</p></div><pre><code>theorem laneOf_encodes (layout : Layout) (m : BitVec 16) (op : PackedOp (layout.format.width * layout.count))
+    (i : Fin layout.count) (h : (laneOf layout m op i).post &amp;&amp;&amp; ~~~(m.extractLsb&#x27; 7 6) = 0) :
+    (laneOf layout m op i).result.encode.isSome</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.maxNormal_eq_largestFinite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.maxNormal_eq_largestFinite">FormalArithmetic.ISA.SSE.maxNormal_eq_largestFinite</a></h3><div class="english-statement"><p>The normalized-significand limit equals the all-ones integer coefficient on its final grid.</p></div><pre><code>theorem maxNormal_eq_largestFinite (f : Format) : maxNormal f = largestFinite f</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.overflow_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.overflow_encodes">FormalArithmetic.ISA.SSE.overflow_encodes</a></h3><div class="english-statement"><p>Either architectural overflow result has a destination encoding.</p></div><pre><code>theorem overflow_encodes (f : Format) (mode : RoundingMode) (neg : Bool) :
+    (overflowValue f mode neg).encode.isSome</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.pack_readLane" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.pack_readLane">FormalArithmetic.ISA.SSE.pack_readLane</a></h3><div class="english-statement"><p>Reassembling the lanes extracted from a packed input gives the complete original register.</p></div><pre><code>theorem pack_readLane {w n : Nat} (hw : 0 &lt; w) (word : BitVec (w*n)) :
+    packLanes (readLane word) = word</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.postFinite_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.postFinite_encodes">FormalArithmetic.ISA.SSE.postFinite_encodes</a></h3><div class="english-statement"><p>Whenever a finite numerical lane passes the post-computation mask test, its selected result has a concrete word encoding.</p></div><pre><code>theorem postFinite_encodes (f : Format) (p : Nat) (mode : RoundingMode) (masks : BitVec 6)
+    (ftz : Bool) (u : Rat) (hp : 0 &lt; p) (wide : p ≤ f.precision)
+    (gradual : (roundPrecision mode p u).value.abs &lt; binaryScale (1-(f.bias : Int)) → p = f.precision)
+    (h : (postFinite f p mode masks ftz u).2 &amp;&amp;&amp; ~~~masks = 0) :
+    (postFinite f p mode masks ftz u).1.encode.isSome</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.SSE.postFinite_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.postFinite_exact">FormalArithmetic.ISA.SSE.postFinite_exact</a></h3><div class="english-statement"><p>A precision-exact input in the normal range returns its value and raises no flag in any mask or FTZ mode.</p></div><pre><code>theorem postFinite_exact {f : Format} {p : Nat} (mode : RoundingMode) (masks : BitVec 6)
     (ftz : Bool) {u : Rat} (hex : precisionExact u p)
     (lo : binaryScale (1 - (f.bias : Int)) ≤ u.abs) (hi : u.abs ≤ maxNormal f) :
@@ -935,6 +1025,8 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
     (ftz : Bool) (u r : Rat) (hr : (roundPrecision mode p u).value = r)
     (lo : binaryScale (1 - (f.bias : Int)) ≤ r.abs) (hi : r.abs ≤ maxNormal f) :
     postFinite f p mode masks ftz u = (.finite (decide (u &lt; 0)) r, if r = u then 0 else 32)</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.readLane_pack" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.readLane_pack">FormalArithmetic.ISA.SSE.readLane_pack</a></h3><div class="english-statement"><p>Every lane read after packing equals the word supplied for that lane.</p></div><pre><code>theorem readLane_pack {w n : Nat} (words : Fin n → BitVec w) (i : Fin n) :
+    readLane (packLanes words) i = words i</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.SSE.sqrtLane_bracket" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.sqrtLane_bracket">FormalArithmetic.ISA.SSE.sqrtLane_bracket</a></h3><div class="english-statement"><p>The normal numerical destination of square root lies between the rounded endpoints of any rational bracket whose squares enclose the radicand.</p></div><pre><code>theorem sqrtLane_bracket {f : Format} (mxcsr : BitVec 16) (a : Fields f) (x l h r : Rat)
     (ca : classify a = .normal) (pos : a.negative = false) (da : decodeFinite a = some (false,x))
     (hx : 0 &lt; x) (hh : 0 &lt; h) (ll : l*l ≤ x) (hhx : x ≤ h*h)
@@ -944,9 +1036,19 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
     (sqrtLane mxcsr a).result = .finite false r ∧
       (roundPrecision (roundingMode (mxcsr.extractLsb&#x27; 13 2)) f.precision l).value ≤ r ∧
       r ≤ (roundPrecision (roundingMode (mxcsr.extractLsb&#x27; 13 2)) f.precision h).value</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.sqrtLane_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.sqrtLane_encodes">FormalArithmetic.ISA.SSE.sqrtLane_encodes</a></h3><div class="english-statement"><p>A scalar square-root result passing its post-computation mask test has a destination word.</p></div><pre><code>theorem sqrtLane_encodes {f : Format} (m : BitVec 16) (a : Fields f) :
+    (sqrtLane m a).post &amp;&amp;&amp; ~~~(m.extractLsb&#x27; 7 6) = 0 → (sqrtLane m a).result.encode.isSome</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.tiny_input" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.tiny_input">FormalArithmetic.ISA.SSE.tiny_input</a></h3><div class="english-statement"><p>If unrestricted precision rounding falls below the smallest normal, the original magnitude was already tiny.</p></div><pre><code>theorem tiny_input {f : Format} {p : Nat} {u : Rat} {m : RoundingMode} (hp : 0 &lt; p)
+    (tiny : (roundPrecision m p u).value.abs &lt; binaryScale (1 - (f.bias : Int))) :
+    u.abs &lt; binaryScale (1 - (f.bias : Int))</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.SSE.Value.encode_sound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.Value.encode_sound">FormalArithmetic.ISA.SSE.Value.encode_sound</a></h3><div class="english-statement"><p>An encoded finite destination decodes to the proposed magnitude and zero sign.</p></div><pre><code>theorem Value.encode_sound {f : Format} (neg : Bool) (v : Rat) (word : BitVec f.width)
     (h : (Value.finite neg v : Value f).encode = some word) :
     decodeFinite (unpackFields word) = some ((if v = 0 then neg else decide (v &lt; 0)), v)</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.SSE.writeback_all_masked" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.writeback_all_masked">FormalArithmetic.ISA.SSE.writeback_all_masked</a></h3><div class="english-statement"><p>The packed write gate accepts exactly when every lane's pre- and post-computation exception flags are masked.</p></div><pre><code>theorem writeback_all_masked {f : Format} {n : Nat} (mxcsr : BitVec 16)
+    (lanes : Fin n → Lane f) :
+    (writeback mxcsr (List.ofFn lanes)).2.isSome = true ↔
+       ∀ i, ((lanes i).pre &amp;&amp;&amp; ~~~(mxcsr.extractLsb&#x27; 7 6)) = 0 ∧
+         ((lanes i).post &amp;&amp;&amp; ~~~(mxcsr.extractLsb&#x27; 7 6)) = 0</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.SSE.writeback_iff" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.writeback_iff">FormalArithmetic.ISA.SSE.writeback_iff</a></h3><div class="english-statement"><p>All candidate values reach their destinations exactly when both aggregate sets of new flags are masked.</p></div><pre><code>theorem writeback_iff {f : Format} (mxcsr : BitVec 16) (lanes : List (Lane f)) :
     (writeback mxcsr lanes).2 = some (lanes.map Lane.result) ↔
       (lanes.foldl (fun bits l =&gt; bits ||| l.pre) (0 : BitVec 6) &amp;&amp;&amp; ~~~(mxcsr.extractLsb&#x27; 7 6)) = 0 ∧
@@ -954,7 +1056,7 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
 <article id="decl-FormalArithmetic.ISA.SSE.writeback_pre_trap" class="lemma-entry"><h3><a class="lemma-name" href="Chapter12.html#decl-FormalArithmetic.ISA.SSE.writeback_pre_trap">FormalArithmetic.ISA.SSE.writeback_pre_trap</a></h3><div class="english-statement"><p>An unmasked pre-computation flag inhibits every write and hides every newly proposed post flag.</p></div><pre><code>theorem writeback_pre_trap {f : Format} (mxcsr : BitVec 16) (lanes : List (Lane f))
     (h : (lanes.foldl (fun bits l =&gt; bits ||| l.pre) (0 : BitVec 6) &amp;&amp;&amp; ~~~(mxcsr.extractLsb&#x27; 7 6)) ≠ 0) :
     writeback mxcsr lanes =
-      (mxcsr ||| (lanes.foldl (fun bits l =&gt; bits ||| l.pre) (0 : BitVec 6)).zeroExtend 16, none)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter13.html"><summary>13. x87 Instructions <span>(6)</span></summary><article id="decl-FormalArithmetic.ISA.X87.binary_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.binary_exact">FormalArithmetic.ISA.X87.binary_exact</a></h3><div class="english-statement"><p>Two normal operands with an exactly representable nonzero normal result write their exact rational result to an extended register at the selected precision.</p></div><pre><code>theorem binary_exact {f g : Format} (op : SSE.BinaryOp) (fcw fsw : BitVec 16) (p : Nat)
+      (mxcsr ||| (lanes.foldl (fun bits l =&gt; bits ||| l.pre) (0 : BitVec 6)).zeroExtend 16, none)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter13.html"><summary>13. x87 Instructions <span>(13)</span></summary><article id="decl-FormalArithmetic.ISA.X87.binary_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.binary_exact">FormalArithmetic.ISA.X87.binary_exact</a></h3><div class="english-statement"><p>Two normal operands with an exactly representable nonzero normal result write their exact rational result to an extended register at the selected precision.</p></div><pre><code>theorem binary_exact {f g : Format} (op : SSE.BinaryOp) (fcw fsw : BitVec 16) (p : Nat)
     (a : Fields f) (b : Fields g) (x y : Rat) (pc : precision fcw = some p)
     (ca : classify a = .normal) (cb : classify b = .normal)
     (da : decodeFinite a = some (a.negative, x)) (db : decodeFinite b = some (b.negative, y))
@@ -963,11 +1065,32 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
     (hi : (op.eval x y).abs ≤ SSE.maxNormal extendedFormat) :
     binary op fcw fsw a b = some (status fcw fsw 0 false,
       some (.finite (decide (op.eval x y &lt; 0)) (op.eval x y)))</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.binaryRegister_iff" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.binaryRegister_iff">FormalArithmetic.ISA.X87.binaryRegister_iff</a></h3><div class="english-statement"><p>Raw binary arithmetic produces a status and either an encoded write or an architectural write suppression exactly for the supported precision settings.</p></div><pre><code>theorem binaryRegister_iff (f g : Format) (op : SSE.BinaryOp) (fcw fsw : BitVec 16)
+    (a : BitVec f.width) (b : BitVec g.width) :
+    (binaryRegister f g op fcw fsw a b).isSome = (precision fcw).isSome</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.materialize_finite_sound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.materialize_finite_sound">FormalArithmetic.ISA.X87.materialize_finite_sound</a></h3><div class="english-statement"><p>Materializing an enabled numerical destination preserves both its status and its exact decoded value, including the sign of zero.</p></div><pre><code>theorem materialize_finite_sound (s : BitVec 16) (neg : Bool) (v : Rat) (out : BitVec 16) (w : BitVec 80)
+    (h : materialize (s, some (.finite neg v)) = some (out, some w)) :
+    out = s ∧ decodeFinite (unpackFields (f := extendedFormat) w) =
+      some ((if v = 0 then neg else decide (v &lt; 0)), v)</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.postFinite_encodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.postFinite_encodes">FormalArithmetic.ISA.X87.postFinite_encodes</a></h3><div class="english-statement"><p>With valid precision control, every proposed finite-arithmetic destination fits the extended register, including an unmasked range exception's shifted result.</p></div><pre><code>theorem postFinite_encodes (fcw : BitVec 16) (p : Nat) (u : Rat) (pc : precision fcw = some p) :
+    (postFinite fcw p u).1.encode.isSome</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.X87.postFinite_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.postFinite_exact">FormalArithmetic.ISA.X87.postFinite_exact</a></h3><div class="english-statement"><p>Any exactly representable normal sum is independent of the exception masks and clears C1.</p></div><pre><code>theorem postFinite_exact (fcw : BitVec 16) (p : Nat) (u : Rat) (hex : precisionExact u p)
     (lo : binaryScale (1 - (extendedFormat.bias : Int)) ≤ u.abs) (hi : u.abs ≤ SSE.maxNormal extendedFormat) :
     postFinite fcw p u = (.finite (decide (u &lt; 0)) u, 0, false)</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.X87.selectNaN_comm" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.selectNaN_comm">FormalArithmetic.ISA.X87.selectNaN_comm</a></h3><div class="english-statement"><p>Swapping two widened NaN operands cannot change the chosen result when their exponents agree.</p></div><pre><code>theorem selectNaN_comm (a b : Fields extendedFormat) (e : a.exponent = b.exponent) :
     selectNaN a b = selectNaN b a</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.sqrt_bracket" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.sqrt_bracket">FormalArithmetic.ISA.X87.sqrt_bracket</a></h3><div class="english-statement"><p>At a valid precision, square root of a positive normal operand writes the rounded guarded root and its status in the normal range. The written value lies between the rounded endpoints of any positive-side square bracket.</p></div><pre><code>theorem sqrt_bracket {f : Format} (fcw fsw : BitVec 16) (p : Nat) (a : Fields f) (x l h r : Rat)
+    (pc : precision fcw = some p) (ca : classify a = .normal) (sign : a.negative = false)
+    (da : decodeFinite a = some (false,x)) (hx : 0 &lt; x) (hh : 0 &lt; h)
+    (ll : l*l ≤ x) (hhx : x ≤ h*h)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb&#x27; 10 2)) p (rootApprox x 65)).value = r)
+    (lo : binaryScale (1 - (extendedFormat.bias : Int)) ≤ r.abs) (hi : r.abs ≤ SSE.maxNormal extendedFormat) :
+    sqrt fcw fsw a = some (status fcw fsw (if r = rootApprox x 65 then 0 else 32)
+      (decide (r.abs &gt; (rootApprox x 65).abs)), some (.finite false r)) ∧
+      (roundPrecision (SSE.roundingMode (fcw.extractLsb&#x27; 10 2)) p l).value ≤ r ∧
+      r ≤ (roundPrecision (SSE.roundingMode (fcw.extractLsb&#x27; 10 2)) p h).value</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.sqrtRegister_iff" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.sqrtRegister_iff">FormalArithmetic.ISA.X87.sqrtRegister_iff</a></h3><div class="english-statement"><p>A raw x87 square-root instruction returns the complete architectural outcome for every supported precision setting and every input word.</p></div><pre><code>theorem sqrtRegister_iff (f : Format) (fcw fsw : BitVec 16) (a : BitVec f.width) :
+    (sqrtRegister f fcw fsw a).isSome = (precision fcw).isSome</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.X87.status_bits" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.status_bits">FormalArithmetic.ISA.X87.status_bits</a></h3><div class="english-statement"><p>The exception summary and busy bits both report whether an accumulated flag is unmasked. C1 reports the current operation's rounding decision.</p></div><pre><code>theorem status_bits (fcw fsw : BitVec 16) (raised : BitVec 6) (c1 : Bool) :
     let s := status fcw fsw raised c1
     let pending := ((fsw.extractLsb&#x27; 0 6 ||| raised) &amp;&amp;&amp; ~~~(fcw.extractLsb&#x27; 0 6)) != 0
@@ -979,19 +1102,39 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
     postFinite fcw p u =
       (.finite (decide (u &lt; 0)) (r * binaryScale (-24576)),
        8 ||| (if r = u then 0 else 32), decide (r.abs &gt; u.abs))</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.unmasked_underflow_shift" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.unmasked_underflow_shift">FormalArithmetic.ISA.X87.unmasked_underflow_shift</a></h3><div class="english-statement"><p>Multiply the precision-rounded input by 2^24576. If it reaches the normal range, return the shifted value, set UE, and retain the precision and C1 tests on the original rounding.</p></div><pre><code>theorem unmasked_underflow_shift (fcw : BitVec 16) (p : Nat) (u r : Rat)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb&#x27; 10 2)) p u).value = r)
+    (tiny : r.abs &lt; binaryScale (1 - (extendedFormat.bias : Int))) (um : fcw.getLsbD 4 = false)
+    (fit : binaryScale (1 - (extendedFormat.bias : Int)) ≤ (r * binaryScale 24576).abs) :
+    postFinite fcw p u =
+      (.finite (decide (u &lt; 0)) (r * binaryScale 24576), 16 ||| (if r = u then 0 else 32),
+       decide (r.abs &gt; u.abs))</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.X87.unmasked_underflow_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.unmasked_underflow_zero">FormalArithmetic.ISA.X87.unmasked_underflow_zero</a></h3><div class="english-statement"><p>A shifted result that still falls below the extended normal range becomes a zero carrying the sign of the input, sets UE and PE, and clears C1.</p></div><pre><code>theorem unmasked_underflow_zero (fcw : BitVec 16) (p : Nat) (u r : Rat)
+    (hr : (roundPrecision (SSE.roundingMode (fcw.extractLsb&#x27; 10 2)) p u).value = r)
+    (tiny : r.abs &lt; binaryScale (1 - (extendedFormat.bias : Int))) (um : fcw.getLsbD 4 = false)
+    (stillTiny : (r * binaryScale 24576).abs &lt; binaryScale (1 - (extendedFormat.bias : Int))) :
+    postFinite fcw p u = (.finite (decide (u &lt; 0)) 0, 48, false)</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.X87.writeback_iff" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.writeback_iff">FormalArithmetic.ISA.X87.writeback_iff</a></h3><div class="english-statement"><p>An x87 result is written exactly when all pre-computation flags are masked, regardless of post-computation flags.</p></div><pre><code>theorem writeback_iff (fcw fsw : BitVec 16) (pre post : BitVec 6) (c1 : Bool) (v : Value extendedFormat) :
-    (writeback fcw fsw pre post c1 v).2 = some v ↔ (pre &amp;&amp;&amp; ~~~(fcw.extractLsb&#x27; 0 6)) = 0</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter14.html"><summary>14. Arm Floating-Point Instructions <span>(8)</span></summary><article id="decl-FormalArithmetic.ISA.Arm.binary_add_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_add_finite">FormalArithmetic.ISA.Arm.binary_add_finite</a></h3><div class="english-statement"><p>With input flushing disabled, the common rounding path receives
+    (writeback fcw fsw pre post c1 v).2 = some v ↔ (pre &amp;&amp;&amp; ~~~(fcw.extractLsb&#x27; 0 6)) = 0</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter14.html"><summary>14. Arm Floating-Point Instructions <span>(16)</span></summary><article id="decl-FormalArithmetic.ISA.Arm.binary_add_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_add_finite">FormalArithmetic.ISA.Arm.binary_add_finite</a></h3><div class="english-statement"><p>With input flushing disabled, the common rounding path receives
 the exact sum and the sign for zero.</p></div><pre><code>theorem binary_add_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width)
     (sa sb : Bool) (x y : Rat) (hf : r.getLsbD 24 = false)
     (ha : decodeFinite (unpackFields a) = some (sa,x))
     (hb : decodeFinite (unpackFields b) = some (sb,y)) :
     binary p .add r a b = finish p r (sumZeroSign r sa sb) (x+y)</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.binary_div_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_div_finite">FormalArithmetic.ISA.Arm.binary_div_finite</a></h3><div class="english-statement"><p>Finite division with a nonzero divisor and input flushing disabled
+passes the exact quotient and the quotient sign to the architectural rounder.</p></div><pre><code>theorem binary_div_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width)
+    (sa sb : Bool) (x y : Rat) (hf : r.getLsbD 24 = false)
+    (ha : decodeFinite (unpackFields a) = some (sa,x))
+    (hb : decodeFinite (unpackFields b) = some (sb,y)) (yn : y ≠ 0) :
+    binary p .div r a b = finish p r (sa ^^ sb) (x/y)</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.Arm.binary_mul_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_mul_finite">FormalArithmetic.ISA.Arm.binary_mul_finite</a></h3><div class="english-statement"><p>With operand flushing disabled, a finite multiply reaches
 the common rounding path with the exact product and the product sign.</p></div><pre><code>theorem binary_mul_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width)
     (sa sb : Bool) (x y : Rat) (hf : r.getLsbD 24 = false)
     (ha : decodeFinite (unpackFields a) = some (sa,x))
     (hb : decodeFinite (unpackFields b) = some (sb,y)) :
     binary p .mul r a b = finish p r (sa ^^ sb) (x*y)</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.binary_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_total">FormalArithmetic.ISA.Arm.binary_total</a></h3><div class="english-statement"><p>Every AArch32 binary arithmetic instruction returns a data word and status.</p></div><pre><code>theorem binary_total (p : Precision) (op : Binary) (r : BitVec 32) (a b : BitVec p.format.width) :
+    ∃ result, binary p op r a b = some result</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.Arm.divide_negative_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.divide_negative_zero">FormalArithmetic.ISA.Arm.divide_negative_zero</a></h3><div class="english-statement"><p>Positive single-precision finite divided by negative zero sets the
 divide-by-zero flag and returns negative infinity.</p></div><pre><code>theorem divide_negative_zero :
     binary .single .div 0 0x3f800000 0x80000000 = some ⟨0xff800000, 2⟩</code></pre></article>
@@ -1000,6 +1143,15 @@ divide-by-zero flag and returns negative infinity.</p></div><pre><code>theorem d
     (hf : r.getLsbD 24 = true) (hp : p ≠ .half) :
     finish p r sign x =
       some ⟨packFields (zeroFields p.format (decide (x &lt; 0))), r ||| BitVec.ofNat 32 8⟩</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.finish_normal" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.finish_normal">FormalArithmetic.ISA.Arm.finish_normal</a></h3><div class="english-statement"><p>When an exact result and its rounded value are in the normal
+path, that rounded value determines both the data field and inexactness.</p></div><pre><code>theorem finish_normal (p : Precision) (r : BitVec 32) (z : Bool) (x : Rat) (out : Rounded)
+    (nx : x ≠ 0) (low : binaryScale (minNormalExponent p.format) ≤ x.abs)
+    (same : roundPrecision (roundingMode r) p.format.precision x = out)
+    (high : out.value.abs ≤ maxNormal p.format) :
+    finish p r z x = (encodeFinite p.format (decide (x&lt;0)) out.value).map fun fields =&gt;
+      ⟨packFields fields, if out.inexact then r ||| BitVec.ofNat 32 16 else r⟩</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.finish_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.finish_total">FormalArithmetic.ISA.Arm.finish_total</a></h3><div class="english-statement"><p>Every exact arithmetic value has a result and status after Arm rounding.</p></div><pre><code>theorem finish_total (p : Precision) (r : BitVec 32) (z : Bool) (x : Rat) :
+    ∃ result, finish p r z x = some result</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.Arm.finish_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.finish_zero">FormalArithmetic.ISA.Arm.finish_zero</a></h3><div class="english-statement"><p>An exact zero is returned with the supplied sign and the incoming status.</p></div><pre><code>theorem finish_zero (p : Precision) (r : BitVec 32) (sign : Bool) :
     finish p r sign 0 = some ⟨packFields (zeroFields p.format sign), r⟩</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.Arm.fused_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.fused_finite">FormalArithmetic.ISA.Arm.fused_finite</a></h3><div class="english-statement"><p>With operand flushing disabled, finite fused arithmetic
@@ -1013,7 +1165,21 @@ rounds the sum of the addend and the exact product.</p></div><pre><code>theorem 
     fused .single 0 0x7fc00005 0x7f800000 0 = some ⟨indefiniteNaN singleFormat, 1⟩</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.Arm.fused_nan_priority" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.fused_nan_priority">FormalArithmetic.ISA.Arm.fused_nan_priority</a></h3><div class="english-statement"><p>A signaling NaN factor has priority over a quiet NaN addend, and its
 payload is retained after quieting when DN is clear.</p></div><pre><code>theorem fused_nan_priority :
-    fused .single 0 0x7fc00005 0x7f800009 0x3f800000 = some ⟨0x7fc00009, 1⟩</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter15.html"><summary>15. The RAC Modeling Language <span>(24)</span></summary><article id="decl-FormalArithmetic.Model.ClockedCascade.resultAt_components" class="lemma-entry"><h3><a class="lemma-name" href="Chapter15.html#decl-FormalArithmetic.Model.ClockedCascade.resultAt_components">FormalArithmetic.Model.ClockedCascade.resultAt_components</a></h3><div class="english-statement"><p>The cascade produces the downstream result on the upstream observation stream.</p></div><pre><code>theorem ClockedCascade.resultAt_components
+    fused .single 0 0x7fc00005 0x7f800009 0x3f800000 = some ⟨0x7fc00009, 1⟩</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.fused_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.fused_total">FormalArithmetic.ISA.Arm.fused_total</a></h3><div class="english-statement"><p>Every scalar Arm fused instruction returns data and accumulated status.</p></div><pre><code>theorem fused_total (p : Precision) (r : BitVec 32) (a b c : BitVec p.format.width) :
+    ∃ result, fused p r a b c = some result</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.scale_clamped_double" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.scale_clamped_double">FormalArithmetic.ISA.Arm.scale_clamped_double</a></h3><div class="english-statement"><p>Clamping the signed scale to the range from -4096 to 4096
+preserves the binary64 data result and every FPSCR bit.</p></div><pre><code>theorem scale_clamped_double (r : BitVec 32) (a : BitVec doubleFormat.width) (shift : Int) :
+    scale .double r a (if shift &lt; -4096 then -4096 else if 4096≤shift then 4096 else shift) =
+      scale .double r a shift</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.squareRoot_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.squareRoot_finite">FormalArithmetic.ISA.Arm.squareRoot_finite</a></h3><div class="english-statement"><p>A positive encoded operand with input flushing disabled
+is evaluated by the chapter's odd root approximation and its final rounder.</p></div><pre><code>theorem squareRoot_finite (p : Precision) (r : BitVec 32) (a : BitVec p.format.width)
+    (x : Rat) (xp : 0&lt;x) (hf : r.getLsbD 24 = false)
+    (ha : decodeFinite (unpackFields a) = some (false,x)) :
+    squareRoot p r a = finish p r false (rootApprox x (p.format.precision+1))</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.squareRoot_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.squareRoot_total">FormalArithmetic.ISA.Arm.squareRoot_total</a></h3><div class="english-statement"><p>ARM square root returns a data word and status for every
+input encoding and every control setting.</p></div><pre><code>theorem squareRoot_total (p : Precision) (r : BitVec 32) (a : BitVec p.format.width) :
+    ∃ result, squareRoot p r a = some result</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter15.html"><summary>15. The RAC Modeling Language <span>(24)</span></summary><article id="decl-FormalArithmetic.Model.ClockedCascade.resultAt_components" class="lemma-entry"><h3><a class="lemma-name" href="Chapter15.html#decl-FormalArithmetic.Model.ClockedCascade.resultAt_components">FormalArithmetic.Model.ClockedCascade.resultAt_components</a></h3><div class="english-statement"><p>The cascade produces the downstream result on the upstream observation stream.</p></div><pre><code>theorem ClockedCascade.resultAt_components
     {inputs wires outputs leftRegisters rightRegisters : List Ty}
     (circuit : ClockedCascade inputs wires outputs leftRegisters rightRegisters)
     (stream : Nat → Env inputs) (t : Nat) :
@@ -1217,11 +1383,16 @@ and preserves the effective scaling exponent.</p></div><pre><code>theorem normal
     let result := normalizeNear64 larger smaller exponent
     result.significand.toNat * 2 ^ max 1 result.exponent =
       (larger.toNat - smaller.toNat) * 2 ^ max 1 exponent</code></pre></article>
-<article id="decl-FormalArithmetic.Datapath.productOperand_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.productOperand_correct">FormalArithmetic.Datapath.productOperand_correct</a></h3><div class="english-statement"><p>The reinterpretation retains the product's exact value.</p></div><pre><code>theorem productOperand_correct (p : Product64) : (productOperand p).value = p.value</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter18.html"><summary>18. Multi-precision Radix-8 SRT Division <span>(26)</span></summary><article id="decl-FormalArithmetic.Datapath.Radix8.advance_represents" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.advance_represents">FormalArithmetic.Datapath.Radix8.advance_represents</a></h3><div class="english-statement"><p>Every paired-clock transition re-establishes the input representation for the next clock, including the saved predictor history and residual bound.</p></div><pre><code>theorem advance_represents (div : BitVec 71) (d : Rat) (dl : 1/2 ≤ d) (dh : d &lt; 1)
+<article id="decl-FormalArithmetic.Datapath.productOperand_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.productOperand_correct">FormalArithmetic.Datapath.productOperand_correct</a></h3><div class="english-statement"><p>The reinterpretation retains the product's exact value.</p></div><pre><code>theorem productOperand_correct (p : Product64) : (productOperand p).value = p.value</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter18.html"><summary>18. Multi-precision Radix-8 SRT Division <span>(41)</span></summary><article id="decl-FormalArithmetic.Datapath.Radix8.advance_represents" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.advance_represents">FormalArithmetic.Datapath.Radix8.advance_represents</a></h3><div class="english-statement"><p>Every paired-clock transition re-establishes the input representation for the next clock, including the saved predictor history and residual bound.</p></div><pre><code>theorem advance_represents (div : BitVec 71) (d : Rat) (dl : 1/2 ≤ d) (dh : d &lt; 1)
     (divRep : d=(div.toNat : Rat)/2^67) (regs : FeedbackRegisters) (s : State)
     (h : Represents div d regs s) :
     Represents div d (advance div (div8Bin d) regs)
       (feedbackCycle d s regs.pos regs.neg regs.olderPos regs.olderNeg div regs.olderDigit.toInt)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.advanceOne_represents" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.advanceOne_represents">FormalArithmetic.Datapath.Radix8.advanceOne_represents</a></h3><div class="english-statement"><p>A one-decision clock re-establishes both the residual bound and the saved-row history needed by the next look-ahead decision.</p></div><pre><code>theorem advanceOne_represents (div : BitVec 71) (d : Rat) (dl : 1/2 ≤ d) (dh : d&lt;1)
+    (divRep : d=(div.toNat : Rat)/2^67) (regs : FeedbackRegisters) (s : State)
+    (h : Represents div d regs s) :
+    Represents div d (advanceOne div (div8Bin d) regs)
+      (digit d s (directEstimate regs.pos regs.neg).toInt)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.appendDigit_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.appendDigit_correct">FormalArithmetic.Datapath.Radix8.appendDigit_correct</a></h3><div class="english-statement"><p>Both concatenations implement the signed digit recurrence, including
 the borrow for a digit of zero in the decremented quotient.</p></div><pre><code>theorem appendDigit_correct (q digit : Int) (lo : -4 ≤ digit) (hi : digit ≤ 4) :
     appendDigit q (q - 1) digit = (8 * q + digit, 8 * q + digit - 1)</code></pre></article>
@@ -1252,6 +1423,12 @@ The residual bound then holds at both digit boundaries.</p></div><pre><code>theo
     (first : Accurate s a) (second : Accurate (digit d s a) b) :
     let t := cycle d s a b;
     -(4/7*d) ≤ t.remainder ∧ t.remainder ≤ 4/7*d</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.decodedResidual" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.decodedResidual">FormalArithmetic.Datapath.Radix8.decodedResidual</a></h3><div class="english-statement"><p>The signed difference of the residual rows decodes the exact residual on its representable interval.</p></div><pre><code>theorem decodedResidual (p n : BitVec 71) (r w : Int)
+    (lo : -(2^70) ≤ r) (hi : r &lt; 2^70)
+    (rep : r=(p.toNat : Int)-n.toNat+2^71*w) :
+    (p-n).toInt = r</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.decodeOperand_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.decodeOperand_correct">FormalArithmetic.Datapath.Radix8.decodeOperand_correct</a></h3><div class="english-statement"><p>The coefficient path decodes every finite input exactly with its stored sign.</p></div><pre><code>theorem decodeOperand_correct (p : Precision) (bits : BitVec p.format.width) :
+    decodeFinite (unpackFields bits) = (decodeOperand p bits).map (fun a =&gt; (a.negative,a.value))</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.directEstimate_accurate" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.directEstimate_accurate">FormalArithmetic.Datapath.Radix8.directEstimate_accurate</a></h3><div class="english-statement"><p>The direct high-slice estimate satisfies the table input contract when
 the two rows decode to a normalized fixed-point remainder.</p></div><pre><code>theorem directEstimate_accurate (p n : BitVec 71) (s : State) (r wrap : Int)
     (rep : r = (p.toNat : Int) - n.toNat + 2^71*wrap)
@@ -1264,6 +1441,13 @@ the two rows decode to a normalized fixed-point remainder.</p></div><pre><code>t
     (low : -(2^67-2^58) &lt; r) (high : r &lt; 2^67-2^58) :
     -(2^58) &lt; r-2^58*(directEstimate p n).toInt ∧
       r-2^58*(directEstimate p n).toInt &lt; 2^58</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.dispatch_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.dispatch_correct">FormalArithmetic.Datapath.Radix8.dispatch_correct</a></h3><div class="english-statement"><p>Any finite division callback matching exact division gives the architectural instruction when inserted in the common dispatcher.</p></div><pre><code>theorem dispatch_correct (p : Precision) (finiteCase) (correct : finiteCase=finiteReference p)
+    (r : BitVec 32) (a b : BitVec p.format.width) :
+    dispatch p finiteCase r a b=binary p .div r a b</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.divideWords_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.divideWords_correct">FormalArithmetic.Datapath.Radix8.divideWords_correct</a></h3><div class="english-statement"><p>For all operand bit patterns and starting FPSCRs, the divider agrees with the AArch32 result and status specification.</p></div><pre><code>theorem divideWords_correct (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width) :
+    divideWords p r a b = binary p .div r a b</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.divideWords_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.divideWords_total">FormalArithmetic.Datapath.Radix8.divideWords_total</a></h3><div class="english-statement"><p>Every encoded division instruction produces a concrete word and status matching the AArch32 result.</p></div><pre><code>theorem divideWords_total (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width) :
+    ∃ result, divideWords p r a b = some result ∧ binary p .div r a b = some result</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.estimateExpr_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.estimateExpr_correct">FormalArithmetic.Datapath.Radix8.estimateExpr_correct</a></h3><div class="english-statement"><p>The lowered circuit evaluates to the certified word-level estimate.</p></div><pre><code>theorem estimateExpr_correct (p n : BitVec 71) :
     estimateExpr.lower.eval (Env.push p (Env.push n Env.empty)) = directEstimate p n</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.feedbackCycle_bound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.feedbackCycle_bound">FormalArithmetic.Datapath.Radix8.feedbackCycle_bound</a></h3><div class="english-statement"><p>The two concrete estimator paths preserve the residual bound over a paired clock for all normalized, consistently represented feedback states.</p></div><pre><code>theorem feedbackCycle_bound (d : Rat) (s : State) (p n oldP oldN divisor : BitVec 71)
@@ -1275,6 +1459,10 @@ the two rows decode to a normalized fixed-point remainder.</p></div><pre><code>t
     (history : r=8*((oldP.toNat : Int)-oldN.toNat)-older*divisor.toNat+2^68*wOlder) :
     let t := feedbackCycle d s p n oldP oldN divisor older;
     -(4/7*d) ≤ t.remainder ∧ t.remainder ≤ 4/7*d</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.finishOperands_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.finishOperands_correct">FormalArithmetic.Datapath.Radix8.finishOperands_correct</a></h3><div class="english-statement"><p>The finite datapath returns the same result bits and FPSCR as rounding the exact signed mathematical quotient.</p></div><pre><code>theorem finishOperands_correct (p : Precision) (r : BitVec 32) (zeroSign : Bool) (a b : DivisionOperand) :
+    finishOperands p r zeroSign a b = finish p r zeroSign (a.value/b.value)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.legalDigit" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.legalDigit">FormalArithmetic.Datapath.Radix8.legalDigit</a></h3><div class="english-statement"><p>All table entries select a digit between negative four and four.</p></div><pre><code>theorem legalDigit (bin : Fin 64) (e : Int) :
+    -4 ≤ div8Digit bin e ∧ div8Digit bin e ≤ 4</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.lookahead_accurate" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.lookahead_accurate">FormalArithmetic.Datapath.Radix8.lookahead_accurate</a></h3><div class="english-statement"><p>The predicted RS10 meets the same selector contract used in the paired-cycle theorem.</p></div><pre><code>theorem lookahead_accurate (sigma chi : BitVec 65) (adjusted : BitVec 71) (carry : Bool)
     (s : State) (r wrap : Int)
     (rep : r = 8*((sigma.toNat : Int)+chi.toNat) + adjusted.toNat + carry.toNat + 2^68*wrap)
@@ -1287,6 +1475,13 @@ the two rows decode to a normalized fixed-point remainder.</p></div><pre><code>t
     (low : -(2^67-2^58) &lt; r) (high : r &lt; 2^67-2^58) :
     let estimate := (estimate10 (estimate11 sigma chi) adjusted).toInt;
     -(2^58) &lt; r-2^58*estimate ∧ r-2^58*estimate &lt; 2^58</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.normalizePorts_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.normalizePorts_correct">FormalArithmetic.Datapath.Radix8.normalizePorts_correct</a></h3><div class="english-statement"><p>Normalization meets the divider's exact fixed-point port and interval contracts, and its proposed exponent reconstructs the ratio of the operand magnitudes.</p></div><pre><code>theorem normalizePorts_correct (a b : DivisionOperand)
+    (an : a.raw.toNat ≠ 0) (bn : b.raw.toNat ≠ 0) :
+    let ports := normalizePorts a b
+    let x : Rat := 8*(ports.input.toNat : Rat)/2^67
+    let d : Rat := (ports.divisor.toNat : Rat)/2^67
+    1/2 ≤ d ∧ d&lt;1 ∧ d≤x ∧ x&lt;2*d ∧
+      (x/d)*binaryScale ports.exponent = a.magnitude / b.magnitude</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.observed_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.observed_eq">FormalArithmetic.Datapath.Radix8.observed_eq</a></h3><div class="english-statement"><p>Every observed state agrees with Chapter 10 after <span class="math-inline" data-math-id="math-datapath-radix8-observed-eq-statement-leanprotectedmath2f744095f3bf1839x0end-ef580b7618" data-tex="1+2c">1+2c</span> digits.</p></div><pre><code>theorem observed_eq (x d : Rat) (c : Nat) :
     observed x d c = div8 x d (2*c+1)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.observed_error" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.observed_error">FormalArithmetic.Datapath.Radix8.observed_error</a></h3><div class="english-statement"><p>Numerical error at clock boundaries follows from the digit invariant.</p></div><pre><code>theorem observed_error (x d : Rat) (dl : 1/2 ≤ d) (dh : d &lt; 1)
@@ -1296,12 +1491,16 @@ the two rows decode to a normalized fixed-point remainder.</p></div><pre><code>t
     q - (4/7)*u ≤ x/d ∧ x/d ≤ q + (4/7)*u</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.observed_grid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.observed_grid">FormalArithmetic.Datapath.Radix8.observed_grid</a></h3><div class="english-statement"><p>Each iterative cycle supplies six quotient places in binary.</p></div><pre><code>theorem observed_grid (x d : Rat) (c : Nat) :
     (observed x d c).place * 2^(6*c) = 1</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.operand_coefficient_bound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.operand_coefficient_bound">FormalArithmetic.Datapath.Radix8.operand_coefficient_bound</a></h3><div class="english-statement"><p>Every decoded finite coefficient fits the significand precision of its actual operand format.</p></div><pre><code>theorem operand_coefficient_bound (p : Precision) (bits : BitVec p.format.width) (a : DivisionOperand)
+    (h : decodeOperand p bits=some a) : a.raw.toNat &lt; 2^p.format.precision</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.outputAt_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.outputAt_correct">FormalArithmetic.Datapath.Radix8.outputAt_correct</a></h3><div class="english-statement"><p>At any clock through the maximum binary64 iteration count, the registered outputs equal the exact truncated quotient and its exactness flag.</p></div><pre><code>theorem outputAt_correct (x d : Rat) (input div : BitVec 71)
     (dl : 1/2 ≤ d) (dh : d&lt;1) (xl : 0&lt;x) (xh : x&lt;2*d)
     (divRep : d=(div.toNat : Rat)/2^67) (inputRep : x/8=(input.toNat : Rat)/2^67)
     (c : Nat) (limit : c≤9) :
     let z := 2^(6*c)*(x/d)
     outputAt (div8Bin d) input div c = (z.floor, decide (z=(z.floor : Rat)))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.portBin_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.portBin_correct">FormalArithmetic.Datapath.Radix8.portBin_correct</a></h3><div class="english-statement"><p>The six-bit divisor slice selects the correct mathematical threshold row for the normalized fixed-point port.</p></div><pre><code>theorem portBin_correct (word : BitVec 71) (d : Rat) (dl : 1/2≤d) (dh : d&lt;1)
+    (rep : d=(word.toNat : Rat)/2^67) : portBin word = SRT.div8Bin d</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.predictedEstimate_accurate" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.predictedEstimate_accurate">FormalArithmetic.Datapath.Radix8.predictedEstimate_accurate</a></h3><div class="english-statement"><p>The look-ahead estimate meets the digit-selector error budget when applied to two radix-8 updates from an older redundant residual.</p></div><pre><code>theorem predictedEstimate_accurate (p n div : BitVec 71) (older recent : Int)
     (s : State) (r wrap : Int)
     (rep : r = 8*(8*((p.toNat : Int)-n.toNat)-older*div.toNat)-recent*div.toNat + 2^68*wrap)
@@ -1335,10 +1534,25 @@ a half-grid truncated coefficient and exactness bit suffice to round the signed 
     (p : Nat) (limit : p≤54) :
     roundOutput mode negative p (div8Bin d) input div =
       roundGrid mode (2/2^p) (if negative then -(x/d) else x/d)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.roundPorts_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.roundPorts_correct">FormalArithmetic.Datapath.Radix8.roundPorts_correct</a></h3><div class="english-statement"><p>On every applicable normal or coarser subnormal grid, the aligned quotient words and inexact flag produce the same result as direct rounding.</p></div><pre><code>theorem roundPorts_correct (mode : RoundingMode) (negative : Bool) (p : Nat)
+    (ports : DivisionPorts) (grid : Int) (x d : Rat)
+    (dl : 1/2≤d) (dh : d&lt;1) (xl : 0&lt;x) (xh : x&lt;2*d) (lim : p≤54)
+    (divRep : d=(ports.divisor.toNat : Rat)/2^67) (inputRep : x/8=(ports.input.toNat : Rat)/2^67)
+    (coarse : ports.exponent+1-(p : Int) ≤ grid) :
+    let mag := (x/d)*binaryScale ports.exponent
+    roundPorts mode negative p ports grid =
+      roundGrid mode (binaryScale grid) (if negative then -mag else mag)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.signed_ratio" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.signed_ratio">FormalArithmetic.Datapath.Radix8.signed_ratio</a></h3><div class="english-statement"><p>Exclusive-or of signs determines the sign of the quotient of finite decoded operands.</p></div><pre><code>theorem signed_ratio (a b : DivisionOperand) (bn : b.raw.toNat ≠ 0) :
+    a.value/b.value =
+      if a.negative ^^ b.negative then -(a.magnitude/b.magnitude) else a.magnitude/b.magnitude</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix8.updateRows_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.updateRows_correct">FormalArithmetic.Datapath.Radix8.updateRows_correct</a></h3><div class="english-statement"><p>The compressor updates the encoded difference modulo <span class="math-inline" data-math-id="math-h-radix8-updaterows-correct-statement-leanprotectedmath93cfa13580e215bcx0end-86c0527575" data-tex="2^{71}">2^{71}</span>, the
 word-level form of the residual recurrence in Eq. (18.3).</p></div><pre><code>theorem updateRows_correct (pos neg multiple : BitVec 71) :
     let rows := updateRows pos neg multiple
-    rows.1 - rows.2 = 8 * (pos - neg) + multiple</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter19.html"><summary>19. 64-bit Integer Division <span>(5)</span></summary><article id="decl-FormalArithmetic.Datapath.IntegerDivision.completedDigits_last" class="lemma-entry"><h3><a class="lemma-name" href="Chapter19.html#decl-FormalArithmetic.Datapath.IntegerDivision.completedDigits_last">FormalArithmetic.Datapath.IntegerDivision.completedDigits_last</a></h3><div class="english-statement"><p>The final iterative clock contains all scheduled digits, including the
+    rows.1 - rows.2 = 8 * (pos - neg) + multiple</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.wordDigit_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.wordDigit_eq">FormalArithmetic.Datapath.Radix8.wordDigit_eq</a></h3><div class="english-statement"><p>Appending a legal digit to an encoded prefix produces the new prefix and its predecessor modulo the register width.</p></div><pre><code>theorem wordDigit_eq {w : Nat} (q k : Int) (lo : -4≤k) (hi : k≤4) :
+    wordDigit (BitVec.ofInt w q) (BitVec.ofInt w (q-1)) k =
+      (BitVec.ofInt w (8*q+k), BitVec.ofInt w (8*q+k-1))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Radix8.zeroValue" class="lemma-entry"><h3><a class="lemma-name" href="Chapter18.html#decl-FormalArithmetic.Datapath.Radix8.zeroValue">FormalArithmetic.Datapath.Radix8.zeroValue</a></h3><div class="english-statement"><p>An all-zero restored coefficient denotes rational zero with either stored sign.</p></div><pre><code>theorem zeroValue (a : DivisionOperand) (z : a.raw.toNat=0) : a.value=0</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter19.html"><summary>19. 64-bit Integer Division <span>(5)</span></summary><article id="decl-FormalArithmetic.Datapath.IntegerDivision.completedDigits_last" class="lemma-entry"><h3><a class="lemma-name" href="Chapter19.html#decl-FormalArithmetic.Datapath.IntegerDivision.completedDigits_last">FormalArithmetic.Datapath.IntegerDivision.completedDigits_last</a></h3><div class="english-statement"><p>The final iterative clock contains all scheduled digits, including the
 special one-digit case of §19.3.</p></div><pre><code>theorem completedDigits_last (m : Nat) : completedDigits m ((m+1)/2) = m</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.IntegerDivision.completedDigits_step" class="lemma-entry"><h3><a class="lemma-name" href="Chapter19.html#decl-FormalArithmetic.Datapath.IntegerDivision.completedDigits_step">FormalArithmetic.Datapath.IntegerDivision.completedDigits_step</a></h3><div class="english-statement"><p>One iterative clock consumes one or two digits until its terminal index.</p></div><pre><code>theorem completedDigits_step (m c : Nat) (active : c &lt; (m+1)/2) :
     completedDigits m c + 1 ≤ completedDigits m (c+1) ∧

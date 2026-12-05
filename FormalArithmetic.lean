@@ -62,3 +62,5 @@ import FormalArithmetic.Datapath.Radix8Estimate
 import FormalArithmetic.Datapath.Radix8Feedback
 import FormalArithmetic.Datapath.Radix8Clock
 import FormalArithmetic.Datapath.Radix8Output
+import FormalArithmetic.ISA.X87Encoding
+import FormalArithmetic.Datapath.DivisionInstruction

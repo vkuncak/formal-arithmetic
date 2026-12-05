@@ -1,4 +1,5 @@
-import FormalArithmetic.Float.Format
+import FormalArithmetic.Float.EncodeRounded
+import FormalArithmetic.Float.TininessThreshold
 import FormalArithmetic.Float.RootRounding
 
 /-!
@@ -72,7 +73,37 @@ theorem Value.encode_sound {f : Format} (neg : Bool) (v : Rat) (word : BitVec f.
 def maxNormal (f : Format) : Rat :=
   (2 - binaryScale (1 - (f.precision : Int))) * binaryScale f.bias
 
-private def overflowValue (f : Format) (mode : RoundingMode) (neg : Bool) : Value f :=
+/-- **Source:** Chapter 5, largest finite normal, and Chapter 12, §12.5.
+**Statement:** The normalized-significand limit equals the all-ones integer coefficient on its final grid.
+**Proof:** Distribute the power of two over the significand subtraction and collect exponents.
+**Formalization:** This connects the existing SSE range check with the common encoding theorem. -/
+theorem maxNormal_eq_largestFinite (f : Format) : maxNormal f = largestFinite f := by
+  let u : Int := (f.bias : Int) + 1 - f.precision
+  have base : ((2^f.precision : Nat) : Rat)*binaryScale u = 2*binaryScale f.bias := by
+    have coeff : ((2^f.precision : Nat) : Rat) = binaryScale (f.precision : Int) := by
+      simp [binaryScale, Rat.zpow_natCast, Rat.natCast_pow]
+    rw [coeff, ← binaryScale_add, show (f.precision : Int)+u = 1+f.bias by dsimp [u]; omega,
+      binaryScale_add]
+    rfl
+  have sub : ((2^f.precision-1 : Nat) : Rat) = ((2^f.precision : Nat) : Rat)-1 := by
+    have he := congrArg (fun n : Nat => (n : Rat)) (Nat.sub_add_cancel (show 1 ≤ 2^f.precision from Nat.two_pow_pos _))
+    simp only [Rat.natCast_add] at he
+    grind
+  have factor : binaryScale (1 - (f.precision : Int)) * binaryScale f.bias = binaryScale u := by
+    rw [← binaryScale_add]
+    congr 1
+    dsimp [u]
+    omega
+  unfold maxNormal largestFinite
+  change (2 - _) * _ = _ * binaryScale u
+  rw [sub]
+  grind only
+
+/-- **Source:** Chapter 12, §12.5.
+**Definition:** Select signed infinity or the greatest finite magnitude on overflow.
+**Rationale:** Directional rounding selects infinity only toward the result's sign. Nearest-even selects infinity on either sign.
+**Formalization:** The finite branch is the last normal grid point of the storage format. -/
+def overflowValue (f : Format) (mode : RoundingMode) (neg : Bool) : Value f :=
   if mode == .nearestEven || (mode == .towardNegative && neg) ||
       (mode == .towardPositive && !neg) then .bits (packFields (infinityFields f neg))
   else .finite neg (if neg then -(maxNormal f) else maxNormal f)

@@ -131,6 +131,44 @@ theorem advance_represents (div : BitVec 71) (d : Rat) (dl : 1/2 ≤ d) (dh : d 
     dsimp [r'']
     grind
 
+/-- **Source:** Russinoff §19.3, single-decision iterative clock.
+**Definition:** Advance the direct estimate and its redundant residual once, retaining the old rows and the emitted digit for the next predictor.
+**Rationale:** Omitting the second decision changes the phase of the following two-digit clock.
+**Formalization:** Uses the same compressor, direct estimator and four-bit digit encoding as the paired transition. -/
+def advanceOne (div : BitVec 71) (bin : Fin 64) (s : FeedbackRegisters) : FeedbackRegisters :=
+  let k := div8Digit bin (directEstimate s.pos s.neg).toInt
+  let mid := drivenRows s.pos s.neg div k
+  ⟨mid.1,mid.2,s.pos,s.neg,BitVec.ofInt 4 k⟩
+
+/-- **Source:** Russinoff §19.3 and Lemma 18.6, direct-estimate phase.
+**Statement:** A one-decision clock re-establishes both the residual bound and the saved-row history needed by the next look-ahead decision.
+**Proof:** Apply the fixed-slice estimate and table theorem; the carry-save identity and the incoming row wrap give the new representation.
+**Formalization:** The short cycle can therefore be followed by either a one- or a two-decision clock without assumptions on internal feedback. -/
+theorem advanceOne_represents (div : BitVec 71) (d : Rat) (dl : 1/2 ≤ d) (dh : d<1)
+    (divRep : d=(div.toNat : Rat)/2^67) (regs : FeedbackRegisters) (s : State)
+    (h : Represents div d regs s) :
+    Represents div d (advanceOne div (div8Bin d) regs)
+      (digit d s (directEstimate regs.pos regs.neg).toInt) := by
+  obtain ⟨lo,hi,r,now,_,decode,cur,_⟩ := h
+  let k := div8Digit (div8Bin d) (directEstimate regs.pos regs.neg).toInt
+  let r' := 8*r-k*div.toNat
+  have l : -((2 : Rat)^67-2^58) < (r : Rat) := by grind
+  have u : (r : Rat) < (2 : Rat)^67-2^58 := by grind
+  have rl : -(2^67-2^58)<r := Rat.intCast_lt_intCast.mp (by
+    simpa only [Rat.intCast_neg,Rat.intCast_sub,Rat.intCast_pow,Rat.intCast_ofNat] using l)
+  have rh : r<2^67-2^58 := Rat.intCast_lt_intCast.mp (by
+    simpa only [Rat.intCast_sub,Rat.intCast_pow,Rat.intCast_ofNat] using u)
+  have est := directEstimate_accurate regs.pos regs.neg s r now cur rl rh decode
+  have bins := div8Bin_range d dl dh
+  have bound := div8_correct _ _ _ _ bins.1 bins.2 lo hi est.1 est.2
+  obtain ⟨w,eqn⟩ := rows_wrap regs.pos regs.neg div k r now cur
+  refine ⟨bound.1,bound.2,r',w,64*now,?_,eqn,?_⟩
+  · change 8*s.remainder-(k : Rat)*d=(r' : Rat)/2^67
+    dsimp [r']; simp only [Rat.intCast_sub,Rat.intCast_mul,Rat.intCast_ofNat,Rat.intCast_natCast]; grind
+  · change r'=8*((regs.pos.toNat : Int)-regs.neg.toNat)-(BitVec.ofInt 4 k).toInt*div.toNat+_
+    have fits : (BitVec.ofInt 4 k).toInt=k := selected_fits _ _
+    rw [fits]; dsimp [r']; grind
+
 private def seedDigit (bin : Fin 64) (input : BitVec 71) : Int :=
   div8Digit bin (directEstimate input 0).toInt
 

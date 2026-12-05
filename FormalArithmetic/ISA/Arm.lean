@@ -1,4 +1,4 @@
-import FormalArithmetic.Float.PrecisionRounding
+import FormalArithmetic.Float.EncodeRounded
 import FormalArithmetic.Float.Format
 import FormalArithmetic.Float.ScaledRoot
 
@@ -372,4 +372,444 @@ theorem fused_nan_priority :
 theorem fused_invalid_product :
     fused .single 0 0x7fc00005 0x7f800000 0 = some ⟨indefiniteNaN singleFormat, 1⟩ := by decide
 
+/-!
+## Existence of results and accumulation of status
+
+The architecture's finite encoder returns an option. On the paths that
+represent a complete instruction, a successful encoding follows from the
+normal or subnormal rounding grid. This supplies a totality argument
+without changing the checked interface.
+-/
+
+private theorem encoded_result (f : Format) (z : Bool) (x : Rat) (r : BitVec 32)
+    (possible : ∃ fields, encodeFinite f z x = some fields) :
+    ∃ result, encode f z x r = some result := by
+  obtain ⟨fields, h⟩ := possible
+  exact ⟨⟨packFields fields,r⟩,by simp [encode,h]⟩
+
+/-- **Source:** Russinoff §14.3, data and cumulative status result.
+**Statement:** Every exact arithmetic value has a result and status after Arm rounding.
+**Proof:** Normal and subnormal rounding give representable values. The overflow branches
+choose an infinity or the largest finite word, and the flush branch returns a signed zero.
+**Formalization:** The proof covers all three data formats, all controls and all incoming flags. -/
+theorem finish_total (p : Precision) (r : BitVec 32) (z : Bool) (x : Rat) :
+    ∃ result, finish p r z x = some result := by
+  unfold finish
+  dsimp only
+  split
+  · exact ⟨_,rfl⟩
+  split
+  · rename_i tiny
+    split
+    · exact ⟨_,rfl⟩
+    · apply encoded_result
+      exact encode_roundDenormal _ _ _ _ tiny
+  · rename_i large
+    split
+    · split <;> split
+      all_goals first
+        | exact ⟨_,rfl⟩
+        | apply encoded_result; first | exact encodeFinite_largest _ _ true | exact encodeFinite_largest _ _ false
+    · rename_i within
+      apply encoded_result
+      have hp : 0 < p.format.precision := by have := p.format.precision_ge; omega
+      exact encode_roundPrecision_of_inRange _ _ hp (Nat.le_refl _) _ _ _
+        (Rat.not_lt.mp large) (Rat.not_lt.mp within)
+
+/-- **Source:** Russinoff §§14.2–14.3, finite division path.
+**Statement:** Finite division with a nonzero divisor and input flushing disabled
+passes the exact quotient and the quotient sign to the architectural rounder.
+**Proof:** The finite decodings determine the effective kinds and exclude the special branches.
+**Formalization:** The output contract includes the rounded data and accumulated FPSCR. -/
+theorem binary_div_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width)
+    (sa sb : Bool) (x y : Rat) (hf : r.getLsbD 24 = false)
+    (ha : decodeFinite (unpackFields a) = some (sa,x))
+    (hb : decodeFinite (unpackFields b) = some (sb,y)) (yn : y ≠ 0) :
+    binary p .div r a b = finish p r (sa ^^ sb) (x/y) := by
+  obtain ⟨sa', ai, asn, aqn⟩ := finite_class a sa x ha
+  obtain ⟨sb', bi, bsn, bqn⟩ := finite_class b sb y hb
+  have bz : (classOf b == .zero) = false := by
+    by_cases hz : classOf b = .zero
+    · change classify (unpackFields b) = .zero at hz
+      simp only [decodeFinite,hz,Option.some.injEq,Prod.mk.injEq] at hb
+      exact False.elim (yn hb.2.symm)
+    · simp [hz]
+  have flush (w : BitVec p.format.width) : flushInput p r w = (w,r) := by
+    unfold flushInput
+    rw [hf]
+    rfl
+  simp [binary, flush, sa', sb', ai, asn, aqn, bi, bsn, bqn, bz, chosenNaN, valueOf, ha, hb] <;>
+    cases sb <;> rfl
+
+/-- **Source:** Russinoff §§14.2–14.3, finite square-root path.
+**Statement:** A positive encoded operand with input flushing disabled
+is evaluated by the chapter's odd root approximation and its final rounder.
+**Proof:** The finite decode rules out all special kinds, and the positive value
+rules out a negative square-root input and either signed zero.
+**Formalization:** The approximation uses two extra bits. -/
+theorem squareRoot_finite (p : Precision) (r : BitVec 32) (a : BitVec p.format.width)
+    (x : Rat) (xp : 0<x) (hf : r.getLsbD 24 = false)
+    (ha : decodeFinite (unpackFields a) = some (false,x)) :
+    squareRoot p r a = finish p r false (rootApprox x (p.format.precision+1)) := by
+  obtain ⟨sa,ai,asn,aqn⟩ := finite_class a false x ha
+  have az : (classOf a == .zero) = false := by
+    by_cases hz : classOf a = .zero
+    · change classify (unpackFields a) = .zero at hz
+      simp only [decodeFinite,hz,Option.some.injEq,Prod.mk.injEq] at ha
+      exact False.elim ((Rat.ne_of_gt xp) ha.2.symm)
+    · simp [hz]
+  have flush : flushInput p r a = (a,r) := by
+    unfold flushInput
+    rw [hf]
+    rfl
+  simp [squareRoot,flush,sa,ai,asn,aqn,az,chosenNaN,valueOf,ha]
+
+private theorem finish_big (p : Precision) (r : BitVec 32) (z : Bool) (x y : Rat)
+    (px : binaryScale ((p.format.bias : Int)+1) ≤ x.abs)
+    (py : binaryScale ((p.format.bias : Int)+1) ≤ y.abs)
+    (s : (x < 0) ↔ (y < 0)) :
+    finish p r z x = finish p r z y := by
+  let f := p.format
+  have top : binaryScale (1-(f.bias : Int)) ≤ binaryScale ((f.bias : Int)+1) :=
+    binaryScale_le _ _ (by omega)
+  have nx : x≠0 := by
+    intro h
+    subst x
+    have pp := binaryScale_pos ((f.bias : Int)+1)
+    simp at px
+    exact (Rat.not_lt.mpr px) pp
+  have ny : y≠0 := by
+    intro h
+    subst y
+    have pp := binaryScale_pos ((f.bias : Int)+1)
+    simp at py
+    exact (Rat.not_lt.mpr py) pp
+  have hp : 0<f.precision := by have := f.precision_ge; omega
+  have saturate (u : Rat) (uz : u≠0) (big : binaryScale ((f.bias : Int)+1) ≤ u.abs) :
+      maxNormal f < (roundPrecision (roundingMode r) f.precision u).value.abs := by
+    have ub := (binaryExponent_bounds u uz).2
+    have he : (f.bias : Int)+1 ≤ binaryExponent u := by
+      by_cases ok : (f.bias : Int)+1 ≤ binaryExponent u
+      · exact ok
+      · exact False.elim ((Rat.not_lt.mpr (Rat.le_trans (binaryScale_le _ _ (by omega)) big)) ub)
+    exact Std.lt_of_lt_of_le (largestFinite_lt_next f)
+      (Rat.le_trans (binaryScale_le _ _ he) (roundPrecision_abs_base _ _ hp _ uz))
+  have xb := saturate x nx px
+  have yb := saturate y ny py
+  have tx : ¬ x.abs < binaryScale (minNormalExponent p.format) := Rat.not_lt.mpr (Rat.le_trans top px)
+  have ty : ¬ y.abs < binaryScale (minNormalExponent p.format) := Rat.not_lt.mpr (Rat.le_trans top py)
+  dsimp only [f] at xb yb
+  simp only [finish,nx,ny,ite_false,tx,ty,xb,yb,ite_true,s]
+
+private theorem finish_small (p : Precision) (r : BitVec 32) (z : Bool) (x y : Rat)
+    (nx : x≠0) (ny : y≠0)
+    (tx : x.abs < binaryScale (2-(p.format.precision : Int)-p.format.bias)/2)
+    (ty : y.abs < binaryScale (2-(p.format.precision : Int)-p.format.bias)/2)
+    (s : (x < 0) ↔ (y < 0)) :
+    finish p r z x = finish p r z y := by
+  let f := p.format
+  let step := binaryScale (2-(f.precision : Int)-f.bias)
+  have pos : 0<step := binaryScale_pos _
+  have half : step/2 ≤ step := by grind
+  have bound : step ≤ binaryScale (1-(f.bias : Int)) := by
+    have := f.precision_ge
+    exact binaryScale_le _ _ (by omega)
+  have bx := Std.lt_of_lt_of_le tx (Rat.le_trans half bound)
+  have byy := Std.lt_of_lt_of_le ty (Rat.le_trans half bound)
+  have grid (t : Rat) : roundDenormal (roundingMode r) f.precision (minNormalExponent f) t =
+      roundGrid (roundingMode r) step t := by
+    unfold roundDenormal minNormalExponent
+    congr 1
+    unfold step
+    congr 1
+    omega
+  have e : roundDenormal (roundingMode r) f.precision (minNormalExponent f) x =
+      roundDenormal (roundingMode r) f.precision (minNormalExponent f) y := by
+    rw [grid,grid,roundGrid_small _ _ _ pos nx tx,roundGrid_small _ _ _ pos ny ty]
+    simp only [s]
+  have tx' : x.abs < binaryScale (minNormalExponent p.format) := bx
+  have ty' : y.abs < binaryScale (minNormalExponent p.format) := byy
+  dsimp only [f] at e
+  simp only [finish,nx,ny,ite_false,tx',ty',ite_true,s,e]
+private theorem nan_clear {f : Format} (r : BitVec 32) (invalid : Bool)
+    (inputs : List (BitVec f.width)) (h : chosenNaN r invalid inputs = none) :
+    ∀ a ∈ inputs, (classOf a == .signalingNaN) = false ∧ (classOf a == .quietNaN) = false := by
+  unfold chosenNaN at h
+  dsimp only at h
+  split at h
+  · contradiction
+  · rename_i hs
+    split at h
+    · contradiction
+    · have hq : inputs.find? (fun w => classOf w == .quietNaN) = none := by
+        cases hq : inputs.find? (fun w => classOf w == .quietNaN) <;> simp_all
+      intro a mem
+      exact ⟨Bool.eq_false_iff.mpr (List.find?_eq_none.mp hs a mem),
+        Bool.eq_false_iff.mpr (List.find?_eq_none.mp hq a mem)⟩
+
+private theorem finite_operand (p : Precision) (a : BitVec p.format.width)
+    (hi : ¬ (classOf a == .infinity) = true)
+    (hn : (classOf a == .signalingNaN) = false ∧ (classOf a == .quietNaN) = false) :
+    ∃ x, valueOf a = some x := by
+  have implicit : p.format.explicit = false := by cases p <;> rfl
+  have valid : classify (unpackFields a) ≠ .unsupported := by
+    intro bad
+    have hh := (classify_unsupported _).mp bad
+    rw [implicit] at hh
+    exact Bool.false_ne_true hh.1
+  change ¬ (classify (unpackFields a) == .infinity) = true at hi
+  change (classify (unpackFields a) == .signalingNaN) = false ∧
+    (classify (unpackFields a) == .quietNaN) = false at hn
+  cases h : classify (unpackFields a) <;>
+    simp [h] at hi hn valid <;> (exact ⟨_, by unfold valueOf decodeFinite; rw [h]; rfl⟩)
+
+/-- **Source:** Russinoff §§14.2–14.3, complete scalar arithmetic.
+**Statement:** Every AArch32 binary arithmetic instruction returns a data word and status.
+**Proof:** The special branches return encoded values directly. Every operand
+that remains is finite and the common rounder always encodes its result.
+**Formalization:** The theorem includes flushing, every NaN and infinity encoding, and all four operations. -/
+theorem binary_total (p : Precision) (op : Binary) (r : BitVec 32) (a b : BitVec p.format.width) :
+    ∃ result, binary p op r a b = some result := by
+  unfold binary
+  generalize flushInput p r a = aStep
+  rcases aStep with ⟨a',r'⟩
+  dsimp only
+  generalize flushInput p r' b = bStep
+  rcases bStep with ⟨b',r''⟩
+  dsimp only
+  split
+  · exact ⟨_,rfl⟩
+  · rename_i nn
+    have hh := nan_clear _ _ _ nn
+    have aa := hh a' (by simp)
+    have bb := hh b' (by simp)
+    cases op <;> dsimp only
+    case add =>
+      split
+      · exact ⟨_,rfl⟩
+      · rename_i na
+        split
+        · exact ⟨_,rfl⟩
+        · rename_i nb
+          obtain ⟨x,hx⟩ := finite_operand p a' na aa
+          obtain ⟨y,hy⟩ := finite_operand p b' nb bb
+          rw [hx,hy]
+          exact finish_total _ _ _ _
+    case sub =>
+      split
+      · exact ⟨_,rfl⟩
+      · rename_i na
+        split
+        · exact ⟨_,rfl⟩
+        · rename_i nb
+          obtain ⟨x,hx⟩ := finite_operand p a' na aa
+          obtain ⟨y,hy⟩ := finite_operand p b' nb bb
+          rw [hx,hy]
+          exact finish_total _ _ _ _
+    case mul =>
+      split
+      · exact ⟨_,rfl⟩
+      · rename_i nf
+        obtain ⟨x,hx⟩ := finite_operand p a' (by simp_all) aa
+        obtain ⟨y,hy⟩ := finite_operand p b' (by simp_all) bb
+        rw [hx,hy]
+        exact finish_total _ _ _ _
+    case div =>
+      split
+      · exact ⟨_,rfl⟩
+      · rename_i na
+        split
+        · exact ⟨_,rfl⟩
+        · split
+          · exact ⟨_,rfl⟩
+          · rename_i nb
+            obtain ⟨x,hx⟩ := finite_operand p a' na aa
+            obtain ⟨y,hy⟩ := finite_operand p b' nb bb
+            rw [hx,hy]
+            exact finish_total _ _ _ _
+
+/-- **Source:** Russinoff §§14.2–14.3, square-root instruction.
+**Statement:** ARM square root returns a data word and status for every
+input encoding and every control setting.
+**Proof:** Resolve the invalid, signed-zero, and infinity cases, or
+round a value from the Chapter 7 square-root specification.
+**Formalization:** No finite-encoding hypothesis is required of the caller. -/
+theorem squareRoot_total (p : Precision) (r : BitVec 32) (a : BitVec p.format.width) :
+    ∃ result, squareRoot p r a = some result := by
+  unfold squareRoot
+  generalize flushInput p r a = pair
+  rcases pair with ⟨a', r'⟩
+  dsimp only
+  split
+  · exact ⟨_,rfl⟩
+  · rename_i nn
+    have hn := nan_clear _ _ _ nn a' (by simp)
+    split
+    · exact ⟨_,rfl⟩
+    · rename_i nf
+      obtain ⟨x,hx⟩ := finite_operand p a' (by simp_all) hn
+      rw [hx]
+      exact finish_total _ _ _ _
+
+private theorem scale_positive_unchanged_sign (x : Rat) (a b : Int) :
+    x*binaryScale a < 0 ↔ x*binaryScale b < 0 :=
+  (Rat.mul_neg_iff_of_pos_right (binaryScale_pos a)).trans
+    (Rat.mul_neg_iff_of_pos_right (binaryScale_pos b)).symm
+
+private theorem scaled_finish_double (r : BitVec 32) (s : Bool) (x : Rat) (shift : Int)
+    (range : binaryScale (-1074) ≤ x.abs ∧ x.abs < binaryScale 1024) :
+    finish .double r s
+      (x * binaryScale (if shift < -4096 then -4096 else if 4096 ≤ shift then 4096 else shift)) =
+    finish .double r s (x * binaryScale shift) := by
+  by_cases lo : shift < -4096
+  · rw [ite_eq_left lo]
+    have tiny (e : Int) (he : e≤-4096) :
+        (x*binaryScale e).abs < binaryScale (2-(doubleFormat.precision : Int)-doubleFormat.bias)/2 := by
+      have half : binaryScale (-1074)/2 = binaryScale (-1075) := by
+        rw [show (-1075 : Int)=(-1074)+(-1) by omega, binaryScale_add, Rat.div_def]
+        rfl
+      change (x*binaryScale e).abs < binaryScale (-1074)/2
+      rw [half,abs_mul_binaryScale]
+      have h := Rat.mul_lt_mul_of_pos_right range.2 (binaryScale_pos e)
+      rw [← binaryScale_add] at h
+      exact Std.lt_of_lt_of_le h (binaryScale_le _ _ (by omega))
+    have nz (e : Int) : x*binaryScale e ≠ 0 := by
+      have pos := Rat.mul_pos (Std.lt_of_lt_of_le (binaryScale_pos _) range.1) (binaryScale_pos e)
+      intro eq
+      rw [← abs_mul_binaryScale,eq] at pos
+      simp at pos
+    exact finish_small .double r s _ _ (nz _) (nz _) (tiny _ (by omega)) (tiny _ (by omega))
+      (scale_positive_unchanged_sign x _ _)
+  · rw [ite_eq_right lo]
+    by_cases hi : 4096≤shift
+    · rw [ite_eq_left hi]
+      have big (e : Int) (he : 4096≤e) :
+          binaryScale ((doubleFormat.bias : Int)+1) ≤ (x*binaryScale e).abs := by
+        change binaryScale 1024 ≤ (x*binaryScale e).abs
+        rw [abs_mul_binaryScale]
+        have h := Rat.mul_le_mul_of_nonneg_right range.1 (Rat.le_of_lt (binaryScale_pos e))
+        rw [← binaryScale_add] at h
+        exact Rat.le_trans (binaryScale_le _ _ (by omega)) h
+      exact finish_big .double r s _ _ (big _ (by omega)) (big _ hi) (scale_positive_unchanged_sign x _ _)
+    · rw [ite_eq_right hi]
+
+/-- **Source:** Russinoff §16.3 and Theorem 16.2, huge scale cases.
+**Statement:** Clamping the signed scale to the range from -4096 to 4096
+preserves the binary64 data result and every FPSCR bit.
+**Proof:** A nonzero finite input lies between one subnormal unit and the next
+binade after the largest finite value. The extreme shifts therefore force
+either the first rounding interval or the overflow branch. Exceptional
+operands are encoded before scaling.
+**Formalization:** The comparison includes both rounding directions and output flushing. -/
+theorem scale_clamped_double (r : BitVec 32) (a : BitVec doubleFormat.width) (shift : Int) :
+    scale .double r a (if shift < -4096 then -4096 else if 4096≤shift then 4096 else shift) =
+      scale .double r a shift := by
+  unfold scale
+  generalize flushInput .double r a = pair
+  rcases pair with ⟨a',r'⟩
+  dsimp only
+  split
+  · rfl
+  · split
+    · rfl
+    · unfold valueOf
+      cases h : decodeFinite (unpackFields a') with
+      | none => rfl
+      | some sv =>
+        obtain ⟨s,x⟩ := sv
+        change finish .double r' (signOf a') (x * binaryScale _) =
+          finish .double r' (signOf a') (x * binaryScale shift)
+        by_cases hz : x=0
+        · simp [hz]
+        · apply scaled_finish_double
+          exact decodeFinite_magnitude_bounds _ _ _ h hz
+
+private theorem not_invalid {f : Format} (r : BitVec 32) (invalid : Bool) (inputs : List (BitVec f.width))
+    (h : chosenNaN r invalid inputs = none) : invalid = false := by
+  unfold chosenNaN at h
+  dsimp only at h
+  split at h
+  · contradiction
+  · split at h
+    · contradiction
+    · exact Bool.eq_false_iff.mpr (by assumption)
+
+private theorem productInf_excluded (p : Precision) (b c : BitVec p.format.width)
+    (bn : (classOf b == .signalingNaN) = false ∧ (classOf b == .quietNaN) = false)
+    (cn : (classOf c == .signalingNaN) = false ∧ (classOf c == .quietNaN) = false)
+    (notProductInf : ¬
+      ((classOf b == .infinity && (classOf c == .normal || classOf c == .denormal || classOf c == .infinity)) ||
+       (classOf c == .infinity && (classOf b == .normal || classOf b == .denormal))) = true)
+    (notInvalid : ¬ ((classOf b == .infinity && classOf c == .zero) ||
+      (classOf c == .infinity && classOf b == .zero)) = true) :
+    (¬ (classOf b == .infinity) = true) ∧ (¬ (classOf c == .infinity) = true) := by
+  have imp : p.format.explicit=false := by cases p <;> rfl
+  have classes (w : BitVec p.format.width) :
+      classOf w ≠ .unsupported ∧ classOf w ≠ .pseudoDenormal := by
+    unfold classOf
+    constructor
+    · intro h
+      have ne := (classify_unsupported _).mp h
+      simp [imp] at ne
+    · exact classify_ne_pseudo_of_implicit _ imp
+  have bv := classes b
+  have cv := classes c
+  cases hb : classOf b <;> cases hc : classOf c <;>
+    simp_all
+
+/-- **Source:** Russinoff §§14.2–14.3, fused multiply-add.
+**Statement:** Every scalar Arm fused instruction returns data and accumulated status.
+**Proof:** An earlier branch handles an infinity, NaN or invalid product. For
+three finite operands the common rounder produces an encoding after the exact fused computation.
+**Formalization:** The result is total even for a quiet NaN addend and a zero times infinity product. -/
+theorem fused_total (p : Precision) (r : BitVec 32) (a b c : BitVec p.format.width) :
+    ∃ result, fused p r a b c = some result := by
+  unfold fused
+  generalize flushInput p r a = aStep
+  rcases aStep with ⟨a',r'⟩
+  dsimp only
+  generalize flushInput p r' b = bStep
+  rcases bStep with ⟨b',r''⟩
+  dsimp only
+  generalize flushInput p r'' c = cStep
+  rcases cStep with ⟨c',r'''⟩
+  dsimp only
+  split
+  · exact ⟨_,rfl⟩
+  · rename_i noneNaN
+    have clean := nan_clear _ _ _ noneNaN
+    have ha := clean a' (by simp)
+    have hb := clean b' (by simp)
+    have hc := clean c' (by simp)
+    have ok := not_invalid _ _ _ noneNaN
+    have np : ¬ ((classOf b' == .infinity && classOf c' == .zero) ||
+        (classOf c' == .infinity && classOf b' == .zero)) = true := by
+      intro yes
+      rw [yes] at ok
+      simp at ok
+    split
+    · exact ⟨_,rfl⟩
+    · rename_i nf
+      split
+      · exact ⟨_,rfl⟩
+      · rename_i ni
+        obtain ⟨bInf,cInf⟩ := productInf_excluded p b' c' hb hc nf np
+        obtain ⟨x,hx⟩ := finite_operand p a' ni ha
+        obtain ⟨y,hy⟩ := finite_operand p b' bInf hb
+        obtain ⟨z,hz⟩ := finite_operand p c' cInf hc
+        rw [hx,hy,hz]
+        exact finish_total _ _ _ _
+
+/-- **Source:** Russinoff §14.3, finite normal result.
+**Statement:** When an exact result and its rounded value are in the normal
+path, that rounded value determines both the data field and inexactness.
+**Proof:** Apply the ordinary branch of the architectural rounder.
+**Formalization:** This form accepts a separately computed rounded value. -/
+theorem finish_normal (p : Precision) (r : BitVec 32) (z : Bool) (x : Rat) (out : Rounded)
+    (nx : x ≠ 0) (low : binaryScale (minNormalExponent p.format) ≤ x.abs)
+    (same : roundPrecision (roundingMode r) p.format.precision x = out)
+    (high : out.value.abs ≤ maxNormal p.format) :
+    finish p r z x = (encodeFinite p.format (decide (x<0)) out.value).map fun fields =>
+      ⟨packFields fields, if out.inexact then r ||| BitVec.ofNat 32 16 else r⟩ := by
+  simp [finish,nx,Rat.not_lt.mpr low,same,Rat.not_lt.mpr high,encode,flags]
 end FormalArithmetic.ISA.Arm

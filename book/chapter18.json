@@ -1,7 +1,7 @@
 {
   "chapter": "18",
   "title": "Multi-precision Radix-8 SRT Division",
-  "subtitle": "In progress · Radix-8 digit pairs, redundant rows, and finite quotient rounding",
+  "subtitle": "Normalized radix-8 feedback and encoded Arm instruction results (§§18.1–18.4)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/Radix8.lean",
@@ -22,6 +22,22 @@
     {
       "path": "FormalArithmetic/Datapath/Radix8Output.lean",
       "title": "Stored quotient words, exactness, and rounding"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/DivisionNormalize.lean",
+      "title": "Unpacking and normalizing floating-point operands"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/DivisionResult.lean",
+      "title": "Port rounding and the power-of-two shortcut"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/DivisionFinish.lean",
+      "title": "Single rounding on the destination grid"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/DivisionInstruction.lean",
+      "title": "Encoded division with architectural exceptions"
     }
   ]
 }
