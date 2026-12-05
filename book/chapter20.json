@@ -1,0 +1,11 @@
+{
+  "chapter": "20",
+  "title": "Multi-precision Radix-4 SRT Square Root",
+  "subtitle": "In progress · Normalize the radicand, select two radix-four digits per iterative clock, and bound the rounded result (§§20.1–20.3)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Datapath/SquareRoot.lean",
+      "title": "Radix-four square-root datapath and clock observations"
+    }
+  ]
+}

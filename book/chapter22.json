@@ -1,0 +1,15 @@
+{
+  "chapter": "22",
+  "title": "Fused Multiply-Add of a Graphics Processor",
+  "subtitle": "In progress · Significand multiplication, rescaling and graphics FMA (§§22.1–22.5)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsFMA.lean",
+      "title": "Graphics product, compensated rescaling and final rounding"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsInput.lean",
+      "title": "Encoded inputs and signed scale controls"
+    }
+  ]
+}

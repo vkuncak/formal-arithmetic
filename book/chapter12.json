@@ -1,0 +1,11 @@
+{
+  "chapter": "12",
+  "title": "SSE Floating-Point Instructions",
+  "subtitle": "In progress · MXCSR controls, scalar arithmetic and packed exception priority (§§12.1–12.5)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/ISA/SSE.lean",
+      "title": "SSE operand policy, rounding, and packed writeback"
+    }
+  ]
+}

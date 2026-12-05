@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 192" role="img" aria-labelledby="title description">
+  <title id="title">Two radix-8 digits in one iterative clock</title>
+  <desc id="description">After setup, the stored digit count is one. From a stored remainder and quotient after digit j, two data-dependent digit transforms produce the values after digit j plus two at the next edge.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#365c4c"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="678" height="190" rx="12" fill="#fafbf9" stroke="#d0d9d3"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#20352d">
+    <text x="340" y="30" font-size="16" font-weight="600">One iterative clock of the radix-8 divider</text>
+    <text x="340" y="174" font-size="13">Setup produces digit 1. After c iterative clocks, j = 1 + 2c.</text>
+    <g font-size="14">
+      <rect x="16" y="69" width="126" height="58" rx="6" fill="#dbe9e2" stroke="#365c4c"/>
+      <text x="79" y="94">Old registers</text><text x="79" y="113">after digit j</text>
+      <rect x="175" y="69" width="142" height="58" rx="6" fill="#fff" stroke="#365c4c"/>
+      <text x="246" y="94">First digit</text><text x="246" y="113">estimate and update</text>
+      <rect x="363" y="69" width="142" height="58" rx="6" fill="#fff" stroke="#365c4c"/>
+      <text x="434" y="94">Second digit</text><text x="434" y="113">estimate and update</text>
+      <rect x="538" y="69" width="126" height="58" rx="6" fill="#dbe9e2" stroke="#365c4c"/>
+      <text x="601" y="94">New registers</text><text x="601" y="113">after digit j + 2</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#365c4c" stroke-width="1.5" marker-end="url(#arrow)">
+    <path d="M142 98H174"/>
+    <path d="M317 98H362"/>
+    <path d="M505 98H537"/>
+  </g>
+</svg>

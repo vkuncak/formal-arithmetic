@@ -1,7 +1,7 @@
 {
   "chapter": "15",
   "title": "The RAC Modeling Language",
-  "subtitle": "In progress · Typed words and explicit clocks (§§15.1–15.6)",
+  "subtitle": "Typed wires, finite words and explicit clocks (§§15.1–15.6)",
   "modules": [
     {
       "path": "FormalArithmetic/Model/Language.lean",
@@ -14,6 +14,14 @@
     {
       "path": "FormalArithmetic/Model/Trace.lean",
       "title": "Registers, traces and observations"
+    },
+    {
+      "path": "FormalArithmetic/Model/DigitSchedule.lean",
+      "title": "Grouping digit steps between clock edges"
+    },
+    {
+      "path": "FormalArithmetic/Model/Radix4.lean",
+      "title": "A lowered radix-4 digit and its finite-width invariant"
     }
   ]
 }

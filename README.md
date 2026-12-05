@@ -6,7 +6,7 @@ Work on Chapters 12–22 starts with Chapter 15’s modeling language. Describe 
 
 ## Verify and read
 
-Open [`book/html/index.html`](book/html/index.html) in a browser from your checkout to read the committed checkpoint offline. The index links to all eleven chapters, worked examples, and audited correctness proofs.
+Open [`book/html/index.html`](book/html/index.html) in a browser from your checkout to read the committed checkpoint offline. The index tracks all 22 chapters and links to the available worked examples and audited correctness proofs.
 
 From the repository root, with Elan and Python 3.10 or later available, run
 

@@ -21,6 +21,8 @@ private def tinyExplicit : Format := ⟨true, 2, 2, by decide, by decide⟩
 #guard decide (classify (unpackFields (f := extendedFormat) 0x00008000000000000000) = .pseudoDenormal)
 #guard decide (classify (unpackFields (f := extendedFormat) 0x7fff0000000000000001) = .unsupported)
 #guard decide (classify (unpackFields (f := extendedFormat) (indefiniteNaN extendedFormat)) = .quietNaN)
+#guard indefiniteNaN singleFormat == 0x7fc00000
+#guard indefiniteNaN extendedFormat == 0x7fffc000000000000000
 #guard (encodeFinite halfFormat false (-2)).map packFields == some 0xc000
 #guard (encodeFinite halfFormat false ((2 : Rat) ^ (-24 : Int))).map packFields == some 0x0001
 #guard (encodeFinite halfFormat false (1 / 3)).isNone

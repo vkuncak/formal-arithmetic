@@ -262,7 +262,7 @@ reads them back in <code><a href="Chapter05.html#decl-FormalArithmetic.Float.unp
 
 </code></pre></div></details><article class="declaration" id="decl-FormalArithmetic.Word.intSlice" tabindex="-1"><h4 class="declaration-heading"><span class="decl-kind">def</span><a class="decl-name" href="#decl-FormalArithmetic.Word.intSlice">FormalArithmetic.Word.intSlice</a></h4><details class="declaration-notes" id="decl-FormalArithmetic.Word.intSlice-notes"><summary>Source and proof notes</summary><div class="metadata-body"><p><strong>Source:</strong> Russinoff, Chapter 2, §2.1, Definition 2.2 and Lemma 2.8.
 </p>
-<p><strong>Definition:</strong> Take the next <code>len</code> bits of an integer starting at bit <code>start</code>.
+<p><strong>Definition:</strong> Take the next <code>len</code> bits of an integer starting at bit <code><a href="Chapter19.html#decl-FormalArithmetic.Datapath.IntegerDivision.start">start</a></code>.
 </p>
 <p><strong>Rationale:</strong> Shift the desired bits to the low end before retaining them.
 </p>
@@ -287,7 +287,7 @@ implements floor even when the input is negative.</p></div></details><details cl
 </code></pre></div></details></article><article class="declaration" id="decl-FormalArithmetic.Word.intSlice_toNat_book" tabindex="-1"><h4 class="declaration-heading"><span class="decl-kind">theorem</span><a class="decl-name" href="#decl-FormalArithmetic.Word.intSlice_toNat_book">FormalArithmetic.Word.intSlice_toNat_book</a></h4><details class="declaration-notes" id="decl-FormalArithmetic.Word.intSlice_toNat_book-notes"><summary>Source and proof notes</summary><div class="metadata-body"><p><strong>Source:</strong> Russinoff, Chapter 2, Definition 2.2.
 </p>
 <p><strong>Statement:</strong> Reducing to the low <code>start + len</code> bits and then dropping the
-low <code>start</code> bits computes the same slice.
+low <code><a href="Chapter19.html#decl-FormalArithmetic.Datapath.IntegerDivision.start">start</a></code> bits computes the same slice.
 </p>
 <p><strong>Proof:</strong> Divide the equation defining the longer remainder by the
 starting-place weight. Both divisions have that factor in their denominator.

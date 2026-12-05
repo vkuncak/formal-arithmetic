@@ -1,0 +1,15 @@
+{
+  "chapter": "17",
+  "title": "Double-Precision Addition and Fused Multiply-Add",
+  "subtitle": "In progress · Alignment, cancellation, leading-zero anticipation and one final rounding (§§17.1–17.7)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Datapath/Add64.lean",
+      "title": "Alignment and the encoded FADD and fused wrappers"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/Normalize64.lean",
+      "title": "108-bit near-path difference and normalization"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "chapter": "13",
+  "title": "x87 Instructions",
+  "subtitle": "In progress · Extended-register arithmetic and x87 exception response (§§13.1–13.5)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/ISA/X87.lean",
+      "title": "Precision control, extended results, and deferred exceptions"
+    }
+  ]
+}

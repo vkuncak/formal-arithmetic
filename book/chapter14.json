@@ -1,0 +1,11 @@
+{
+  "chapter": "14",
+  "title": "Arm Floating-Point Instructions",
+  "subtitle": "In progress · AArch32 result and status specifications (§§14.1–14.3)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/ISA/Arm.lean",
+      "title": "AArch32 operand policy, rounding, and status flags"
+    }
+  ]
+}
