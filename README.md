@@ -1,6 +1,6 @@
 # Formal Arithmetic
 
-An executable Lean 4 companion to the arithmetic algorithms in Chapters 1–11 of David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design*, second edition. The Lean package uses the pinned toolchain and bundled libraries. [Monograph](https://doi.org/10.1007/978-3-030-87181-9) · [Formalization plan](docs/formalization-plan.md)
+An executable Lean 4 companion to the arithmetic algorithms in Chapters 1–11 of David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design*, second edition. The Lean package uses the pinned toolchain and bundled libraries. [Monograph](https://doi.org/10.1007/978-3-030-87181-9) · [Chapters 1–11 plan](docs/formalization-plan.md) · [Sequential circuit plan for Chapters 12–22](docs/sequential-circuit-plan.md)
 
 ## Verify and read
 
