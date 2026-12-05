@@ -4,21 +4,23 @@ import FormalArithmetic.ISA.Arm
 /-!
 # A double-precision significand product
 
-A binary64 significand is represented by its 52 stored bits and a leading
-bit which is one for a normal operand. Section 16.2 recodes the stored
-multiplier using radix-4 Booth digits. Rather than change the digit decoder
-to account for the leading bits, add cross terms at the compressor inputs.
+Two binary64 encodings of 1 have zero fraction fields. A multiplier that
+used just the stored fractions would compute zero for $1\times1$. Each
+normal operand has an implicit leading one, while subnormal operands have
+a zero in that position. Section 16.2 accounts for both cases inside the
+compressor tree, allowing the same Booth recoder to handle the stored bits.
 
-Write the significands as $a + A2^{52}$ and $b + B2^{52}$ where $A,B$ are
-flags. The four terms to combine are $ab$, $A b2^{52}$, $B a2^{52}$, and
-$AB2^{104}$. For example, two zero stored fractions with normal flags give
-$2^{104}$, the coefficient for the product of two unit significands. The
-unrounded result retains all 106 bits and can be forwarded to an adder
-before any rounding occurs.
+Write the integer coefficients as $a+A2^{52}$ and $b+B2^{52}$, where $a,b$
+are the stored fractions and $A,B$ are the leading-bit flags. Distributing
+the product gives $ab$, $Ab2^{52}$, $Ba2^{52}$ and $AB2^{104}$. In the
+example of two ones, only the last term survives. Its coefficient $2^{104}$
+has the combined weight $2^{-104}$ and represents exactly 1.
 
-The Chapter 9 Booth network supplies the stored-fraction product. This
-model groups the leading-bit corrections as a separate compressor input
-array. The source's shared compressor tree exploits the same identity.
+The Chapter 9 Booth network supplies the stored-fraction product. The
+model first proves the four-term identity with separate correction inputs,
+then checks the circuit that adds the implicit-bit rows in a shared tree.
+Keeping the full 106-bit product gives a fused adder access to low bits
+that a standalone binary64 multiplication could round away.
 -/
 
 set_option autoImplicit false

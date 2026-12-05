@@ -3,11 +3,12 @@ import FormalArithmetic.Add.TrailingZero
 /-!
 # Anticipating a leading one with known operand order
 
-To form the subtraction after complementing the smaller operand, the
-carry-free predictor compares the propagate word with the shifted kill
-word. Let $A$ be the complement of propagate and $2K$ the shifted kill
-word. When the sum has passed the carry threshold, the low sum with
-carry-in one is $D=A-2K$ and with carry-in zero is $D-1$.
+Suppose a subtractor already knows which operand is larger. It can
+predict the normalization shift while the adder forms the difference.
+The adder receives the larger operand and the complement of the
+smaller. When their sum reaches the carry threshold, set $A$ to the
+complement of the propagate word and $2K$ to the shifted kill word.
+The low sum is $D=A-2K$ with carry-in one and $D-1$ with carry-in zero.
 
 The prediction is $A$ XOR $2K$. Its leading set bit identifies the
 first different bit. At that column the larger word $A$ has a one. Both

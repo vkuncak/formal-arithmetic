@@ -4,33 +4,34 @@ import FormalArithmetic.SRT.Division
 /-!
 # One fixed-point radix-4 division digit
 
-This is the combinational digit update of prescaled division from Chapter 10,
-§10.2 and Fig. 10.2.
-The prescaler supplies the divisor `d` and the initial residual `x/4` in binary
-fixed point. If the dividend arrives as a fixed-point word, supply two extra
-fractional bits when representing `x/4` to keep the division exact. The initial
-quotient prefix is zero.
+Chapter 10's prescaled divider chooses a digit by inspecting a bounded
+residual. On an actual bus the residual is a signed integer with an implied
+binary point. Does the word calculation make the same decision as the
+rational recurrence, especially just below zero? The circuit of §10.2
+and Figure 10.2 answers that question one digit at a time. Its inputs are
+the prescaled divisor `d`, the initial residual `x/4` and a zero quotient
+prefix. Allow two extra fractional bits to represent `x/4` exactly if
+the dividend `x` arrives as a fixed-point word.
 
-The residual word holds an integer `S` with `F = extra + 5` fractional
-bits. Interpreting `S` as a signed word gives the current residual `R = S/2^F`.
-To choose a digit the circuit needs `floor(32*R)`. Because the binary point is
-fixed, an arithmetic right shift by `extra` positions gives this floor,
-including when the residual is negative. Comparing with the four signed
-thresholds `−12, −3, 4, 13` selects a digit `k` between `−2` and `2`.
+The residual word holds the integer $S$ with $F=\mathit{extra}+5$
+fractional bits, so $R=S/2^F$. The selector needs $\lfloor 32R\rfloor$.
+An arithmetic right shift by `extra` positions sign-extends the word
+and gives this floor even for negative residuals. Four signed thresholds
+$-12,-3,4,13$ distinguish the five possible digits $-2$ through $2$.
 
-`digitStep` produces `S′ = 4*S − k*D` and `P′ = 4*P + k` from the old
-words, where `D` is the scaled divisor and `P` the signed integer prefix.
-After `j` digits, multiply `P` by its current place `4*(1/4)^j` to read the
-quotient approximation. The residual accounts for the difference between
-that approximation and the exact quotient. For `x = 7/8` and `d = 1`, the
-first three digits are `1, −1, 2`, leaving residuals `−1/8, 1/2, 0` and
-prefixes `1, 3, 14`. The last prefix has place `1/16` and represents `7/8`.
+A negative digit can correct an earlier choice without rewriting the
+quotient so far. Starting with $x=7/8$ and $d=1$, the first three digits
+are $1,-1,2$. They leave signed integer prefixes $1,3,14$ and residuals
+$-1/8,1/2,0$. After digit $j$ the prefix has place value $4(1/4)^j$.
+At digit three, $14/16$ is the exact quotient. In the circuit,
+`digitStep` updates the scaled residual to $4S-kD$ and the prefix to
+$4P+k$, where $k$ is the selected digit and $D$ is the scaled divisor.
 
-`digitStep_refines` proves that valid input words for digit index `j` become
-valid output words for `j + 1`. The requested digit limit sizes the words.
-An illustrative proof harness applies one digit transformation per clock.
-`observe_represents` checks the exact dividend identity after any supported
-number of digits, and `observe_bounds` encloses the exact quotient.
+`digitStep_refines` proves that one word update preserves the rational
+meaning of the residual and prefix at the next digit index. The requested
+digit limit determines their word widths. A one-digit-per-edge proof
+harness uses `observe_represents` for the exact dividend identity and
+`observe_bounds` for bounds on the quotient at every supported index.
 -/
 
 namespace FormalArithmetic.Model.Radix4

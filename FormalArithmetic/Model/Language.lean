@@ -3,16 +3,31 @@ import Std
 /-!
 # Expressions and shared word wires
 
-A hardware expression has a fixed result type. The type of a wire records
-whether it carries a flag or a word of a given width. A word has a single bit
-pattern, and the selected operation determines whether to interpret it as
-signed or unsigned. Arithmetic and shifts retain their result width. Widen
-the inputs before an operation when the full result is needed.
+Consider adding `1111` and `0001` on a four-bit bus. The four output bits
+are zero. To keep the carry in the result, the designer can widen both
+unsigned operands to five bits *before* adding. Widening the zero result
+afterward loses that information. In this embedded language the width is
+part of the type of each expression, so the two choices build different
+circuits. A word has one bit pattern. Each operation specifies whether to
+read it as signed or unsigned.
 
-The expression tree has scoped local bindings. Lowering replaces each
-binding with a wire that later uses can share. A lowered node refers to
-existing wires only. This gives an acyclic combinational graph that can
-serve as the next-state or observation logic of a register machine.
+A source expression also says which intermediate values can share hardware.
+Suppose a local binding computes a sum used twice in the body. Lowering
+the expression builds one addition node and connects its output to both
+uses. Every node reads already available wires, giving an acyclic graph of
+word operations. `FormalArithmetic.Model.Expr.lower_correct` says that
+evaluating the graph gives the value of the source expression for every
+input assignment. The same combinational logic can drive an output port or
+a register's next value.
+
+Russinoff explains how a C-like model with explicit word widths mediates
+between a circuit description and a mathematical proof. The Lean language
+here gives expressions, wires and clock edges their meanings directly.
+For the hardware vocabulary, the register-transfer-level overview illustrates
+where combinational logic sits between registers.
+[Formal Verification of Arithmetic RTL](https://doi.org/10.4204/EPTCS.327.1) ·
+[Open text](https://arxiv.org/abs/2009.13761) ·
+[Register-transfer level](https://en.wikipedia.org/wiki/Register-transfer_level)
 -/
 
 namespace FormalArithmetic.Model

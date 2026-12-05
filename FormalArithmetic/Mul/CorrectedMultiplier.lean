@@ -5,11 +5,12 @@ import FormalArithmetic.Mul.PartialProducts
 /-!
 # Compressing the corrected arrays
 
-The corrected array stores its rows as natural numbers so their aligned
-fields can be inspected without truncation. In the circuit each row is
-limited to the same output width. The compressor preserves the total
-modulo this width, letting the row identities give the value of the
-actual output of the tree.
+Where does the excess power of two in the corrected row sum go? Every
+circuit row has the output width, so a whole period vanishes when the
+low product bits are retained. Keeping the rows as natural numbers in
+the proof makes their aligned fields visible. The compressor then
+preserves their sum modulo the output width, connecting the row
+identities to the wires at the output of the tree.
 
 ## Trace the corrected carry-save product
 

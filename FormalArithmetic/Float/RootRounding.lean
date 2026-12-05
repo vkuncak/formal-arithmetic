@@ -4,12 +4,12 @@ import FormalArithmetic.Float.PrecisionRounding
 /-!
 # Rounding a root inside rational bounds
 
-At a fixed grid step, all choices of rounding direction are determined
-by comparisons to grid points and midpoints. The odd root preserves
-these comparisons when it carries at least two more bits than the final
-precision. A lower bound whose square fits cannot cross one of those
-cut points upward; an upper bound whose square covers the input cannot
-cross one downward.
+A small error can change the rounded result if it moves the root across
+a grid point or a midpoint. Two extra bits let the odd root preserve the
+comparisons at all these boundaries. This turns a pair of rational
+bounds into a test for correct rounding. If their squares enclose the
+radicand and both bounds round to the same result, the bracket determines
+the answer.
 
 ## What the final rounding stage needs from the root circuit
 

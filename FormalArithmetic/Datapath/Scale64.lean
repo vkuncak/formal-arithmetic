@@ -213,12 +213,13 @@ theorem cut_clamp (coefficient : BitVec 53) (distance : Nat) :
 /-!
 ## Saturating the exponent control
 
-The two extreme controls use representative shifts $-4096$ and $4096$.
-The representation bounds of a nonzero binary64 input ensure that the
-representatives take the same rounding branches as the original exponent.
-An extreme negative shift discards every magnitude bit and retains sticky.
-An extreme positive shift always overflows. The sign and rounding mode
-still select the final word and the architecture's status flags.
+How many bits of a signed 64-bit scale can affect the answer? The input
+format itself limits the useful range. A nonzero binary64 value shifted by
+$4096$ already overflows, and one shifted by $-4096$ has lost every
+magnitude bit on the result grid. Larger shifts in the same direction
+take the same rounding paths. The extreme controls therefore use these two
+representatives. The sign, rounding mode and, on the tiny path, the sticky
+bit still distinguish the final words and status flags.
 -/
 
 /-- **Source:** Russinoff §§16.3 and 16.5, ordinary and extreme scale paths.

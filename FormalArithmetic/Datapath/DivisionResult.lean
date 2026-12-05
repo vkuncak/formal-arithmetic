@@ -3,12 +3,13 @@ import FormalArithmetic.Datapath.DivisionNormalize
 /-!
 # Quotient alignment, underflow, and the power-of-two shortcut
 
-The radix-8 residual kernel emits six binary places per iterative clock.
-For ordinary normal rounding, discard the places beyond the guard bit.
-For a tiny result, discard one more place for each exponent below the
-smallest normal. This uses the same stored quotient and sticky output
-through the normal/subnormal boundary. Rounding the unrestricted
-normal result first would lose information in the subnormal case.
+Which bit of a quotient is its guard bit? The divider emits six binary
+places per iterative clock, but their weights depend on the operand
+exponents. Once the quotient is tiny, the representable spacing remains
+fixed while the quotient's leading bit moves toward zero. Each exponent
+step below the smallest normal moves one more computed bit into the
+discarded tail. Selecting the destination grid before rounding preserves
+which side of its midpoint the exact quotient falls on.
 
 A divisor whose normalized significand is one has port value $2^{66}$.
 The exact quotient significand then equals the dividend port in units

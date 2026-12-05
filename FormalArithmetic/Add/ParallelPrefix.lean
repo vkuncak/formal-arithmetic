@@ -3,9 +3,12 @@ import FormalArithmetic.Add.Lookahead
 /-!
 # Parallel prefix networks
 
-Each network computes the carry pair for the prefix ending at every column.
-They differ in which adjacent blocks they join at each stage. The carry-in
-and output sum use the same rules for every network.
+For the most significant sum bit, the carry may depend on every lower
+column. A ripple chain visits them in order. A parallel-prefix network
+combines summaries of adjacent intervals in a tree and reuses the
+summaries to obtain *every* prefix carry. The diagrams below compute
+the same addition. Trace where an interval is first available and how
+many other columns use it to see what distinguishes the four layouts.
 
 ## How to read the diagrams
 
@@ -39,6 +42,12 @@ computes the input pairs and uses the final carry wires to form the
 sum. A join can at most double the maximum span available from the
 previous level, so the prefix covering $2^d$ columns needs at least
 $d$ levels. The examples below show the design choices at that scale.
+
+Brent and Kung explain why a chip designer might choose extra levels
+of prefix logic to obtain a regular layout with fewer connections.
+Brent’s copy includes a correction to the original Figure 5.
+[A Regular Layout for Parallel Adders](https://doi.org/10.1109/TC.1982.1675982) ·
+[Open paper and figure correction](https://maths-people.anu.edu.au/brent/pub/pub060.html)
 -/
 
 namespace FormalArithmetic.Add

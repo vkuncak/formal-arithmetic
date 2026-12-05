@@ -3,12 +3,15 @@ import FormalArithmetic.SRT.Selection
 /-!
 # The two minimally redundant division tables
 
-The radix-4 selector uses four thresholds on an eighth-unit grid after prescaling
-the divisor. Radix 8 uses a finer grid and a divisor-dependent row. Reading the row
-twice for adjacent bins, with four corrected cells, implements the compact table in
-Figure 10.3. Each table proof checks both endpoints of every bin using integer or
-rational arithmetic reduced by the Lean kernel. The endpoint lemma then applies
-to all divisors inside the bin and all admissible estimates.
+A single bad comparison threshold can send the remainder outside its
+permitted range. Checking the table means checking intervals of
+divisors, since many different operands address the same entry.
+After prescaling, radix 4 needs four thresholds on an eighth-unit
+grid. Radix 8 uses a finer grid and a divisor-dependent row. Pairs
+of adjacent bins share rows, with four corrected cells as in Figure
+10.3. The finite proofs check the endpoints of each bin. The endpoint
+lemma extends those checks to every interior divisor and admissible
+estimate.
 
 ## One shared row or one row per divisor range
 

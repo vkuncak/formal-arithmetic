@@ -5,9 +5,12 @@ import FormalArithmetic.Float.WordRounding
 /-!
 # Bounded significand alignment for binary64 addition
 
-Chapter 17 aligns unsigned magnitudes and remembers the sign of the larger
-magnitude when the operands have opposite signs. The inputs here are the
-prepared magnitudes and the distance between their effective exponents.
+The exponent gap tells the adder what it can afford to discard. Close,
+opposite-sign operands may expose almost any low bit by cancellation.
+Widely separated operands can cancel only a few leading bits, yet a
+discarded fraction can still change a borrow. Start with prepared
+magnitudes, the sign of the larger one and the distance between their
+effective exponents.
 Each 106-bit significand has a zero appended at its low end. This zero makes
 shifts by zero or one exact on the near subtraction path.
 

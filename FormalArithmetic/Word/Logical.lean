@@ -4,10 +4,12 @@ import Init.Omega
 /-!
 # Logical operations on a word
 
-AND sets a bit when both input bits are set. Inclusive OR sets it when
-either input bit is set. Exclusive OR sets it when exactly one is set.
-This lets us apply these operations to a field before or after extracting
-it. The result is the same bit by bit.
+A mask lets you clear a field of a register while preserving its
+neighbors. This works because the output at position $i$ depends only
+on the inputs at $i$. AND keeps the positions selected by a mask, OR
+can force them to one, and XOR can toggle them. The same independence
+explains why a proof about a single gate applies to every width.
+[Bitwise operation on Wikipedia](https://en.wikipedia.org/wiki/Bitwise_operation)
 
 ## Gate a field or form a carry pair
 
@@ -22,9 +24,9 @@ and `1100`, it computes the following outputs.
 | OR | `1110` | Set any position indicated by the second word. |
 | XOR | `0110` | Detect differing positions or flip under a mask. |
 
-In `and_bits`, `or_bits`, and `xor_bits` the bit equation is the
-first result, and the field equation is the second. Together they let
-one reason about a whole bus or just its active slice. For an
+When a circuit reads only a field, its proof can ignore the other
+wires. In `and_bits`, `or_bits`, and `xor_bits` the first equation
+describes one wire and the second describes any slice. For an
 addition column, AND says whether two ones already generate a carry.
 XOR says whether exactly one one is present and an incoming carry
 will propagate. Chapter 8 packages those two signals in
@@ -165,6 +167,12 @@ are negative and the leading ones cancel. In a four-bit register
 these give `1000` and `0111`. The width-general proofs
 `ofInt_and`, `ofInt_or`, and `ofInt_xor` give the same correspondence
 at every width, matching the low-word law of Lemma 3.4(a).
+
+For another view of the link between bits and integers, Shi and
+colleagues work out the two interpretations of a word in §§4–5 of
+their paper on CoqQFBV. Their example of subtraction shows how a
+circuit built from one-bit subtractors can satisfy an integer
+specification. [CoqQFBV, open paper](https://doi.org/10.1007/978-3-030-81688-9_7)
 -/
 
 /-- **Source:** Russinoff, Chapter 3, Definition 3.1(a).

@@ -8,12 +8,13 @@ open FormalArithmetic.Float
 /-!
 # Accuracy of the rounded reciprocal seed
 
-The integer certificates cover every pair of a table index and a low
-16-bit offset. Every normalized 24-bit denominator has one such pair.
-Its exact polynomial lies strictly inside the binade from $1/2$ to $1$,
-so nearest-even uses spacing $2^{-24}$ and changes it by at most $2^{-25}$.
-The error margin in the integer certificate allows for that last
-rounding step.
+The table has to deliver its promised accuracy *after* the polynomial
+has been rounded to a machine word. For each normalized 24-bit
+denominator, the index and its low 16-bit offset select an integer
+certificate. That certificate puts the exact polynomial strictly
+between $1/2$ and $1$. Here nearest-even uses spacing $2^{-24}$ and
+changes the value by at most $2^{-25}$. The certificate reserves this
+much error before rounding.
 
 For example, the table begins a little below 1 at denominator 1.
 That exact polynomial is within half a step of 1 and the rounded seed

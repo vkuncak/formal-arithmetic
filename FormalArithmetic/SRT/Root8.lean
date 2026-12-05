@@ -3,12 +3,13 @@ import FormalArithmetic.SRT.RootSelection
 /-!
 # The minimally redundant radix-8 root table
 
-A root digit is in $[-4,4]$. The first iteration uses the fixed row of Figure 10.5.
-The next iteration selects one of five rows. From the third iteration onward the
-sixty-fourth-grid index of the partial root after *two* iterations determines
-the row, with a separate endpoint row for $Q_2=1$. Subsequent changes in the low
-digits of the root leave the row unchanged. The finite checks below operate on
-integers in units of $1/128$, double the numerators in Figures 10.5–10.7.
+Choosing one of nine digits at a time gains three binary places per
+step. The selector must also cope with the changing partial root.
+Radix 8 uses a fixed row first and chooses from five rows at the next
+step. Thereafter the partial root $Q_2$ after two digits fixes the
+sixty-fourth-grid row, including a separate row for $Q_2=1$. Later low
+digits leave that row unchanged. The checks below use integer units
+of $1/128$, double the numerators printed in Figures 10.5–10.7.
 
 ## Follow a nonsquare input into the fixed table
 

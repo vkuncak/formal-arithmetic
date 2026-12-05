@@ -3,10 +3,14 @@ import FormalArithmetic.SRT.Selection
 /-!
 # Comparing square-root digits
 
-The edge for $z=k\pm\rho$ is $2zQ+z^2u/r$, where $u$ is the current place.
-An estimated shifted remainder above a scaled threshold chooses its higher digit.
-A failed comparison chooses a lower digit. Different error allowances for these
-directions capture the book's approximate adders and the exact initial comparison.
+For division the cost of changing the quotient by one digit depends
+on a fixed divisor. For square root the same change has a different
+effect at each partial root $Q$, since the quantity being approximated
+is squared. At current place $u$, the edge for $z=k\pm\rho$ is
+$2zQ+z^2u/r$. The selector compares an estimate of the shifted
+remainder with a scaled threshold. Separate allowances for passing
+and failing a comparison cover both approximate adders and the
+exact initial comparison.
 
 ## How a candidate digit changes the square
 

@@ -3,11 +3,14 @@ import FormalArithmetic.Datapath.ScheduledAdd64
 /-!
 # Admitting binary64 words to the near and far adder
 
-Chapter 17 first puts the operand with the larger absolute value on the
-unshifted port. Its exponent sets the scale of both inputs. Compare effective
-exponents first, then significands if the exponents tie. Exponent fields zero
-and one share the same scale: comparing the stored significands breaks this
-tie even at the normal/subnormal boundary.
+The adder needs to know which operand may be shifted right without
+changing the sign of a difference. Consider the largest subnormal and
+the smallest normal. Their exponent fields differ by one, yet the low
+significand bits of both have the same weight. Restoring the normal's
+leading one makes it clear which magnitude is larger. Chapter 17
+generalizes this comparison by ordering the effective exponents first,
+then comparing significands in case of a tie. The larger magnitude
+remains on the unshifted port.
 
 The internal significands are 106 bits wide so that the finite multiplier can
 supply more than binary64 precision. A plain binary64 operand restores its

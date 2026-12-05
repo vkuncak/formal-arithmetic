@@ -5,7 +5,9 @@ import FormalArithmetic.Add.Ripple
 /-!
 # Cancellation anticipation and normalization in double precision
 
-Chapter 17 aligns the magnitudes before subtracting them. On the exact
+A difference of one between two 107-bit integers may require a long
+normalizing shift. Its length depends on the position of the first surviving
+one, which ordinarily becomes known only after subtraction. On the exact
 near path, the larger and smaller aligned magnitudes fit in 107 bits of
 the 108-bit addition datapath. Subtract by complementing the smaller
 word and inserting a carry-in of one. The low 108 bits are the difference.

@@ -5,12 +5,15 @@ import FormalArithmetic.Div.RoundPrecisionExact
 /-!
 # The single-precision division schedule
 
-For normalized 24-bit inputs, the reciprocal table leaves a relative error smaller
-than $2^{-23}$. One reciprocal refinement supplies the multiplier for two quotient
-corrections. For most denominators, rounding the reciprocal still leaves error
-strictly below $2^{-24}$. The seven significands immediately below two are checked
-individually. A faithful preliminary quotient then meets Markstein's exact-residual
-criterion, giving the requested final rounding on all normalized inputs.
+The 24-bit divider needs two approximations at the last step.
+Its preliminary quotient must be close enough for exact subtraction,
+and its reciprocal must be accurate enough to round the correction.
+The table starts with relative reciprocal error below $2^{-23}$. One
+reciprocal refinement supplies the multiplier for two quotient
+corrections. For most denominators the rounded reciprocal error is
+strictly below $2^{-24}$ by a common bound. Seven significands just
+below two require individual checks. The two paths then meet
+Markstein’s conditions on all normalized 24-bit inputs.
 
 ## Read the 24-bit schedule from its two paths
 

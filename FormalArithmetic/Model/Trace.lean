@@ -5,22 +5,24 @@ set_option autoImplicit false
 /-!
 # Registers and clock edges
 
-A register stores a word or a bit across clock edges. Its next-state driver
-reads the current register values and the inputs sampled for that edge.
-Every register captures its new value at the same edge. The order in which
-the drivers are listed has no effect on the values the drivers read.
+The easiest way to distinguish a wire from a register is to ask when its
+value is visible. In a two-register swap, each register must sample the old
+value of the other. Both new values appear together after the clock edge.
+This is why listing one next-state driver first gives it no priority over
+another. Each driver sees the same old registers and the inputs sampled for
+that edge.
 
-At time zero the registers contain their initial values. Input sample $t$
-drives the transition from state $t$ to state $t+1$. An observation reads
-the registers at a state, including state zero. This lets a proof state
-what a registered approximation means at any edge, even before a transaction
-is complete. An enable can be represented by a multiplexer whose other
-input reads the old value of the destination register.
+A trace makes this timing available to a proof. State zero contains the
+initial register values. Input sample $t$ drives the transition from state
+$t$ to $t+1$. An observation reads the registers at a chosen state, even
+when only a few digits of a quotient have been computed. An enable fits
+the same description. A multiplexer selects either the new value or the
+old value to feed back into the register.
 
-The syntax of a clocked block combines typed expressions with a list of
-next-state drivers. Each driver lowers to a combinational graph whose input
-ports read sampled inputs or register outputs. A cycle in the dataflow passes
-through a register, so a combinational graph always has a finite evaluation.
+A clocked block combines a list of next-state drivers with output
+expressions. Each lowers to a finite combinational graph over inputs and
+register outputs. A register breaks a feedback path at the clock edge,
+allowing evaluation of one state transition from the previous one.
 -/
 
 namespace FormalArithmetic.Model

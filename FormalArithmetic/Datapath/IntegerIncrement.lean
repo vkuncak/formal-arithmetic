@@ -3,7 +3,9 @@ import FormalArithmetic.Datapath.IntegerPorts
 /-!
 # The incremented quotient candidate and the final signed selection
 
-The final paired clock needs three adjacent quotient candidates. The ordinary
+A carry out of the last retained digit could otherwise ripple through
+the entire quotient just as the divider is ready to retire. The final
+paired clock prepares three adjacent quotient candidates. The ordinary
 and decremented candidates already come from on-the-fly digit append. To add
 one *retained* unit before discarding $K$ low bits, the incremented candidate
 adds $2^K$ in the low two radix-8 digits. Their signed sum is between $-35$

@@ -3,20 +3,34 @@ import Std
 /-!
 # Variable-latency integer division
 
-The integer interface in Russinoff §§19.1–19.4 accepts two 64-bit
-ports. In 32-bit mode it reads the *upper* half of each port. A negative
-quotient truncates toward zero. Encoding the result modulo the output
-width also covers division of the most negative signed integer by $-1$.
+Computing $100/7$ as an integer requires only enough digits to distinguish
+14 from 15. Shifting both magnitudes left by the same number of places moves
+their leading ones without changing the quotient, provided both still fit. This divider
+uses the positions of the operands’ leading ones to decide how many digits
+to generate. Matthews and colleagues measure a related tradeoff in an FPGA
+processor. Their variable-latency dividers exploit the distribution of
+operands, and their benchmarks measure how often shorter divisions speed
+up a whole program.
+[Quick-Div: Rethinking Integer Divider Design for FPGA-based Soft-processors](https://doi.org/10.1145/3502492)
+([open manuscript](https://zhenman.github.io/files/J7-TRETS2022-Quick-Div.pdf)).
+
+Which integer is returned also depends on the sign. The signed instruction
+gives $-100/7=-14$ after truncation toward zero. Dividing the most negative
+signed integer by $-1$ gives a positive integer too large to represent,
+so the output wraps to the same most-negative word. In Russinoff
+§§19.1–19.4 both ports are 64 bits wide. In 32-bit mode the instruction
+reads the *upper* half of each input port.
+[Two’s-complement range](https://en.wikipedia.org/wiki/Two%27s_complement).
 
 For magnitudes $a,b$, the difference $h$ of their leading exponents
-determines the work: normalize the divisor to $D=2^h b$, select a first
+determines the work. Normalize the divisor to $D=2^h b$, select a first
 digit during setup, then produce $m=\lceil h/3\rceil$ further radix-8
 digits. After $j$ further digits, the two feedback values satisfy
 $8^j a = qD + r$. The comparator bank in this model inspects the exact
 integer residual and selects the closest multiple of $D$ among the nine
-signed digits. This provides a reference implementation of the shared
-recurrence with a stronger residual bound; the optimized circuit in the
-book feeds short estimates to the Chapter 18 table. The clock schedule
+signed digits. The exact comparisons give a reference
+recurrence with a stronger residual bound. The word circuit feeds short
+estimates to the Chapter 18 table. The clock schedule
 below follows §19.3, including its short penultimate cycle.
 
 For $100/7$, $h=4$, $D=112$, and setup gives $(q,r)=(1,-12)$.

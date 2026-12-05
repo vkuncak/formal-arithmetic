@@ -3,8 +3,11 @@ import FormalArithmetic.Datapath.SquareRootTrace
 /-!
 # Encoded binary16, binary32 and binary64 square root
 
-The operand's positive finite value is an integer coefficient on a binary
-grid. Normal inputs restore the implicit leading bit and use the decoded
+Square root moves positive values toward one. For instance, the smallest
+positive binary16 subnormal is $2^{-24}$, whose square root $2^{-12}$ is
+already normal. That example explains why the input decoder must handle
+subnormals even though the positive finite root path can use a normal
+output grid. Decode the operand as an integer coefficient on a binary grid. Normal inputs restore the implicit leading bit and use the decoded
 exponent. Subnormals carry a smaller integer coefficient on the fixed
 minimum-exponent grid. The normalized root accepts either input on one
 dyadic grid after factoring out a power of four.

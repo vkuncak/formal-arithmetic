@@ -3,12 +3,14 @@ import FormalArithmetic.Div.FMA
 /-!
 # The final quotient correction
 
-Measure the residual in units of the quotient grid. If the normalized denominator
-has integer significand $B<2^p$, and $Q$ is the current integer quotient index, the
-true quotient index is $Q+E/B$ for an integer $E$ with $|E|<B$. Replacing $1/b$
-by a reciprocal with relative error less than $2^{-p}$ replaces $E$ by $Ef$,
-where $|f-1|<2^{-p}$. Integer separation from the next endpoint, and from the
-half point, certifies that the exact and corrected values round identically.
+The final correction may still differ from the exact quotient. It is
+enough to show that the two values meet every rounding boundary in
+the same way. In units of the quotient’s last place, let $Q$ be its
+current integer index and $B<2^p$ the normalized denominator’s
+integer significand. The true quotient index is $Q+E/B$ with integer
+$|E|<B$. A reciprocal of relative error below $2^{-p}$ changes $E$ to
+$Ef$ with $|f-1|<2^{-p}$. The integer distances from the next endpoint
+and from the midpoint control the rounding decision.
 
 ## A rounding threshold is easier to protect than a value
 

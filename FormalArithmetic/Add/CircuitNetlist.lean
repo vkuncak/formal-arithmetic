@@ -3,11 +3,12 @@ import FormalArithmetic.Add.Circuit
 /-!
 # Shared netlists
 
-A netlist stores each distinct gate once and refers to wires by number.
-The nodes are listed in dependency order. When the same operation on the
-same input wires occurs in a second expression, the exporter returns the
-existing wire number. This lets a drawing show fan-out as several edges
-from one gate and lets the netlist evaluator compute that gate once.
+A shared carry wire should appear once in a drawing, even if several
+sum bits use it. Expanding a separate expression for each output can
+hide that sharing. The netlist gives each distinct gate a wire number,
+lists its dependencies first, and reuses that number for the same
+operation on the same inputs. Its evaluator can compute that gate
+once and send its value to every consumer.
 
 The circuit equivalence theorems apply to the expression evaluator.
 The shared evaluator gives the same outputs by `sharedNetlist_eval`.

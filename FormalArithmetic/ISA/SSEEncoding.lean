@@ -3,12 +3,15 @@ import FormalArithmetic.ISA.PackedSSE
 /-!
 # From arithmetic results to register bits
 
-The packed exception gate can suppress a write on underflow. In that case
-the unrounded intermediate need not fit any destination field. For an
-enabled write, each lane must supply a representable word. The proof follows
-the numerical branch selected by MXCSR. A normal result uses the floating
-precision grid, an unflushed tiny result uses the denormal grid, and a
-saturated result uses the last normal encoding.
+A rational number is perfectly usable inside the specification even when no
+single-precision word can hold it. This matters on the unmasked underflow
+path, where the packed exception gate can inhibit the write. What must the
+encoder guarantee on a write that *is* enabled? A normal result lies on its
+precision grid, a gradually underflowed result lies on the subnormal grid,
+and saturation selects the last normal encoding. Each of these facts
+supplies a word for the selected lane. Combined with the mask test, they
+show that every raw packed instruction modeled here produces a register and
+status outcome, even when it preserves the old destination.
 -/
 
 namespace FormalArithmetic.ISA.SSE

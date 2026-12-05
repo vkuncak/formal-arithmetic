@@ -3,11 +3,13 @@ import FormalArithmetic.SRT.Root8
 /-!
 # Checking radix-8 square-root table edges
 
-For a fixed digit the two comparison edges are affine functions of the partial
-root and its place. After the second digit the root can drift from the anchor by
-at most $(4/7)(1/64-u)$ where $u$ is the current place. Retaining the term in $u$
-also covers the exceptional lower edge in row one. The four corners of this strip
-suffice for each threshold calculation.
+Why should a table row chosen after two digits still work many digits
+later? The later partial roots stay close to the saved one. After the
+second digit their distance from it is at most $(4/7)(1/64-u)$ for
+current place $u$. Retaining the $u$ term matters at the exceptional
+lower edge in row one. For a fixed digit both comparison edges are
+affine in the partial root and its place, so checking the four corners
+of the resulting strip suffices.
 
 ## Check the range described by a saved row
 

@@ -5,11 +5,13 @@ import Init.Omega
 /-!
 # Booth recoding
 
-A run of ones from position $i$ through position $j-1$ contributes
-$2^j-2^i$. Radix-2 Booth recoding expresses this with two nonzero
-signed digits, one at each boundary. Radix-4 and radix-8 recoding
-combine two or three adjacent radix-2 digits, so a hardware multiplier
-can use fewer partial products.
+In ordinary binary multiplication, a multiplier of 31 asks for five
+shifted copies of the multiplicand. Yet $31X=32X-X$ needs just two
+signed terms. Booth recoding makes this observation local. A run of
+ones from position $i$ through $j-1$ contributes $2^j-2^i$, so its
+boundaries supply the two signed digits in radix 2. Grouping two
+or three adjacent radix-2 digits gives radix 4 or 8 and reduces the
+number of partial-product positions.
 
 Number the bits from the least significant end. The bit below position
 zero is zero. A signed $n$-bit input needs $n$ radix-2 digits. For grouped
@@ -54,6 +56,12 @@ value identities are `radix2_correct`, `radix4_correct`, and
 `radix8_correct`. The unsigned proofs `radix4_unsigned` and
 `radix8_unsigned` place a zero above the highest data bit so the
 top group has the required nonnegative interpretation.
+
+Booth’s original paper explains why comparing adjacent multiplier
+bits handles negative two’s-complement inputs. Wikipedia traces the
+registers through a small signed product. [A Signed Binary Multiplication Technique](https://doi.org/10.1093/qjmam/4.2.236) ·
+[Open paper](https://www.ece.ucdavis.edu/~bbaas/281/papers/Booth.1951.pdf) ·
+[Booth’s multiplication algorithm](https://en.wikipedia.org/wiki/Booth%27s_multiplication_algorithm)
 -/
 
 namespace FormalArithmetic.Mul

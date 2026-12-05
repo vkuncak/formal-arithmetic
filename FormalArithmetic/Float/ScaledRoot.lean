@@ -4,11 +4,13 @@ import FormalArithmetic.Float.OddRoot
 /-!
 # Scaling a square-root reference to all positive rational inputs
 
-The root reference works on radicands in $[1/4,1)$. For a positive input
-$x$ let $e=\lfloor\operatorname{expo}(x)/2\rfloor+1$. Division by
-$2^{2e}$ brings $x$ into the required interval. Rescale the computed
-root by $2^e$: a bit in position $-n$ of the normalized root has weight
-$2^{e-n}$ in the original units.
+A single root unit can serve very large and very small inputs because
+multiplying the input by four simply doubles its positive root. To put
+a positive $x$ in the trial unit’s range, take
+$e=\lfloor\operatorname{expo}(x)/2\rfloor+1$ and divide $x$ by $2^{2e}$.
+The normalized value lies in $[1/4,1)$. Multiply the computed root by
+$2^e$ to restore the units. A normalized bit at position $-n$ then
+contributes $2^{e-n}$.
 
 For $x=2$, the exponent shift is one. The normalized input is $1/2$,
 and the four-place odd root $11/16$ represents $11/8$ in the original

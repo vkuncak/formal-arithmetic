@@ -4,27 +4,28 @@ import FormalArithmetic.Add.ParallelPrefix
 /-!
 # A Kogge–Stone word-level model
 
-A Kogge–Stone adder keeps a generate bit and a propagate bit for every
-column. At level zero these are `x & y` and `x ^ y`. A level at distance
-$2^d$ takes the two buses from the previous level and produces a new
-pair. Reading both inputs from the previous level matters. Updating
-the columns in place would let a join consume another join at the
-same level, changing the dependency graph in Figure 8.10.
+How far can a carry travel through a four-bit adder? Adding `0111` and
+`0001` flips every sum bit. A prefix adder answers the carry question for a
+whole block of columns at once. Its *generate* flag says that the block
+produces an outgoing carry with carry-in zero. Its *propagate* flag says
+that a carry entering the block will pass through. A pair of word buses
+stores those flags for every endpoint, beginning with `x & y` and
+`x ^ y` for single columns.
 
-The model uses fixed-width words and a level parameter. One level is a
-pair of combinational expressions that share the previous two buses
-as inputs. Iterating in Lean constructs the chain of dependencies, so
-each level can evaluate its joins in parallel. The arrows in the
-four-bit example show where the wires come from. Each level reads the
-preceding row of the diagram.
+Each level doubles the span a column can consult. At distance $2^d$,
+all joins read the preceding pair of buses. Updating the columns in place
+would let a join at one column consume the result of a join at the same
+level, changing the dependency graph in Figure 8.10. Trace the arrows from
+one row to the next in the four-bit circuit below. The rows show logic
+depth, and the joins within each row can evaluate in parallel.
 
 ![Four-bit Kogge–Stone adder. The first join level uses distance one, and the second uses distance two.](reader-figure:kogge-stone-4)
 
-Two word shifts bring each lower block's pair into the position of
-the corresponding upper block. For the lowest columns, the absent
-lower block contributes the neutral pair $(0,1)$. The generate shift
-already inserts zero there. A low mask inserts the ones in the
-propagate shift.
+At the low end of a bus, a join can reach past column zero. The missing
+lower block has the neutral pair $(0,1)$, which leaves the available block
+unchanged. Two word shifts align the lower buses for all joins at once.
+The generate shift already inserts zero in the vacated positions. A low
+mask inserts the ones required on the propagate bus.
 -/
 
 namespace FormalArithmetic.Model
@@ -136,12 +137,13 @@ theorem koggeLevel_interval {w : Nat} (x y : BitVec w) (d i : Nat) (hi : i < w) 
 /-!
 ## The last carries and the sum
 
-The final buses describe the low prefix through each column. Apply
-all those pairs to the incoming carry in parallel. Shifting the
-resulting carry-out word up by one places each carry in its receiving
-column. Insert the original carry-in at bit zero. The sum word is
-the XOR of this incoming carry word and the original parity word.
-Read the most significant carry directly from the carry-out word.
+Once every column knows how the entire prefix below it handles a carry,
+one incoming bit suffices to finish the addition. Apply all final
+generate/propagate pairs to the circuit's carry-in in parallel. Shifting
+the resulting carry-out word up by one places each bit in its receiving
+column. Insert the original carry-in at bit zero and XOR these incoming
+carries with the original parity word to form the sum. The most significant
+carry-out is the extra output bit.
 -/
 
 private def finishExpressions (w : Nat) :

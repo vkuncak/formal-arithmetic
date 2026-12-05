@@ -3,10 +3,14 @@ import FormalArithmetic.Datapath.DivisionResult
 /-!
 # Returning the finite quotient and FPSCR
 
-The aligned quotient exponent determines whether the result is tiny before
-rounding. This matters near the smallest normal. A tiny quotient can round up
-to a normal and still signal underflow and inexact. Flush-to-zero, when enabled
-for single or double precision, instead returns signed zero and raises underflow.
+Can a division return a normal number and still raise underflow? Let
+$m=2^{-14}$ be the smallest binary16 normal and divide it by $1+2^{-10}$.
+The exact quotient $1024m/1025$ lies strictly between the largest subnormal
+and $m$. Rounding toward positive infinity returns $m$. Arm tests tininess
+before this rounding, so it raises both underflow and inexact. This is
+why the circuit keeps the aligned quotient exponent until the flags are
+determined. In single or double precision, enabling flush-to-zero sends a
+tiny pre-rounding result to signed zero and raises underflow.
 
 For ordinary results the normal grid supplies the rounded significand. The final
 test detects overflow after rounding. Depending on the mode and quotient sign,

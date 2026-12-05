@@ -3,9 +3,11 @@ import FormalArithmetic.Float.WordRounding
 /-!
 # Odd rounding as an intermediate step
 
-An inexact odd rounding sets the last retained bit. If the retained word
-is already odd, the bit is already set. This preserves the information
-that discarded bits were present without carrying into another position.
+A product can be too wide even for the intermediate word that feeds
+the final rounder. Rounding it to nearest there can turn a value just
+above a final midpoint into an apparent tie. Odd rounding leaves an
+exact intermediate alone. On an inexact intermediate it forces the
+last retained bit to one, which requires no carry.
 
 When the final rounding discards at least two more bits, the modified bit
 will be below the final guard position. It contributes to the final sticky

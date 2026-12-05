@@ -1,9 +1,6 @@
 # Square-root datapath proof notes
 
-The RAC reference linked in Chapter 20 is the
-[ACL2 square-root hardware model](https://raw.githubusercontent.com/acl2/acl2/master/books/projects/arm/second/fsqrt4/fsqrt4.pc).
-Its main loop counts single digit decisions. The word model exposes each
-decision and groups them into clock observations after setup.
+A square-root digit changes both the partial root and its residual. The proof therefore needs a relation between those words at each observed edge. The RAC loop counts single digit decisions. The Lean model exposes each decision and groups them into clock observations after setup. [Lean traces](../FormalArithmetic/Datapath/SquareRootTrace.lean) · [RAC square-root model](https://raw.githubusercontent.com/acl2/acl2/master/books/projects/arm/second/fsqrt4/fsqrt4.pc)
 
 - For the seven-bit selector, first verify the eight-bit sum on two
   nine-bit prefixes. Four cases on their low bits suffice. Interpreting
@@ -36,8 +33,7 @@ decision and groups them into clock observations after setup.
   bits. The architectural decoder and format encoder handle the raw words.
   The top-level theorem covers zero, infinity, negative operands, NaN
   priority, FZ and DN via the shared Arm dispatch.
-- The state-machine proof validates the whole-word result rather than
-  matching every RAC scheduling or coding choice. The normalization
+- The state-machine proof compares whole-word results. The normalization
   computes an exact coefficient, the setup computes its digit at an exact
   comparison, and the final rounding increments the modeled prefix.
   The RAC source's specialized power-of-two path, predictive output

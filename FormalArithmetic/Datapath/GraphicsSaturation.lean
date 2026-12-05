@@ -4,7 +4,10 @@ import FormalArithmetic.Float.EncodeRounded
 /-!
 # Saturation of the graphics scale
 
-Binary32 operands lie on the grid of the smallest subnormal,
+A 32-bit scale input can request a shift of billions of places. A small
+shifter suffices once the circuit can prove that going any farther in the
+same direction leaves the rounded encoding unchanged. The endpoints follow
+from the operands. Binary32 values are multiples of the smallest subnormal,
 $2^{-149}$. Therefore a nonzero exact fused sum has magnitude at least
 $2^{-298}$. The product and addend also have an absolute upper bound
 well below $2^{260}$. The saturated positive shift is at least 511

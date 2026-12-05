@@ -1,7 +1,6 @@
 # Chapter 17 register proof notes
 
-The source for the register fields is the
-[RAC binary64 adder](https://raw.githubusercontent.com/acl2/acl2/master/books/projects/arm/second/fadd64/fadd64.pc).
+The binary64 adder proof starts from a prepared transaction and follows the data across two enabled edges. Its hardest comparison is far subtraction, where doubling both significands can change the packet's retained low bit. [Lean register model](../FormalArithmetic/Datapath/AddSchedule17.lean) · [RAC register fields](https://raw.githubusercontent.com/acl2/acl2/master/books/projects/arm/second/fadd64/fadd64.pc)
 
 - Keep both raw 11-bit exponent fields alongside the magnitude-ordered
   significands. The near selector uses the raw fields. Compute the actual
@@ -12,13 +11,13 @@ The source for the register fields is the
   At larger distances its high group forces the decoded control to at
   least 112. `BitVec.ushiftRight_eq_zero` shows both values clear a
   108-bit operand, so the same test reports any discarded nonzero bit.
-- Far subtraction is a refinement of the earlier numerical packet:
-  double the two padded significands before shifting, then subtract one
-  from the larger exponent. The carry-in repair rounds the resulting
+- Far subtraction uses a finer unit than the arithmetic packet. The
+  two padded significands are doubled before shifting, and the larger
+  exponent decreases by one. The carry-in repair rounds the resulting
   coefficient down if a nonzero fraction is discarded. Its coefficient
-  may differ from twice the earlier coefficient. Both packet intervals
-  still enclose the exact value on their respective grids. Compare the
-  encoded result using the common exact arithmetic, not the stored words.
+  can differ from twice the arithmetic packet’s coefficient. Both packets
+  enclose the same exact value on their respective grids. This gives a
+  common arithmetic reference for comparing their encoded results.
 - The two simultaneous rounding masks inspect 53 and 54 as guard positions.
   `BitVec.getLsbD_shiftLeft` moves the bit reads across the normalizing
   shift. For sticky, use `Nat.mod_mod_of_dvd` to discard the word's outer

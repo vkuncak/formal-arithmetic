@@ -3,9 +3,11 @@ import FormalArithmetic.Datapath.DivisionInstruction
 /-!
 # The physical 64-bit result and the exception flag port
 
-The divider receives format, flush-to-zero, default-NaN, and rounding control.
-The incoming cumulative exception bits never enter the recurrence. The unit
-returns a fresh low-byte flag mask. The instruction ORs that mask into the
+Suppose an earlier instruction raised divide-by-zero and the next division
+is exact. The architectural status must still report the earlier exception.
+That history can stay outside the divider. The unit receives the format,
+flush-to-zero, default-NaN and rounding controls and returns a fresh
+low-byte flag mask. The instruction ORs that mask into the
 caller’s incoming FPSCR. To compare those interfaces, run the same operand
 and rounding decisions twice, once with the original status and once with
 only the control bits set. Raising a fixed low-byte exception preserves the

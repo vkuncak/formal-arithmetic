@@ -4,9 +4,9 @@ import FormalArithmetic.Float.InjectedRounding
 /-!
 # Tininess from an injected sum
 
-In some datapaths the only available word is $M+C$, where $M$ is the
-unrounded magnitude and $C$ was added to help compute the rounded
-denormal value. A comparison with a threshold $B$ on $M$ can use the
+Can the underflow detector share the rounder's adder? At its output
+the word already contains $M+C$, where $M$ is the unrounded magnitude
+and $C$ is the rounding bias. A comparison with a threshold $B$ on $M$ can use the
 same comparison with $B+C$ on the injected word.
 
 For before-rounding tininess, $B$ is the normal boundary in word units.

@@ -3,12 +3,12 @@ import FormalArithmetic.Mul.Booth
 /-!
 # Corrected signed radix-4 rows
 
-Signed radix-4 multiplication selects a magnitude multiple of an
-$n$-bit two's-complement word and keeps its low $n$ bits. For a negative
-digit, the row complements those bits. A completion bit follows in
-the next row. The row's signed value also depends on the sign of the
-multiplicand. For a nonzero digit, that sign and the digit sign are
-combined by XOR to obtain the second correction signal.
+With a signed multiplicand, a negative Booth digit is only one of
+two possible sources of a sign change. The selected magnitude multiple
+carries the sign of the multiplicand too. The radix-4 row keeps its
+low $n$ bits, complements them for a negative digit, and leaves a
+completion bit in the following row. For a nonzero digit the XOR of
+the two signs gives the second correction signal.
 
 Each row places the complement of that signal next to a constant one
 at its high end. A final extra row supplies the last completion bit

@@ -3,11 +3,13 @@ import FormalArithmetic.Add.OrderedLZA
 /-!
 # Anticipating cancellation in either order
 
-A single predictor can serve both operand orders. Propagate, generate, and
-kill bits from adjacent columns say whether the same run can continue in
-either direction. The first break identifies the leading one to within
-a place, for either carry-in. Complementing both operands exchanges the
-generate and kill words and leaves the prediction intact.
+Equal exponents leave a subtractor with a timing problem. Either
+significand might be larger, yet the normalizer needs the size of the
+difference. A predictor can examine both cancellation patterns at once.
+It compares propagate, generate and kill bits in adjacent columns. A
+break in both patterns locates the leading one to within one place
+under the conditions below. Complementing both operands exchanges
+generate and kill, leaving the prediction unchanged.
 
 For four-bit operands 12 and 6, the low sums are 2 and 3. For their
 complements 3 and 9, the complemented low sums are 3 and 2. Both

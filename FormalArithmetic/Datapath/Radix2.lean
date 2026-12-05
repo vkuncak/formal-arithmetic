@@ -9,8 +9,17 @@ set_option autoImplicit false
 /-!
 # Three radix-2 division digits per clock
 
-Russinoff Chapter 21 describes a divider for double, single, and half
-precision. Each radix-2 decision appends one signed digit $k\in\{-1,0,1\}$.
+How much of a remainder must a divider inspect before choosing the next
+quotient digit? In this design it is enough to inspect three high bits
+from each of two rows. The price of the small selector is that one decision
+advances just one binary place. Grouping three decisions inside a clock
+delivers three places at each register boundary. Chapter 18 reaches six
+places with two larger radix-8 decisions. These counts describe the
+modeled schedules. Comparing their elapsed time would also require the
+delay through each selector and update.
+
+Russinoff Chapter 21 uses the same three signed digits $k\in\{-1,0,1\}$
+for double, single, and half precision.
 The initial digit is $1$, giving a remainder $x-d$ for the normalized
 significands $x$ and $d$. The iterative phase executes three decisions
 per clock. Clock observation zero in this section is the end of setup,
@@ -33,6 +42,12 @@ iterative clock boundary. Each edge preserves $x=dQ+uR$, with
 $u=2^{1-j}$ after $j$ digits. The theorem
 `FormalArithmetic.Datapath.Radix2.observed_error` turns this decoding
 identity and the residual bound into an error bracket for $x/d$.
+
+For a geometric view of that bracket, Atkins plots the intervals of
+partial remainders for which each quotient digit is admissible. Overlap
+gives a selector room to operate with truncated inputs.
+[The Theory and Implementation of SRT Division](https://doi.org/10.2172/4561774)
+([open report](https://www.osti.gov/servlets/purl/4561774)).
 -/
 
 namespace FormalArithmetic.Datapath.Radix2

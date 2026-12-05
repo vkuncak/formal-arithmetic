@@ -4,10 +4,12 @@ import FormalArithmetic.Div.FinalCorrection
 /-!
 # Markstein's final correction
 
-For normalized operands, an approximation within one quotient place yields an
-exactly representable subtraction residual. One final fused multiply-add using a
-reciprocal accurate to within half the normalized operand grid then produces the
-same value as rounding the mathematical quotient.
+How can a divider know when to stop refining? For normalized operands,
+a preliminary quotient within one quotient place makes the subtraction
+residual exactly representable. A sufficiently accurate reciprocal then
+supplies the final correction. One fused rounding of that correction
+gives the same result as rounding the mathematical quotient in the
+requested mode.
 
 ## The two fused operations and their contract
 
@@ -29,6 +31,11 @@ applied to the actual fused operations. The supporting checks are
 `correction_residual_exact` and `finalCorrection_same_binade`.
 `divsp_correct` and `divdp_correct` establish the prerequisites
 from their respective schedules.
+
+Harrison’s account of IA-64 division shows how a related final
+correction theorem can justify several instruction schedules that use
+the same fused hardware. [Formal Verification of IA-64 Division Algorithms](https://doi.org/10.1007/3-540-44659-1_15) ·
+[Open paper](https://www.cl.cam.ac.uk/~jrh13/papers/hol00.pdf)
 -/
 
 namespace FormalArithmetic.Div

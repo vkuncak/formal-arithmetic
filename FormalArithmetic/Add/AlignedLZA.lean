@@ -4,11 +4,13 @@ import Init.Omega
 /-!
 # Anticipating the leading one of an aligned difference
 
-When the larger operand starts with a one and the aligned smaller
-operand starts with a zero, OR the lower part of the larger operand with
-the complement of the smaller one's lower part. If the resulting word is
-zero, the difference is exactly one. Otherwise its highest set bit gives
-one of two possible positions for the leading one of the difference.
+Two almost equal floating-point operands may cancel all their leading
+bits. Once the magnitudes are aligned, their leading bits sometimes
+reveal the order in advance. If the larger starts with one and the
+smaller with zero, OR the low part of the larger operand with the
+complement of the smaller operand’s low part. A zero mask signals a
+difference of exactly one. Otherwise its highest set bit narrows the
+leading position of the difference to two choices.
 
 For example, for `x = 1001₂` and `y = 0110₂`, the prediction word is
 `001₂` and the difference is `0011₂`. Here the predicted index is one

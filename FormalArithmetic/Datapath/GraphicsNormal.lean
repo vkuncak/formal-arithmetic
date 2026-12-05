@@ -6,12 +6,15 @@ import FormalArithmetic.Datapath.GraphicsFarSubtract
 /-!
 # Prepared graphics addition from normal input words
 
-With three normal binary32 inputs, the 48-bit product has its leading
-one in position 46 or 47. The expanded addend has its leading one in
-position 47. Chapter 22 aligns the term with the smaller biased exponent
-to the term with the larger one. For addition of magnitudes the leading
-one of the retained result is at position 48 or higher on the alignment
-grid, so at most 28 left shifts are needed.
+Consider the two inputs to the *adder* in a fused operation. One is
+an exact product of two significands and the other comes straight from
+the third operand. Even when all three binary32 inputs are normal,
+these two terms can add, nearly cancel, or cancel exactly. The circuit
+therefore has to align both onto the same grid before it can choose a
+sign or a rounding bit. The 48-bit product begins at bit 46 or 47 and
+the expanded addend at bit 47. Align the term with the smaller biased
+exponent. When magnitudes add, the leading one is at bit 48 or above
+on the alignment grid, requiring at most 28 left shifts.
 
 With opposite signs, an exponent gap of zero or one can cancel almost
 all leading bits. The two appended zeros make those two alignment
@@ -22,10 +25,13 @@ $2^{24}$ on the alignment grid. This leaves enough bits for the
 normalizer to preserve the guard and sticky interpretation.
 
 The scale controller sees the original encoded words. A normal addend
-bypasses the subnormal lift. The structural word theorem below covers
-every normal input triple, including subnormal outputs. The separate
-`graphicsFMAWords_scale_correct` and `graphicsFMAWords_total` theorems
-give the exact reference and totality for the full numerical domain.
+bypasses the subnormal lift. For every triple of normal input words,
+`graphicsNormalWords_correct` follows this alignment, subtraction,
+normalization and packing circuitry all the way to the output word,
+which can itself be subnormal. For the wider domain of finite input
+words, including subnormals and signed zeros, the exact-reference
+model has its own correctness and totality proofs,
+`graphicsFMAWords_scale_correct` and `graphicsFMAWords_total`.
 
 ## Read two cancellations by their words
 

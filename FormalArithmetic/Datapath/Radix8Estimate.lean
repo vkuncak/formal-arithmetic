@@ -3,10 +3,11 @@ import FormalArithmetic.Datapath.Radix8
 /-!
 # Predicting the second radix-8 estimate
 
-Chapter 18, §18.3 computes two quotient digits per iterative clock.
-The second decision needs an estimate before its full redundant remainder
-is available. Start from the two 65-bit carry-save rows for the previous
-position. Adding their upper twelve bits with a carry-in of one and
+In a pair of quotient decisions the second digit depends on the first.
+The high bits used in the second comparison can start forming while the
+first digit is still being chosen. Section 18.3 exploits this by splitting
+the estimate into a part that depends only on the old rows and a correction
+for the selected multiple. Start with two 65-bit carry-save rows. Adding their upper twelve bits with a carry-in of one and
 dropping the low bit yields an 11-bit prediction. As soon as the next
 digit selects its divisor multiple, a second short adder combines the
 prediction with high bits of the adjusted multiple. Its top ten bits

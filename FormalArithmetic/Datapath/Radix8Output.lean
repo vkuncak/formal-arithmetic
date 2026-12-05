@@ -3,9 +3,10 @@ import FormalArithmetic.Float.Rounding
 /-!
 # Correct rounding from the stored quotient words
 
-For each digit the datapath keeps the quotient prefix and its predecessor.
-To append a negative digit, select the predecessor and append the low three
-bits. For example, appending $-1$ to prefix 3 yields $2 \cdot 8+7=23$.
+A negative quotient digit can create a borrow right through a long run
+of zeros in the prefix. Holding the prefix and its predecessor side by
+side lets the circuit resolve that borrow by selection. It appends the
+low three bits of the digit to the selected word. For example, appending $-1$ to prefix 3 yields $2 \cdot 8+7=23$.
 This produces $8 \cdot 3-1$ using a selection and concatenation. During
 one paired clock the two quotient updates consume the digits actually
 selected by the direct and look-ahead residual circuits (Lemma 18.7).

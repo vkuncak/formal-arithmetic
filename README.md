@@ -1,46 +1,27 @@
 # Formal Arithmetic
 
-An executable Lean 4 companion to David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design*, second edition. The verified algorithms in Chapters 1–11 provide arithmetic specifications for the upcoming circuit models. The package uses the pinned Lean toolchain and its bundled libraries. [Monograph](https://doi.org/10.1007/978-3-030-87181-9) · [Chapters 1–11 plan](docs/formalization-plan.md)
+How does a circuit that sees only bits deliver a correctly rounded quotient? This Lean 4 companion to David M. Russinoff’s *Formal Verification of Floating-Point Hardware Design* connects exact arithmetic to the words and flags an instruction returns. It covers algorithms from all 22 chapters of the second edition and uses Lean’s bundled libraries, without Mathlib. [Source monograph](https://doi.org/10.1007/978-3-030-87181-9)
 
-Work on Chapters 12–22 starts with Chapter 15’s modeling language. Describe the combinational datapath first. When the source identifies registers, feedback, or work grouped into a cycle, model those boundaries and explain what can be observed there. [Datapath and circuit plan for Chapters 12–22](docs/sequential-circuit-plan.md)
+## Read the companion
 
-## Verify and read
+Open `book/html/index.html` in a browser from a local checkout. All chapters, diagrams, and proofs are included and work offline. Each chapter lets you move from the explanation to the Lean definition or proof at the point where it matters. Use the lemma index to find a result by name, or search within a chapter for a phrase such as “carry chain”. [Chapter index](book/html/index.html) · [Lemma index](book/html/lemma-index.html)
 
-Open [`book/html/index.html`](book/html/index.html) in a browser from your checkout to read the committed checkpoint offline. The index tracks all 22 chapters and links to the available worked examples and audited correctness proofs.
+You can start with a question that interests you.
 
-From the repository root, with Elan and Python 3.10 or later available, run
+- **What happens to a carry?** In a four-bit adder, `1111 + 0001` produces four zero bits and a carry worth sixteen. Chapter 8 shows how a ripple adder accounts for that carry one column at a time and how a parallel-prefix network can compute the same carries in a tree. The gate diagrams use small widths. The ripple proof works for any width. [Chapter 8](book/html/Chapter08.html) · [Ripple adder in Lean](FormalArithmetic/Add/Ripple.lean)
+- **Which bits decide how to round?** An exact result can fall between two numbers a format can store. Chapter 6 shows how the first discarded bit and the presence of any later one distinguish a midpoint from its two sides. Chapter 7 uses a square comparison to settle the same question for a root. [Chapter 6](book/html/Chapter06.html) · [Chapter 7](book/html/Chapter07.html)
+- **What does a proof about a circuit say?** Chapter 15 gives word-level expressions a meaning and proves that lowering them to a circuit preserves their values. Chapter 18 shows why it helps to observe registers at a clock edge. After setup, each iterative edge advances the divider by two radix-eight digits. A bound on the remainder explains how much of the quotient those digits determine. [Chapter 15](book/html/Chapter15.html) · [Chapter 18](book/html/Chapter18.html)
 
-```sh
-bash scripts/verify.sh
-python3 -I -S scripts/render_chapters.py
-```
+For a numerical introduction, David Goldberg’s tutorial explains why a small rounding error can become visible after subtraction. Its discussion of guard digits is a useful companion to the adder and rounding chapters. [Open tutorial](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) · [Article DOI](https://doi.org/10.1145/103162.103163)
 
-The command writes a fresh reader to `build/reader/index.html`. Lean checks the library and regressions, and the renderer uses the declaration audit in `verification/overall-audit-report.json`. GitHub Actions also builds the reader and uploads it as the `arithmetic-reader` artifact.
+## Check the proofs
 
-## GitHub Pages
-
-After each push to `main`, CI deploys the verified HTML to GitHub Pages. Open the site from the **github-pages** environment link in the successful **Deploy reader to GitHub Pages** job. Pull requests and numbered branch pushes build the same Pages artifact for review. [Workflow runs](https://github.com/vkuncak/formal-arithmetic/actions/workflows/textbook.yml)
-
-Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. To redeploy the current checkpoint, select **Run workflow** on **Lean and textbook** and choose `main`. [Pages settings](https://github.com/vkuncak/formal-arithmetic/settings/pages)
-
-## Checkpoints
-
-After the previous checkpoint lands, fetch `origin` and branch from `origin/main`. Name the branch with the next three-digit number followed by a hyphen and a short description. Open the PR against `main` and squash-merge after CI passes.
-
-Update the Lean implementation, chapter manifests, and `book/progress.json` together. Use module comments to introduce the mathematics and declaration docstrings to give the book citation, mathematical contract, and proof idea. Record proof difficulties, useful lemmas, and design decisions as they occur. [Reader source example](https://github.com/vkuncak/jech-formal/blob/d1e620e5f5ba43c73579f1689542a2fde6886944/Jech/Chapter02/Orders.lean) · [Lean development notes](docs/lean-notes.md)
-
-Regenerate and commit the checkpoint HTML alongside those changes.
+With [Elan](https://lean-lang.org/install/) and Python 3.10 or later installed, run this command from the repository root.
 
 ```sh
 bash scripts/verify.sh
-python3 -I -S scripts/checkpoint_reader.py
-git add -- book/html
 ```
 
-CI builds the HTML from the audited sources on pull requests, `main`, and numbered branch pushes. It compares the generated pages with `book/html/` and fails when a page is missing, extra, or stale. To run that comparison locally after verification, pass `--check` to `scripts/checkpoint_reader.py`.
+The script builds with the toolchain in `lean-toolchain`, checks the axioms used by the public declarations, and writes its report to `verification/overall-audit-report.md`. To check the committed HTML against those same sources, run `python3 -I -S scripts/checkpoint_reader.py --check`.
 
-## Chapter 8 diagrams
-
-The reader embeds the checked SVGs in `book/figures/`. To rebuild them after changing the diagram layouts, install Graphviz and run `python3 -I -S scripts/build_adder_figures.py`, then regenerate the HTML. The normal reader build uses the committed images.
-
-Use `![Descriptive alternate text](reader-figure:diagram-name)` in a Lean narrative comment to embed an SVG from that directory.
+The contributor guide explains how to add a theorem, write its reader commentary, and regenerate the HTML. The circuit guide describes what the models expose at their inputs, outputs, and clock edges. The Lean notes collect proof techniques and the design decisions behind them. [Contributing](docs/contributing.md) · [Circuit models](docs/circuit-models.md) · [Lean notes](docs/lean-notes.md)

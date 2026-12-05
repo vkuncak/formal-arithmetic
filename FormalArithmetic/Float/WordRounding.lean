@@ -6,7 +6,10 @@ import Init.Omega
 /-!
 # Rounding a fixed-point word
 
-Dropping $k$ low bits of an integer magnitude divides by $2^k$.
+A shifter can discard dozens of low bits at once. The rounder still
+needs to distinguish an exact tie from a value a single low bit above
+it. Dropping $k$ low bits of an integer magnitude divides by $2^k$ and
+leaves that distinction in the remainder.
 The shift supplies the retained integer. For positive $k$, bit $k-1$
 is the guard bit and sticky is the OR of bits below it. A zero-bit shift
 discards nothing. The sign is carried separately and selects the direction

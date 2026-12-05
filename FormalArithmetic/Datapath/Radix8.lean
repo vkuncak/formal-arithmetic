@@ -6,11 +6,18 @@ import FormalArithmetic.Float.Rounding
 /-!
 # Two radix-8 digits per divider cycle
 
-In Russinoff §§18.1–18.3 the normalized divisor selects one row of the
-quotient-digit table throughout the operation. The first digit is produced
-during initialization. Each subsequent clock covers two digit decisions,
-using different estimates of the shifted remainder. Arithmetic invariants
-apply at both decisions, even though only the pair boundary is a clock edge.
+In pencil-and-paper division a quotient digit must fit before the next
+subtraction can begin. An SRT divider can afford to choose a digit a little
+too large. A later negative digit compensates, provided the remainder stays
+within a proved bound. That freedom lets the circuit choose from the high
+bits of the remainder while the low bits are still held in two separate
+rows. [SRT division](https://en.wikipedia.org/wiki/Division_algorithm#SRT_division).
+
+One radix-8 digit advances three binary places. Russinoff §§18.1–18.3
+pairs two decisions per iterative clock, so each edge delivers six places.
+The normalized divisor selects one table row for the entire operation.
+The first digit comes from setup. For each subsequent pair, the challenge
+is getting the estimate for the second decision soon enough.
 
 The redundant residual has two 71-bit rows. At scale $2^{67}$ their
 difference gives the signed residual modulo $2^{71}$ (Eq. 18.3). In the
@@ -41,7 +48,11 @@ body requires 2, 4 and 9 clocks respectively (§18.4).
 The diagram shows the source clock grouping. The intermediate result between
 the two blocks is a wire value used in the proof. `observed_eq` relates the
 reference schedule to the Chapter 10 digit count, while the
-RS10 circuit has its own word-level estimate theorem.
+RS10 circuit has its own word-level estimate theorem. For a hardware
+comparison, the diagrams in Harris, Oberman and Horowitz show which
+dependencies remain when selection or remainder formation overlaps the
+preceding stage. [SRT Division Architectures and Implementations](https://doi.org/10.1109/ARITH.1997.614875)
+([open paper](https://pages.hmc.edu/harris/research/SRT.pdf)).
 
 -/
 

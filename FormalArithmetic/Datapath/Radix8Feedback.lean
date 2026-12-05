@@ -3,10 +3,12 @@ import FormalArithmetic.Datapath.Radix8Estimate
 /-!
 # The radix-8 divider's two estimate paths
 
-A digit decision consumes an estimate of eight times the residual. At
-the direct input, a ten-bit subtraction reads the current positive and
-negative remainder rows. At the predicted input the circuit has access to
-an earlier pair of rows. It shifts their difference, subtracts the older
+A divider that chooses two digits per clock needs information from two
+different instants. At the start of the clock it already has the current
+positive and negative remainder rows. A ten-bit subtraction estimates
+eight times their residual. The next digit needs an estimate of the
+updated residual while that update is still in progress. Its prediction
+starts from an earlier pair of rows. It shifts their difference, subtracts the older
 digit's multiple, and forms two 65-bit rows for the short RS11 adder.
 The second short addition takes the new digit's divisor multiple and
 produces RS10. These are the two paths analyzed in Russinoff §18.3,

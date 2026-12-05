@@ -4,10 +4,13 @@ import Init.Omega
 /-!
 # A table seed for reciprocal refinement
 
-The chapter's division schedules begin with an approximation to $1/b$
-for $1\leq b<2$. The table divides the interval into 128 equal pieces.
-For the piece beginning at $1+i/128$, set $x=b-(1+i/128)$ and
-evaluate $C_0+C_1x+C_2x^2$. The coefficient of $x$ is negative.
+A machine that already has a fused multiply-add can divide by
+estimating $1/b$, multiplying by the dividend, and correcting the
+result. The first estimate controls how many corrections it will need.
+For $1\le b<2$ the lookup table splits the denominator range into 128
+equal pieces. Within the piece starting at $1+i/128$ it approximates
+the reciprocal by $C_0+C_1x+C_2x^2$, with $x=b-(1+i/128)$ and
+$C_1<0$.
 
 The book displays the index's upper three bits as a column and its
 lower four bits as a row. This table lists the same triples in increasing

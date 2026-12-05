@@ -4,10 +4,11 @@ import FormalArithmetic.Datapath.NearFar64
 /-!
 # A two-cycle binary64 rounding contract
 
-The bounded alignment and cancellation logic produces a packet on the first
-clock edge. It contains a signed magnitude's leading bits, their binary
-weight, and a sticky bit. On the second edge the Arm rounder chooses the
-normal or subnormal grid and produces the encoded data and status.
+What must survive the first clock edge for the second to round correctly?
+The bounded alignment and cancellation logic hands over the sign, the
+leading bits of the magnitude, their binary weight, and a sticky bit. On
+the second edge the Arm rounder chooses the normal or subnormal grid and
+produces the encoded data and status.
 
 When alignment was exact, the packet denotes the exact sum. If it lost a
 tail, the sum lies strictly between the packet's coefficient and the next

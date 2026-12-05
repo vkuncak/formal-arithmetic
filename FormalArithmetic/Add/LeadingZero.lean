@@ -4,11 +4,13 @@ import Init.Omega
 /-!
 # A tree for counting leading zeroes
 
-Russinoff's Definition 8.9 pairs each segment's zero flag with a count. A
-single bit needs no count bits. To double the segment width, concatenate the
-two children conceptually. If the upper child is all zero, skip its entire
-width and use the count from the lower child. Otherwise use the upper count.
-The upper child's zero flag is precisely the new high bit of the count.
+A normalizer needs a shift amount as a binary number. To produce it
+from a mask, a tree asks first whether the whole upper half is zero.
+If so, skip that half and use the count from the lower half. Otherwise
+the upper half contains the leading one and supplies the count. In
+Russinoff’s Definition 8.9 each segment carries a zero flag and a count.
+When two equal-width segments are joined, the upper flag supplies the
+new high count bit. A single-bit segment needs only its flag.
 
 For example, `00000101₂` has a zero upper nibble. The high count bit
 contributes four, and the lower nibble contributes one, for a total of five.

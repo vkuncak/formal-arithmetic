@@ -5,13 +5,16 @@ import Std.Tactic
 /-!
 # Rounding down to a binary grid
 
-A binary grid with $k$ fractional bits has spacing $2^{-k}$. Its index can be
-negative, in which case the spacing exceeds one. The grid point below $-5/3$
-at two fractional bits is $-7/4$. Rounding toward zero would give $-3/2$.
+Suppose a register can store quarters, and the value to store is $-5/3$.
+The neighboring marks on the number line are $-7/4$ and $-3/2$.
+Rounding down selects $-7/4$, the mark farther from zero. An
+arithmetic right shift of a signed integer follows the same rule. This choice of endpoint matters whenever a
+later circuit compares the stored value with a threshold.
 
-The algorithm shifts the numerator or denominator before a single integer
-division. The contracts use exact rationals, including inputs whose
-denominators have odd factors.
+The marks form a binary grid of spacing $2^{-k}$. A positive $k$ counts
+fractional bits, while a negative $k$ gives a spacing greater than one.
+The same floor operation works at every scale and on exact fractions
+such as $-5/3$. Scaling first leaves just one integer division to do.
 
 ```lean
 import FormalArithmetic.Float.ExactGrid
@@ -22,12 +25,13 @@ import FormalArithmetic.Float.ExactGrid
 
 ## Floor and ceiling choose integer endpoints
 
-Russinoff §1.1, Definitions 1.1 and 1.2, identifies an integer by the
-unit interval it bounds. For $-13/4$, the floor is $-4$ and the ceiling
-is $-3$. A signed arithmetic right shift uses the floor convention, so
-shifting the integer $-13$ right by two bits gives $-4$. Both endpoints
+A floor tells you which unit interval contains the input. For $-13/4$
+that interval runs from $-4$ to $-3$, giving floor $-4$ and ceiling $-3$
+(Russinoff §1.1, Definitions 1.1 and 1.2). Shifting the integer
+$-13$ right by two bits likewise gives $-4$. Both endpoints
 equal the input when it is already an integer. Lean's `floor_ceil_bounds`
 records which end of each unit interval is strict.
+[Floor and ceiling functions on Wikipedia](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions)
 
 ## Remainder measures the discarded part
 
@@ -41,6 +45,12 @@ shifted high part and a low slice. Russinoff §1.2, Definition 1.3
 supplies the split used in `floorRemainder`, and `floorRemainder_bounds`
 gives $0\le r<d$. Chapter 2 makes the slice connection precise in
 `FormalArithmetic.Word.intSlice_toNat`.
+
+It is easy to get a different remainder from a programming language.
+Truncating $-13/4$ toward zero gives quotient $-3$ and remainder $-1$.
+Raymond Boute compares these division conventions and shows how the
+choice affects shifts and digit extraction.
+[The Euclidean Definition of the Functions div and mod](https://doi.org/10.1145/128861.128862) · [Open paper at Ghent University](https://biblio.ugent.be/publication/314490)
 
 ## Scale, take a floor, and restore the binary point
 

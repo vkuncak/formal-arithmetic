@@ -3,10 +3,13 @@ import FormalArithmetic.SRT.Recurrence
 /-!
 # Signed digit selection
 
-The low digit is the default. Each successive threshold raises the candidate by one.
-Selection checks the thresholds from high to low, so an estimate equal to a threshold
-selects its upper digit. For a grid estimate the integer gap at a failed comparison
-accounts for the one-unit uncertainty allowed in the scaled exact remainder.
+A hardware selector sees only a short estimate of the remainder. Near
+a decision boundary, the same estimate can stand for several exact
+remainders. Overlapping safe digit intervals let one decision work
+for them all. The selector starts with a lowest possible digit and
+checks thresholds from high to low, choosing the upper digit on
+equality. On an integer grid, a failed comparison leaves a one-unit
+gap that the proof uses to allow for error in the estimate.
 
 ## Why a short estimate can choose the digit
 

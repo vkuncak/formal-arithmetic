@@ -3,22 +3,32 @@ import FormalArithmetic.ISA.SSE
 /-!
 # x87 precision and exception delivery
 
-An x87 addition can read two extended-register values or combine a register
-with a single- or double-format memory operand. The result goes to an
-80-bit extended register even when precision control asks for only 24
-significant bits. For instance, $1+2^{-24}$ is exactly halfway between
-two 24-bit results. Nearest-even chooses 1 at precision 24, while precision
-64 retains the increment. Both outcomes use the extended exponent range. The two instances at the
-end of this module check the status as well. At 24 bits only PE is set.
-At 64 bits the exact sum leaves every exception flag clear.
-`FormalArithmetic.ISA.X87.binary_exact` gives the exact-normal contract at
-any valid precision and for all four binary operations.
+How can an 80-bit register give two different answers to the same addition?
+On x87, precision control sets the number of significant bits retained by an
+operation. The extended destination supplies the exponent range independently.
+An addition may take its operands from extended registers or use a single-
+or double-format memory operand and still write that extended destination.
 
-There are two hardware-visible decisions about an arithmetic exception.
-An unmasked invalid operand suppresses the destination write. An unmasked
-exception discovered while rounding writes a result for the trap handler.
-Both record a pending exception in the status word. The model starts after
-the initial pending-exception and stack-access checks, as in §13.3.
+Consider $1+2^{-24}$. At precision 24 this is exactly halfway between 1
+and its successor. Nearest-even chooses 1 and sets PE, the precision
+exception. At precision 64 the sum is exact and every exception flag stays
+clear. Both outcomes fit the same register. The examples below check the
+status along with the value. `FormalArithmetic.ISA.X87.binary_exact` states
+the exact-normal contract at every supported precision for all four binary
+operations.
+
+Exception timing changes what the caller can recover. An unmasked invalid
+operand suppresses the destination write. An unmasked exception discovered
+while rounding writes a result for the trap handler. Both record a pending
+exception in the status word. The model starts after the initial
+pending-exception and stack-access checks of §13.3.
+
+For the register organization, see the x87 overview. Monniaux traces how
+keeping an intermediate in an extended register or storing it at a narrower
+precision can change a program's answer.
+[Wikipedia on x87](https://en.wikipedia.org/wiki/X87) ·
+[The Pitfalls of Verifying Floating-Point Computations](https://doi.org/10.1145/1353445.1353446) ·
+[Open text](https://arxiv.org/abs/cs/0701192)
 -/
 
 namespace FormalArithmetic.ISA.X87
@@ -106,14 +116,17 @@ theorem selectNaN_comm (a b : Fields extendedFormat) (e : a.exponent = b.exponen
 /-!
 ## A result for the trap handler
 
-For unmasked range exceptions, §13.5 scales the already rounded value by a
-power of two. The exponent displacement is $3\cdot2^{13}=24576$ in either
+A rounded significand can still carry information after its exponent goes
+out of range. For an unmasked range exception, §13.5 moves the already
+rounded value back toward the representable range by scaling it by a power
+of two. The exponent displacement is $3\cdot2^{13}=24576$ in either
 direction. A shifted value still beyond the same end of the extended range
-falls back to infinity or signed zero. The precision flag and C1 for an
-ordinary shifted result refer to the original rounding decision. For masked
-underflow, the reference routine rounds the original input on the extended
-denormal grid and retains any precision exception from the first rounding.
-[Executable reference, x87-post-comp](https://github.com/acl2/acl2/blob/1552bf78633132de2f27267bed4f5848ec13c8ea/books/rtl/rel11/lib/excps.lisp#L525-L564)
+falls back to infinity or signed zero. On the ordinary shifted path, the
+precision flag and C1 (the rounding-direction indication) record the
+original rounding decision. For masked underflow, the reference rounds the
+original input on the extended subnormal grid and retains any precision
+exception from the first rounding.
+[Executable reference for x87 rounding](https://github.com/acl2/acl2/blob/1552bf78633132de2f27267bed4f5848ec13c8ea/books/rtl/rel11/lib/excps.lisp#L525-L564)
 -/
 
 /-- **Source:** Chapter 13, §§13.3 and 13.5.

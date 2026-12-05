@@ -7,11 +7,12 @@ import Init.Grind.Tactics
 /-!
 # Floating-point fields and encodings
 
-A floating-point datum starts as a pattern of wires in a register. Reading
-that pattern takes three steps. Slice it into fields, classify those fields,
-then interpret the resulting class. Keep the raw fields available so a
-decoder can preserve the sign of zero and an operation can carry forward the
-payload bits of a NaN.
+The half-precision words `0x0000` and `0x8000` both have numerical
+value zero. A machine can still distinguish them, for instance when it
+chooses the sign of an infinite reciprocal. To describe what an
+instruction receives, we therefore keep the sign and the encoding class
+alongside any exact numerical value. The raw fraction bits matter too
+when an instruction propagates a NaN payload.
 
 ## From a word to its fields
 
@@ -143,9 +144,11 @@ private def maxExponent (f : Format) : BitVec f.exponentWidth :=
 /-!
 ## The classification circuit
 
-`classify` mirrors the tests a hardware decoder can perform on the sliced
-fields. A reduction OR detects a nonzero exponent or fraction. A reduction
-AND detects the all-ones exponent. An explicit format also supplies a wire
+The same fraction bits can belong to a normal number, a subnormal
+number, or a NaN. The exponent field tells the decoder which
+interpretation to try. A reduction OR detects a nonzero exponent or
+fraction, and a reduction AND detects the all-ones exponent. These are
+the tests used by `classify`. An explicit format also supplies a wire
 for the stored integer bit.
 
 | Exponent field | Further test | `EncodingClass` |
@@ -217,8 +220,10 @@ private def subnormalValue {f : Format} (fields : Fields f) : Rat :=
 /-!
 ## Two scaling paths and the normal boundary
 
-Given the sign $s$ and exponent field $E$, the normal decoder restores the
-leading bit to the fraction integer $F$. It scales this coefficient by the
+What happens to the spacing as the normal exponent runs out at the
+bottom of its range? The two decoding formulas agree on the size of
+the lowest step. Given the sign $s$ and exponent field $E$, the normal
+decoder restores the leading bit to the fraction integer $F$. It scales this coefficient by the
 weight of the least significant bit. The zero-exponent decoder uses the
 stored significand integer $M$ directly and a fixed step. With bias $B$ from
 `FormalArithmetic.Float.Format.bias`, these two paths are
@@ -237,6 +242,12 @@ the largest subnormal `0 000 111` is $7/32$ and the smallest normal
 the transition. `zeroFields` supplies the two encodings at the bottom of
 this grid, and `decode_zero` proves that each carries its stored sign
 together with rational zero.
+
+Filling the gap between the smallest normal and zero is called
+*gradual underflow*. Goldberg illustrates its numerical effect with two
+number lines in the section “Denormalized Numbers” of his tutorial. The
+current term for a representable nonzero value in that gap is *subnormal*.
+[Subnormal number on Wikipedia](https://en.wikipedia.org/wiki/Subnormal_number) · [Goldberg’s tutorial](https://doi.org/10.1145/103162.103163) · [Open reprint](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html)
 -/
 
 /-- **Source:** Russinoff, §§5.2–5.3, Defs. 5.8, 5.15 and 5.16.

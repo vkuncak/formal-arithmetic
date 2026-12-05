@@ -3,11 +3,12 @@ import FormalArithmetic.Mul.Booth
 /-!
 # Recoding carry-save and constant multipliers
 
-A Booth multiplier can consume any signed digit sequence with the correct
-value and digit range. This section constructs two such sequences at
-radix 4. The first reads two unsigned words whose exact sum is the
-multiplier. The second encodes a known multiplier using two storage bits
-per digit.
+What if the multiplier is already the sum of two words whose carries
+have yet to be propagated? Or a constant that can be encoded when the
+circuit is built? Both can feed the same radix-4 row selector. The
+interface asks only for digits in the allowed range whose weighted
+sum is the multiplier. The two encoders below meet that interface
+from a carry-save pair and from two stored bits per constant digit.
 -/
 
 namespace FormalArithmetic.Mul

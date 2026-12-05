@@ -3,7 +3,10 @@ import FormalArithmetic.Datapath.IntegerDivision
 /-!
 # The six-stage detector for powers of two
 
-Russinoff §19.2 and the accompanying `idiv8.pc` use one occupancy word `v`
+A power-of-two divisor turns the magnitude calculation into a shift.
+Detecting that shortcut on a signed input takes care. For example, +8 has
+one set bit and −8 has a run of leading ones in two’s complement. Russinoff
+§19.2 and the accompanying `idiv8.pc` use one occupancy word `v`
 and six flag words. The stage with half-width `h` pairs positions `j` and
 `j+h`. Every old flag merges by OR, the new flag is the XOR of the two
 occupancy bits, and the occupancy word merges by OR. The live widths are

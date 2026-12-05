@@ -3,7 +3,9 @@ import FormalArithmetic.Datapath.Radix8Feedback
 /-!
 # Running the paired radix-8 residual kernel
 
-The implementation carries four 71-bit words across each clock edge.
+A snapshot of the current remainder suffices to describe long division
+on paper. Predicting the second digit in hardware also requires a record
+of how the divider arrived there. Four 71-bit words cross each clock edge.
 Two describe the current residual. The other two, together with a
 four-bit signed digit, record the most recent update. The direct high-slice
 estimate reads the current pair. The look-ahead estimate starts from the

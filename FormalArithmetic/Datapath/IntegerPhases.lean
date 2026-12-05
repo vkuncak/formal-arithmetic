@@ -4,19 +4,22 @@ import FormalArithmetic.Datapath.IntegerDivision
 /-!
 # One- and two-decision clocks in the integer divider
 
-The difference between operand leading exponents determines how many quotient
-digits the divider needs. Setup emits the first digit. If an odd number of
-additional digits is needed, §19.3 schedules a single-decision clock just
-before the final clock, except when a single decision suffices for the whole
-loop. This leaves two decisions together for production of the final increment.
+Suppose the integer divider needs five more radix-8 digits after setup.
+It could produce two, two and one in successive clocks. The design in
+§19.3 chooses two, one and two. Saving a pair for the final clock lets the
+circuit form the incremented quotient from the last two decisions. The
+difference between the operands' leading exponents determines the digit
+budget. An odd budget of at least three puts the short clock just before
+the final pair. A budget of one takes a single short clock.
 
-The difference matters to the feedback wires. A short clock uses the direct
-10-bit estimate once. A full clock also uses the 11-bit intermediate look-ahead
-path. Both cases have to save the correct residual and digit history for the
-successor. Alongside these 71-bit residuals are two 65-bit quotient registers.
-When the signs disagree they append the negated digit so the prefixes already
-represent a negative quotient. The invariant below reconstructs the scaled
-dividend from those actual decisions at every active clock.
+The short clock changes what the next clock can read. Its direct 10-bit
+estimate selects one digit. A paired clock also uses an 11-bit look-ahead
+path to select the next digit. Each path must save the residual rows and
+enough digit history for its successor. Alongside the 71-bit rows, two
+65-bit registers hold a quotient prefix and its predecessor. When the
+operands have opposite signs, these registers append negated digits.
+The invariant reconstructs the scaled dividend at every active clock,
+including the boundary between the short clock and the final pair.
 -/
 
 namespace FormalArithmetic.Datapath.IntegerDivision

@@ -4,13 +4,17 @@ import FormalArithmetic.Datapath.GraphicsSaturation
 /-!
 # The graphics packet's rounding grid
 
-A 25-bit half-unit count retains the guard bit below a 24-bit normal
-significand. When that count is below $2^{24}$, the exponent clamp
+Near zero the spacing between adjacent binary32 values becomes fixed.
+Crossing that boundary after cancellation can change which bit counts
+as the guard. The packet encodes its position as a 25-bit half-unit count
+with room for the guard below a 24-bit normal significand.
+When that count is below $2^{24}$, the exponent clamp
 pins its unit to $2^{-150}$ and the output grid has spacing $2^{-149}$.
 Otherwise the leading bit determines the exact binade of the result,
 and its guard bit is again one place below the selected rounding grid.
 This connects the quantities exposed by the shifter to the precision and
-denormal rounders used by the instruction specification.
+denormal rounders used by the instruction specification. For the spacing
+of binary numbers at this boundary, see [Subnormal number](https://en.wikipedia.org/wiki/Subnormal_number).
 -/
 
 set_option autoImplicit false

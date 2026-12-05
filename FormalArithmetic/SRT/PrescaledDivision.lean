@@ -3,11 +3,13 @@ import FormalArithmetic.SRT.Division
 /-!
 # Radix-4 division from normalized significands
 
-The divisor's first three fractional bits select one of eight multipliers.
-Apply that same multiplier to dividend and divisor, then run the four-threshold
-radix-4 loop. The divisor now lies between $63/64$ and $9/8$, and the quotient
-is unchanged. For example, the divisor $7/4$ selects row six and the multiplier
-$9/16$, yielding the prescaled divisor $63/64$ at the bottom of the allowed range.
+Multiplying both inputs by the same positive number leaves their
+quotient unchanged. The radix-4 divider uses this freedom to move
+every divisor near one, where a single set of four thresholds suffices.
+The first three fractional bits select one of eight scaling factors.
+The new divisor lies between $63/64$ and $9/8$. For instance, $7/4$
+selects row six and the multiplier $9/16$, producing $63/64$ at the
+bottom of that range.
 
 ## Work done before the digit loop
 

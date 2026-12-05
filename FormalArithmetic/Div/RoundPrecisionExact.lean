@@ -3,10 +3,12 @@ import FormalArithmetic.Float.PrecisionRounding
 /-!
 # Exactness of a rounded precision result
 
-The rounded significand index is at most $2^p$. Smaller indices lie on a grid
-at least as fine as the input grid or at the same exponent. At the maximal
-index, divide the index by two while doubling the place. This covers the carry
-out of a significand in every rounding mode and on either side of zero.
+A correction may safely use an intermediate result as a $p$-bit input
+only if rounding really produced a $p$-bit number. The delicate case
+is a carry at the top of a binade. The rounded significand index is at
+most $2^p$. At equality, halve the index and double its place to keep
+the same value. Smaller indices already fit. This reasoning covers
+the supported rounding modes and both signs.
 
 ## A carry can change the scale
 

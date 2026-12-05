@@ -5,18 +5,32 @@ import FormalArithmetic.Add.UnorderedLZA
 /-!
 # Graphics FMA and common rescaling
 
-Chapter 22 combines a 24-by-24 product with one addend and may scale
-the exact sum before rounding. When a subnormal addend could cause a
+The position of the rounding step changes what this instruction can
+compute. Take $a=b=2^{-126}$, the smallest normal binary32 number, and
+$c=0$. Their product $2^{-252}$ would round to zero in binary32 under
+nearest-even. With a scale of $+126$ applied before rounding, the exact
+value $2^{126}(ab+c)$ is $2^{-126}$ and fits in binary32. The output
+depends on bits an ordinary multiply would have discarded.
+
+Chapter 22 combines a 24-by-24 product with one addend and can apply this
+power-of-two scale to the exact sum. When a subnormal addend could cause a
 cancellation followed by a large positive scale, the datapath moves
 the product and addend to a higher binade together. Increasing both
 exponents by 128 while reducing the external scale by 128 preserves
 the result. This explains how the rescaled computation can retain the
 low significant bits of the cancellation without widening the adder.
 
-Two subcircuits are relevant here. The product has 48 coefficient
-bits. In the adder, a high carry can be computed earlier than some
-low sum bits by a Han–Carlson network. The exact cancellation and
-rescale theorem below is independent of the packing and rounding logic.
+Retaining the product costs 48 coefficient bits. When its sign opposes
+the addend, cancellation can make the lowest of those bits significant.
+A Han–Carlson network allows the adder to obtain a high carry before
+some low sum bits arrive. The normalization and rounding sections below
+follow those bits through to the output word.
+
+For the numerical consequences of fusing, Boldo and Muller ask how to
+recover the error left by the *single* final rounding of an FMA. Their
+problem starts where a correctly rounded unscaled operation ends.
+[Exact and Approximated Error of the FMA](https://doi.org/10.1109/TC.2010.139)
+([open paper](https://perso.ens-lyon.fr/jean-michel.muller/error_fma_TC_publie.pdf)).
 -/
 
 set_option autoImplicit false
