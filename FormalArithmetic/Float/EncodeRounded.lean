@@ -4,10 +4,13 @@ import FormalArithmetic.Div.RoundPrecisionExact
 /-!
 # Encoding rounded results
 
-An in-range normal result lies on the target precision grid. A tiny result
-rounds on the fixed grid at the smallest normal. The upper endpoint of that
-grid is representable even when the input is tiny. These facts supply the
-existence part of the encoder contract used by the instruction models.
+An instruction must return a bit pattern. Once rounding has selected
+a value, can we always find exponent and significand fields that
+decode to it? For an in-range normal value, the leading bit of the
+magnitude locates the exponent. A subnormal value counts steps of
+fixed size. These two encodings meet when a tiny input rounds up to
+the smallest normal. The encoder theorems cover this boundary and
+give the instruction models a word for every in-range rounded result.
 -/
 
 set_option autoImplicit false

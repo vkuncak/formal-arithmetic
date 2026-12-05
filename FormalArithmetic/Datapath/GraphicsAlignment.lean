@@ -4,10 +4,12 @@ import FormalArithmetic.Add.LeadingZero
 /-!
 # Graphics FMA alignment, magnitude, and leading-zero prediction
 
-The add path receives two unsigned 48-bit significands with a common
-bias. The caller selects the operand with the greater exponent as the
-first operand. This ordering does not determine which number is larger
-when the two numbers have opposite signs. The two extra positions in
+After a product and an addend nearly cancel, which sign belongs on
+the small result? The datapath places the term with the greater exponent
+first, but the product can have its leading one in either of two bit
+positions. Exponent order alone therefore leaves the magnitude order
+undecided near cancellation. Both unsigned significands enter the add
+path on 48-bit ports with a common bias. The two extra positions in
 the alignment retain quarter units of the selected exponent's scale.
 
 The smaller-exponent significand is shifted right with a sticky flag

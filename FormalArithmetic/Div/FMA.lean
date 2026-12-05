@@ -4,10 +4,12 @@ import FormalArithmetic.Float.PrecisionRounding
 /-!
 # Division with fused multiply-add
 
-A fused multiply-add forms the exact $xy+z$ and rounds once. In a
-quotient step, compute the residual $a-bq$ with one fused operation.
-Multiplying this residual by an approximate reciprocal gives a
-correction to $q$.
+Near the end of a division, the estimated product $bq$ may agree with
+the dividend $a$ in nearly every bit. Their tiny difference carries
+the information needed to improve $q$. A fused multiply-add forms
+$xy+z$ exactly and rounds once. Applied to $(-b)q+a$, it preserves
+the low product bits through the subtraction. Multiplying the resulting
+residual by an approximate reciprocal supplies the quotient correction.
 
 For example, at four significant bits, $x=y=9/8$ and $z=-5/4$ give
 an exact fused result of $1/64$. Rounding the product to $5/4$ first
@@ -75,6 +77,10 @@ side of the data flow see `refineReciprocal24` and
 `refineReciprocal53`. The residual and its update both use
 `fusedMulAdd`. The end-to-end statements are `divsp_correct` and
 `divdp_correct`.
+
+Wikipedia’s account of multiply–accumulate distinguishes a fused
+operation from a product and sum with an intervening rounding.
+[Multiply–accumulate operation](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation)
 -/
 
 namespace FormalArithmetic.Div

@@ -7,8 +7,17 @@ import FormalArithmetic.SRT.Root4
 /-!
 # Two radix-four digits per square-root clock
 
-The iterative square-root path of Russinoff §§20.1–20.3 uses the minimally
-redundant digit set $-2,-1,0,1,2$. First reduce the radicand to $[1/4,1)$.
+Even a simple input such as $1/2$ has a square root with an infinite
+binary expansion. The hardware only needs to locate the root between two
+adjacent representable numbers and decide how to round it. A comparison
+of squares can do that entirely with finite words. Each chosen digit
+refines the partial root and updates the difference between its square
+and the input. For the corresponding pencil-and-paper idea, see the
+digit-by-digit examples in [Square root algorithms](https://en.wikipedia.org/wiki/Square_root_algorithms).
+
+A single digit-selection table serves a wide range of inputs once powers
+of four have been factored out. The design in Russinoff §§20.1–20.3 uses digits
+$-2,-1,0,1,2$ on the normalized interval $[1/4,1)$.
 For a significand in $[1,2)$, divide by four when the unbiased exponent is
 even and by two when it is odd. The remaining scale is a power of four,
 so it can be removed before iteration and restored to the root as a power
@@ -34,7 +43,12 @@ carry-save remainder update. The boundary run uses the exact residual
 as the estimate source. The RTL instead uses a small estimate formed
 from the high bits of two redundant remainder rows. The directed
 comparison assumptions in Lemma 20.4 state the contract of that
-estimate path.
+estimate path. Harris and colleagues derive selection thresholds
+graphically and show how a radix-4 table can serve both division and
+square root. Their diagrams explain the overlap between admissible
+digits that makes truncated comparisons possible.
+[Unified Digit Selection for Radix-4 Recurrence Division and Square Root](https://doi.org/10.1109/TC.2023.3305760)
+([open manuscript](https://backend.orbit.dtu.dk/ws/files/345226023/Unified_Digit_Selection_for_Radix-4_Recurrence_Division_and_Square_Root.pdf)).
 -/
 
 namespace FormalArithmetic.Datapath.SquareRoot

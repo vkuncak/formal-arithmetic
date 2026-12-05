@@ -5,10 +5,13 @@ import FormalArithmetic.Div.RoundPrecisionExact
 /-!
 # Double-precision fused division
 
-The 24-bit truncated seed has relative error at most $2^{-22}$ against
-the original denominator. The first correction uses the seed twice.
-The second estimate uses the seed and first correction, and the final
-reciprocal refinement uses the first and second estimates.
+The 53-bit divider reuses the 24-bit reciprocal table. Truncating
+the denominator for the lookup leaves a seed with relative error
+at most $2^{-22}$ against the original denominator. Additional
+refinements recover the missing precision. The first correction uses
+the seed twice, the next estimate uses the seed and first correction,
+and the final reciprocal refinement uses the first and second
+estimates.
 
 For denominators outside the last 1,027 grid points below 2, the rounded
 reciprocal error follows from the generic refinement bounds. The finite

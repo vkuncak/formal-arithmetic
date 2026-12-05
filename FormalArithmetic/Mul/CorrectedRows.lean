@@ -3,11 +3,12 @@ import FormalArithmetic.Mul.Recoding
 /-!
 # Corrected unsigned radix-4 rows
 
-For a multiplicand of width $w$, the magnitude selected by a radix-4
-digit fits in $w+1$ bits. When the digit is negative, complement these
-bits and place the one needed to complete the negation in the following
-row. The high correction fields replace the long run of sign bits that
-would otherwise extend to the top of the array.
+A negative Booth digit asks the array to subtract a shifted multiple.
+Sign-extending every such row would fill the high columns with repeated
+copies of a sign bit. A short correction field gives the same sum at
+the output width. For a $w$-bit multiplicand the magnitude of a radix-4
+multiple fits in $w+1$ bits. Complement these bits for a negative digit
+and place the one that completes the negation in the following row.
 
 The first row has a different correction field. Its three bits account
 for an extra $2^{w+1}$ that balances the sum of the correction fields

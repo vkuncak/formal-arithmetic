@@ -4,9 +4,11 @@ import Init.Data.Nat.Compare
 /-!
 # Odd-rounded square root on a binary grid
 
-Start with the truncated root on an $n$-place grid. Doubling its
-numerator expresses the same value on the finer grid. Keep that even
-numerator if its square is exact; otherwise set the new low bit.
+Suppose the truncated root is $5/8$. That prefix alone cannot tell a
+rounding unit whether the root equals $5/8$ or lies just above it.
+One extra bit distinguishes those cases. Double the coarse numerator
+to express it on the finer grid. Keep that even numerator for an exact
+square, and set its low bit whenever there is a remainder.
 
 For $1/2$, the three-place truncated root is $5/8$ and its square is
 strictly smaller than $1/2$. The four-place odd root is therefore
@@ -29,6 +31,12 @@ are below the next coarse point $3/4$.
 At a candidate equal to the coarse prefix, the extra bit
 distinguishes exact squares from inexact ones. The truncated
 bracket resolves candidates farther away.
+
+Boldo and Melquiond explain how an odd low bit can preserve the
+information needed by a second rounding. Their examples concern sums
+and fused multiply-add. Here the square comparison supplies the evidence
+that sets the bit. [Emulation of a FMA and Correctly Rounded Sums](https://doi.org/10.1109/TC.2007.70819) ·
+[Open paper](https://guillaume.melquiond.fr/doc/08-tc.pdf)
 -/
 
 namespace FormalArithmetic.Float

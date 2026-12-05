@@ -3,17 +3,17 @@ import FormalArithmetic.ISA.SSE
 /-!
 # Packed operands and the destination register
 
-An XMM register holds four single-precision or two double-precision lanes.
-A YMM register holds twice as many. Lane zero occupies the least significant
-bits. The same lane number identifies the corresponding fields in all
-operands and in the candidate result.
+To see what an instruction writes, follow the same lane from both input
+registers into the candidate result. An XMM register holds four
+single-precision or two double-precision values. A YMM register holds twice
+as many. Lane zero occupies the least significant bits in each register.
 
-For example, take a 128-bit packed division with a zero denominator in lane
-zero and ordinary divisors in the other three lanes. Masked division by zero
-installs infinity in the low 32 bits and the three ordinary quotients above
-it. With divide-by-zero unmasked, the old 128 bits survive together, while
-MXCSR records the fault. The destination and MXCSR therefore have different
-write conditions in the very same instruction.
+Now divide four single-precision ones by a vector whose low lane is zero
+and whose other three lanes are one. With division by zero masked, the low
+32 bits receive infinity and the other lanes all receive 1. Unmask the
+exception and the old 128 destination bits survive together, even where the
+quotients were exact. In both cases MXCSR records the division by zero.
+The checked examples below expose this distinction in the actual register words.
 -/
 
 namespace FormalArithmetic.ISA.SSE

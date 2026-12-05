@@ -4,19 +4,21 @@ import FormalArithmetic.ISA.SSEEncoding
 /-!
 # Materializing the x87 register write
 
-The embedded precision control can round a significand to 24, 53 or 64
-bits. The extended destination can store any of these significands.
-Overflow and underflow can also wrap the rounded exponent for the trap
-handler. Multiplication by that power of two preserves the significand,
-and the wrap distance fits between the exponent limits of extended storage.
-Thus an enabled x87 write always supplies an actual 80-bit word.
+An unmasked range exception gives the trap handler a concrete 80-bit word
+to inspect. For example, divide the smallest positive extended normal by 2
+at full precision with underflow unmasked. The exact result has exponent
+$-16383$. Adding 24576 gives exponent 8193, with biased exponent field
+`0x6000`. The significand is still exactly 1. The status sets UE (underflow),
+ES (exception summary) and B (busy), and leaves PE and C1 clear. The
+raw-word example below uses an extended operand and a single-precision
+memory divisor.
 
-As an example, divide the smallest positive extended normal by 2 at full
-precision with underflow unmasked. The exact result has exponent $-16383$.
-Adding 24576 gives exponent 8193, with biased exponent field `0x6000`.
-The returned significand is still exactly 1. The status sets UE, ES and B,
-and leaves PE and C1 clear. The raw-word check below exercises that path
-from an extended operand and a single-precision memory divisor.
+Two representation facts make the register write possible. Extended storage
+can hold any of the 24-, 53- or 64-bit significands chosen by precision
+control, and exponent wrapping leaves those significant bits intact.
+A reserved precision control and an inhibited write have different
+interfaces. With a supported precision, even a suppressed destination
+comes with a status word that software can inspect.
 -/
 
 namespace FormalArithmetic.ISA.X87

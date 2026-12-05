@@ -3,22 +3,24 @@ import FormalArithmetic.Datapath.SquareRoot
 /-!
 # The truncated square-root digit estimate
 
-The carry-save remainder is a signed difference of two 59-bit rows. A
-full subtraction before selecting a digit would occupy the feedback path.
-The RAC function `nextDigit` in §20.2 shifts both rows by two and retains only
-bits 58 through 50 of each. It subtracts those nine-bit prefixes and
-discards two more low bits from the difference. The circuit obtains the
-same seven-bit result by subtracting the high eight bits and using the
-two low bits for the borrow.
+A square-root digit depends on which side of a selection threshold the
+remainder lies. Waiting for a full subtraction of the two 59-bit
+carry-save rows would put that delay in the feedback path for every digit.
+Can the selector decide from just the leading bits?
 
-The omitted part of each shifted row is less than $2^{50}$. The two
-omitted parts may differ in either direction. The narrow signed prefix
-cannot wrap at the wrong end of its range as long as the exact shifted
-remainder is at least one omitted unit clear of both endpoints. For
-example, when the seven-bit estimate equals a threshold, the exact shifted
-remainder can be below that threshold by less than one unit of $1/32$.
-When the estimate misses a threshold, the exact remainder is strictly
-below it. These directed guarantees are what the digit selector needs.
+In §20.2, `nextDigit` shifts each row left by two and keeps bits 58 through
+50. Subtracting these nine-bit prefixes and discarding the bottom two bits
+of the difference produces a seven-bit estimate. An eight-bit subtractor
+suffices for the implementation. The low bit of each prefix determines
+whether a borrow enters the eight higher places.
+
+The delicate case is equality with a threshold. The omitted tails of the
+two shifted rows are each smaller than $2^{50}$. Their difference can have
+either sign, so an estimate at the threshold can hide an exact remainder
+just below it. In the selector's numerical units that shortfall is less
+than $1/32$. Conversely, an estimate strictly below the threshold
+guarantees that the exact remainder is below it. The residual bounds keep
+the signed prefix away from wraparound, making those comparisons valid.
 -/
 
 namespace FormalArithmetic.Datapath.SquareRoot

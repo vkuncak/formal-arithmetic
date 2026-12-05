@@ -4,17 +4,27 @@ import FormalArithmetic.Float.EncodeRounded
 /-!
 # The 117-bit binary64 multiplier handoff
 
-The multiplier sends a sign, an 11-bit exponent and 105 fraction bits to
-the fused adder. It also sends an exponent-overflow bit and a sticky bit.
-The finite handoff retains the whole normalized 106-bit product when its
-exponent is in range. Below the normal boundary, it shifts onto the grid
-of weight $2^{-1127}$. The 53 high fraction bits use weight $2^{-1075}$,
-one bit below the binary64 subnormal spacing. Any still lower contribution
-sets sticky. This describes the finite record of Lemma 16.8 including
-normal products where the exponent field is all ones. On exponent
-overflow, the record carries the sign and an asserted overflow flag. The
-exponent and fraction are set to zero by convention because the finite
-handoff contract leaves those slices unspecified in this case.
+When a product feeds a fused addition, the adder needs to distinguish an
+exactly represented value from one with a nonzero tail. An intermediate
+binary64 rounding could erase that distinction. The multiplier instead
+sends a 117-bit payload (sign, 11 exponent bits and 105 fraction bits) plus
+separate exponent-overflow and sticky signals. This is an internal format.
+For instance, an all-ones exponent field can describe a finite product.
+
+On the normal path the implicit leading bit restores the full 106-bit
+product. Below the normal boundary the fraction field records a magnitude
+on the $2^{-1127}$ grid. Its upper 53 fraction bits reach down to
+$2^{-1075}$, one place below binary64 subnormal spacing. Sticky distinguishes
+a product exactly on the finer grid from one strictly between the stored
+point and its successor. Squaring the smallest positive binary64 subnormal
+illustrates the difference. The product $2^{-2148}$ is below the first
+positive grid point. Its stored coefficient is zero and sticky is set.
+
+`FormalArithmetic.Datapath.unroundedRecord64_interval` expresses both
+possibilities as a bound on the *exact magnitude* when exponent overflow is
+clear. On overflow the contract of Lemma 16.8 retains the sign and asserts
+the overflow signal. The model places zero in the now unspecified exponent
+and fraction slices.
 -/
 
 set_option autoImplicit false

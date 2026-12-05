@@ -3,8 +3,11 @@ import FormalArithmetic.Float.PrecisionRounding
 /-!
 # Odd rounding between nested rational grids
 
-Odd rounding keeps any exact point. When the input is between two fine
-grid points, it chooses the odd endpoint. This choice preserves both
+Imagine drawing the coarse rounder's endpoints and midpoints on the
+fine grid. A first rounding is safe if the final rounder can still
+tell which side of each mark the input occupied, including equality.
+Odd rounding keeps any exact point. Between two fine grid points it
+chooses the odd endpoint. This choice preserves both
 strict comparison and equality with every even fine grid point. A
 coarse grid spaced at four or more power-of-two multiples of the fine
 step has both its grid points and its midpoints at even fine indices.

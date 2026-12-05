@@ -4,8 +4,12 @@ import FormalArithmetic.Datapath.NearFar64
 /-!
 # Adding a binary64 addend to an overflowing product
 
-The multiplier's exponent-overflow wire certifies a larger threshold than
-ordinary binary64 overflow. The exact product has magnitude at least
+Could an addend rescue a product that is too large for binary64?
+For instance, the product $2^{512} \cdot 2^{512}$ is unrepresentable,
+yet adding $-2^{1023}$ leaves exactly $2^{1023}$. The multiplier can
+signal an unconditional overflow only when it has ruled out even this
+kind of cancellation. Its exponent-overflow wire certifies a product
+magnitude of at least
 $2^{1025}$, while every finite addend has magnitude strictly below
 $2^{1024}$. Even cancellation leaves a result beyond $2^{1024}$, with the
 sign of the product. The adder can therefore select its overflow result

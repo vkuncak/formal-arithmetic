@@ -3,11 +3,12 @@ import FormalArithmetic.Float.Normalization
 /-!
 # Where a faithful quotient lies
 
-Two distinct $p$-exact operands between one and two differ by at least
-$2^{1-p}$. A faithful quotient can therefore approach a power-of-two
-boundary only from its proper side. This matters for the last correction,
-since the spacing of the quotient controls which integer grid contains the
-unrounded residual $a-bq$.
+Near a power of two, the gap between adjacent quotients changes by a
+factor of two. A proof that the subtraction $a-bq$ is representable
+must establish which grid contains $q$. Two distinct $p$-exact
+operands between one and two differ by at least $2^{1-p}$. This keeps
+a faithful quotient on the proper side of the power-of-two boundary
+and determines the units for the residual.
 
 ## Why the sign of the quotient exponent matters
 

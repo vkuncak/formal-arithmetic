@@ -3,15 +3,21 @@ import FormalArithmetic.Datapath.IntegerTruncation
 /-!
 # Connecting 32- and 64-bit operands to the phase-selected divider
 
-Leading-one alignment shifts the dividend and divisor magnitudes independently
-until their highest set bit is bit 63. Both normalized values lie between one
-half and one. Their exponent difference tells the controller how many quotient
-bits to recover. For example, $100/7$ has difference four. The controller emits
-two additional radix-8 digits, then drops the two surplus low bits.
+Why does $100/7$ need two radix-8 digits after setup? The highest set bits
+of 100 and 7 are at positions 6 and 2. Aligning each magnitude's leading
+one to bit 63 gives normalized values $100/128$ and $7/8$. The exponent
+difference of four means that four more binary positions are needed.
+Two radix-8 digits supply six.
 
-Truncating the corrected fine magnitude and restoring the quotient sign gives
-the specified truncation toward zero. Zero, smaller-dividend, power-of-two,
-and equal-leading-exponent cases can return immediately without iterative clocks.
+The two spare bits explain the final shift. After those digits, the fine
+quotient has magnitude $64(100/128)/(7/8)=400/7$, whose floor is 57.
+Discarding two low bits gives 14. Restoring the sign after truncating the
+magnitude implements truncation toward zero for signed division as well.
+
+An iterative clock is useful only when quotient bits remain to be found.
+A zero divisor or a smaller dividend returns zero. A power-of-two divisor
+reduces division to a shift. With a dividend at least as large as its divisor
+and equal leading exponents, the quotient magnitude is already known to be one.
 -/
 
 namespace FormalArithmetic.Datapath.IntegerDivision

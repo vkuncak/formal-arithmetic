@@ -5,11 +5,13 @@ import FormalArithmetic.Add.ParallelPrefix
 /-!
 # Boolean circuits for addition
 
-One circuit expression describes a wire as an input, a constant, or the
-output of a gate. Gate arguments are upstream wires. Evaluation assigns
-Boolean values to the primary inputs and follows those dependencies.
-The same expressions can be inspected to draw the circuit. For drawing,
-identical wires can be displayed once with several outgoing edges.
+Knowing the value of an addition leaves the wiring undetermined.
+The same carry may pass through a chain of gates or arrive from a
+prefix tree. A circuit expression names the wire carrying a value as
+an input, a constant or a gate with upstream wires. Assigning the
+primary inputs and following these expressions evaluates the circuit.
+Following the same dependencies in a drawing exposes any wire used by
+more than one gate.
 
 An adder circuit describes one sum wire per column and one outgoing
 carry. A carry-save circuit describes two full-width buses. In the

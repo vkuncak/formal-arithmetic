@@ -3,16 +3,19 @@ import FormalArithmetic.Datapath.IntegerPhases
 /-!
 # From stored integer quotient registers to a truncated magnitude
 
-A completed cycle contains a signed quotient coefficient and the difference
-of two residual rows. In units of the last digit, the exact magnitude equals
-the coefficient plus the residual divided by the divisor. The magnitude of
-this correction is at most $4/7$. Hence a negative correction subtracts one
-from the coefficient's floor. All other corrections leave its floor alone.
+A redundant digit sequence can finish on either side of the exact quotient.
+Suppose its magnitude prefix is 14 in units of the current grid. A
+residual correction of $-1/3$ makes the exact magnitude $13+2/3$, whose
+floor is 13. A correction of $1/3$ leaves the floor at 14. Knowing the
+sign of the correction is enough because its magnitude is at most $4/7$
+of one grid unit.
 
-The accessor below reads the signed-prefix word using the already known
-quotient sign. Unwanted low bits of that floor are then shifted away. This
-gives a magnitude specification for the source's alternative signed
-increment, predecessor, and lost-bit choices in §19.4.
+The phase invariant supplies this correction as the difference of the
+two residual rows divided by the positive divisor, in the recurrence's
+units. The circuit uses the known quotient sign to recover the magnitude
+prefix from its 65-bit word. A negative residual selects the predecessor.
+Otherwise the prefix itself is the floor. Discarding the surplus low bits
+then gives the magnitude used to check the signed final selector of §19.4.
 -/
 
 namespace FormalArithmetic.Datapath.IntegerDivision

@@ -3,18 +3,23 @@ import FormalArithmetic.Datapath.SquareRootRounding
 /-!
 # Precision-aligned remainder registers
 
-The three formats use the same 59-bit remainder layout. Binary32 places
-its lowest active bit at position 29 and binary16 places it at position 42.
-Keeping only the active part makes the one-bit correction at the bottom of
-the compressor independent of the format. Appending low zero bits recovers
-the rows read by the estimate circuit.
+How can one selector read the same bit positions for binary16, binary32 and
+binary64 square roots? Each format places the leading end of its remainder
+in the same 59-bit layout. It is the *bottom* of the active region that moves.
+For binary16, bit 42 is the lowest active column and the 42 lower bits are
+zero. Binary32 reaches down to bit 29, and binary64 uses the entire row.
 
-The partial root and its predecessor are integers on the current
-radix-four grid. Multiplying their decoded difference by the fixed
-remainder scale makes the correction integral at every iteration in the
-format's digit budget. The feedback compressor works on that integer.
-Its signed decode is justified by the residual envelope already proved
-for the selected digit.
+Keeping just the active part makes a correction of one in its lowest
+column an ordinary integer increment for every format. Appending the low
+zero bits recovers the rows seen by the estimator. Their signed difference,
+with the appropriate binary weight, recovers the numerical residual.
+
+The root prefix has a different scale. Its unit shrinks by four with each
+new digit. The prefix and its predecessor are integers on that digit's
+grid. Within the format's digit budget, translating the corresponding
+remainder correction to the fixed register scale gives an integer the
+feedback compressor can add. The residual bound ensures that the signed
+word after the update still decodes to the intended value.
 -/
 
 namespace FormalArithmetic.Datapath.SquareRoot

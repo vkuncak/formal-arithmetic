@@ -5,33 +5,40 @@ import FormalArithmetic.Float.ScaledRoot
 /-!
 # AArch32 floating-point results and status
 
-The three formats in Chapter 14 have an implicit leading bit. The processor
-always returns a result and accumulates exception flags in the FPSCR.
-The flags can describe more than one event in an instruction. For example,
-flushing a negative subnormal divisor to negative zero can signal both
-input denormal and division by zero.
+What should division return when the divisor is so small that the input
+controls turn it into zero? In the AArch32 scalar model of Chapter 14, a
+positive normal numerator divided by a negative single-precision subnormal
+can produce negative infinity. With flushing enabled, the divisor becomes
+negative zero, raising the input-denormal flag. The division then raises
+divide-by-zero. Both events appear in the same floating-point status and
+control register (FPSCR), alongside any flags already set.
 
-Decode the rounding field from the original status word at instruction entry.
-Bits 23:22 use the AArch32 hardware order also used by `fpscr-rc` in the
-accompanying ACL2 sources: nearest even, toward positive, toward negative,
-toward zero. Read input flushing and default NaN separately. The output status
-is the original word with newly raised bits set.
+The controls apply at distinct points in the instruction. Bits 23 and 22
+of the incoming FPSCR select nearest-even, toward positive, toward negative,
+or toward zero in that order. Input flushing changes the operands that
+reach arithmetic. Default-NaN control determines which NaN word reaches the
+destination. When propagating NaNs, a signaling NaN has priority over quiet
+NaNs, and the first operand in each class wins. For fused multiply-add the
+order is addend, then factors. An undefined product of infinity and zero
+takes priority over a quiet NaN addend. Subtraction changes the second
+operand's sign for arithmetic while preserving a propagated NaN payload.
 
-A signaling NaN has priority over all quiet NaNs, and leftmost wins within
-each class. In fused arithmetic the order is addend, then the two factors.
-An undefined product of infinity and zero takes priority over a quiet NaN
-addend. Subtraction flips the second sign only for the arithmetic cases,
-so it does not flip a propagated NaN payload.
+Two normal operands can expose the output policy without triggering input
+flushing. Subtract the smallest positive binary32 normal from the next
+larger binary32 number. Their exact difference is $2^{-149}$. Gradual
+underflow preserves this single subnormal unit with no new flags. With
+flushing enabled the same difference gives positive zero and raises
+underflow, leaving the inexact flag as it was. More generally, the test
+for tininess uses the exact magnitude before rounding. A tiny inexact result
+can therefore round up to the smallest normal and still raise both flags.
 
-The common rounding path uses the exact magnitude before rounding to
-test for tininess. On the gradual path an exact subnormal raises neither
-underflow nor inexact. A tiny inexact value can round all the way up to the
-smallest normal and still raise both flags. On the flushed path a tiny
-nonzero SP or DP value raises underflow and returns signed zero, leaving
-the inexact flag as it was on entry.
-
-Source: Russinoff §§14.1–14.3 and the accompanying
-[ACL2 exception specification](https://github.com/acl2/acl2/blob/1552bf78633132de2f27267bed4f5848ec13c8ea/books/rtl/rel11/lib/excps.lisp).
+Wikipedia illustrates the even spacing of subnormals near zero. Bagnara
+and coauthors work through cancellation and underflow when reasoning about
+IEEE arithmetic. The companion specification supplies the AArch32-specific
+flag and NaN rules used in §§14.1–14.3.
+[Subnormal numbers](https://en.wikipedia.org/wiki/Subnormal_number) ·
+[Correct approximation of IEEE 754 floating-point arithmetic for program verification](https://doi.org/10.1007/s10601-021-09322-9) ·
+[ACL2 exception specification](https://github.com/acl2/acl2/blob/1552bf78633132de2f27267bed4f5848ec13c8ea/books/rtl/rel11/lib/excps.lisp)
 -/
 
 set_option autoImplicit false
@@ -417,10 +424,12 @@ theorem fused_invalid_product :
 /-!
 ## Existence of results and accumulation of status
 
-The architecture's finite encoder returns an option. On the paths that
-represent a complete instruction, a successful encoding follows from the
-normal or subnormal rounding grid. This supplies a totality argument
-without changing the checked interface.
+A datapath consumes a word even when that word encodes a special result such
+as infinity. The exact finite encoder used inside the model can fail on an
+arbitrary rational. Every numerical result actually returned by an
+instruction, however, comes from a normal or subnormal rounding grid or an
+explicit range limit. The totality proofs use these cases to recover both
+an encoded word and the status that accompanies it for every input pattern.
 -/
 
 private theorem encoded_result (f : Format) (z : Bool) (x : Rat) (r : BitVec 32)
@@ -861,10 +870,12 @@ theorem finish_normal (p : Precision) (r : BitVec 32) (z : Bool) (x : Rat) (out 
 /-!
 ## Choosing the positive finite square-root datapath
 
-The common dispatch resolves flushing, NaN priority, invalid negative
-operands, signed zero and positive infinity before invoking the arithmetic
-datapath. The callback receives the effective operand and the accumulated
-status after input handling.
+A numerical square-root unit needs a positive finite input. The dispatch
+here gives the unit that narrower problem while keeping its caller defined
+for every source word. It handles signed zero, positive infinity, NaNs and
+invalid negative operands, taking input flushing into account. When the
+datapath does run, it receives the effective operand and the status already
+accumulated while preparing it.
 -/
 
 /-- **Source:** Russinoff §§14.2–14.3 and 20.3, Theorem 20.1.

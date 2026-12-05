@@ -4,13 +4,14 @@ import FormalArithmetic.Datapath.Radix8
 /-!
 # Graphics FMA guard and sticky slices
 
-The adder retains the integer portion of the aligned magnitude and an
-inexact bit. The normalization predictor shifts the magnitude towards
-bit 76. If its prediction moves the leading one into bit 77, the
-mantissa and guard are taken one position higher and the exponent
-calculation reduces the shift by one. Thus the selected 25-bit slice
-contains 24 retained bits and the guard. The remaining lower bits
-and the alignment tail give sticky.
+At the last rounding step, a tail of exactly half a unit and a tail
+barely larger than half a unit can demand different output words. The
+guard bit gives the first discarded bit. Sticky records whether any
+lower bit was set, including ones lost during alignment. To locate the
+guard, the predictor shifts the leading one toward bit 76. If it lands
+at bit 77, the circuit selects its 25-bit slice one position higher
+and reduces the reported shift by one. Either slice supplies the same
+kind of packet with 24 retained bits, a guard bit, and sticky.
 -/
 
 set_option autoImplicit false

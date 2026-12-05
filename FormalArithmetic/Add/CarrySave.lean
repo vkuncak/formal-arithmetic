@@ -3,11 +3,12 @@ import FormalArithmetic.Add.Ripple
 /-!
 # Carry-save compression
 
-Suppose three unsigned words of width $w$ need to be added. A 3:2 compressor
-reduces these inputs to two words by applying a full adder independently
-in each bit position. At column $i$, the parity of the three inputs is
-written to the sum word. The carry is written to position $i$ of a
-separate word and accounts for twice the weight of that position.
+A multiplier often needs the sum of several rows of bits. Computing an
+ordinary sum after every row would repeatedly propagate carries across
+the word. A 3:2 compressor instead takes three $w$-bit rows and leaves
+two for the next stage. A full adder at each column $i$ records the
+parity in one word and the carry in position $i$ of the other. Each
+carry will therefore count for twice the weight of its column.
 
 If the result is a pair $(s,c)$, its value is $s+2c$, interpreting both
 words as natural numbers. Keeping $c$ unshifted preserves the carry from

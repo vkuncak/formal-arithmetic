@@ -4,10 +4,11 @@ import FormalArithmetic.Mul.Recoding
 /-!
 # Partial products and carry-save reduction
 
-After recoding a multiplier, select a multiple of the multiplicand for
-each digit and shift it into its group position. Radix 4 needs
-$0$, $x$, and $2x$ up to sign. Radix 8 additionally needs $3x$ and $4x$.
-Compute $3x$ from a shift and addition.
+The radix determines how many rows the compressor must handle and
+which multiples must be ready at each row selector. Radix 4 needs
+$0$, $x$ and $2x$ up to sign. Radix 8 adds $3x$ and $4x$. A shift
+supplies $4x$, while forming $3x$ needs an addition of $x$ to $2x$.
+The selected multiple shifts into the position of its digit group.
 
 Every operation in the array is computed at the output width. A
 negative partial product therefore uses its two's-complement residue.

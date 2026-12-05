@@ -3,19 +3,21 @@ import Init
 /-!
 # Digit steps and clock cycles
 
-A digit recurrence describes one mathematical update. A circuit can perform
-several of these updates within one clock cycle. Radix-8 floating-point division
-in Chapter 18 computes a first digit and then combines two updates per cycle.
-The radix-4 square-root and radix-2 division designs in Chapters 20 and 21
-combine two and three updates, respectively. A final cycle may also hold the
-state or perform fewer digit updates.
+A recurrence tells us what one more quotient or root digit means. A clock
+schedule tells us how many such digits become visible together. This
+distinction lets the same arithmetic invariant describe a single digit
+unit and several units connected in series before a register. Chapter 18's
+radix-8 divider computes a first digit and then two per cycle. The radix-4
+square-root and radix-2 division designs of Chapters 20 and 21 group two
+and three updates, respectively. A final cycle may hold the state or
+execute fewer updates.
 
-Here `digits clock` is the number of digit steps executed during the clock
-starting at `clock`. `digitsBefore digits clock` is the index of the digit state
-visible at that clock boundary. For example, with the first clock executing one
-digit and all later clocks executing two, clock observations 0, 1, 2, and 3
-correspond to digit states 0, 1, 3, and 5. A digit update may inspect its digit
-index to handle special initial or final iterations.
+To read a trace, count the digits that precede the edge being observed.
+With one digit on the first cycle and two thereafter, the observations at
+states 0, 1, 2 and 3 expose digit states 0, 1, 3 and 5. In the definitions,
+`digits clock` gives the size of one group and `digitsBefore digits clock`
+counts the digits already visible. A digit update may inspect its own index
+for a special first or last iteration.
 -/
 
 namespace FormalArithmetic.Model.DigitSchedule

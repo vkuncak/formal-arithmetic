@@ -3,11 +3,14 @@ import FormalArithmetic.Datapath.GraphicsGrid
 /-!
 # Far subtraction on the graphics FMA
 
-A normal binary32 factor contributes a 24-bit significand in the interval
-$[2^{23},2^{24}-1]$. The product has at least $2^{46}$ coefficient units.
-The other possible input, an ordinary addend, appends 24 zeros to its
-significand. Both kinds of input have at most $2^{48}-2^{24}$ units.
-These endpoints matter when the exponent gap is exactly two.
+How close to zero can a difference come when the exponents are two
+places apart? In the graphics adder the two terms have different
+origins. The product of two normal binary32 significands, each an
+integer in $[2^{23},2^{24}-1]$, has at least $2^{46}$ coefficient
+units. The addend reaches the same grid by appending 24 zeros. Both
+coefficients are at most $2^{48}-2^{24}$. These endpoints let the
+subtractor bound cancellation even at the smallest gap on the far
+path.
 
 The aligned adder puts the larger exponent's coefficient on a grid four
 times finer. At gap two, its least possible starting value is $2^{48}$,

@@ -3,10 +3,13 @@ import FormalArithmetic.SRT.DivisionTables
 /-!
 # Running the SRT dividers
 
-Both comparison tables accept an integer estimate. Their executable reference drivers
-form that estimate by flooring the exact scaled remainder. A circuit using leading
-bits instead may use the more general selector theorems. Digit selection sees the
-same six-bit divisor bin on every iteration of the radix-8 driver.
+To try a digit table on concrete operands, one needs a source for its
+remainder estimate. The executable drivers floor the exact scaled
+remainder to obtain an integer. A circuit can obtain a suitable
+estimate from leading bits instead. The selector proofs specify how
+accurate that estimate must be. In radix 8 the divisor stays fixed
+through the run, so every iteration addresses the same six-bit
+divisor bin.
 
 For example, after six radix-8 digits with dividend $7/8$ and divisor $3/4$,
 the output place is $8^{-5}$ and the exact quotient $7/6$ lies within four

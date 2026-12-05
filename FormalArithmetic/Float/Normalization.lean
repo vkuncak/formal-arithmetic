@@ -3,16 +3,20 @@ import FormalArithmetic.Float.ExactGrid
 /-!
 # Normalized binary significands
 
-Normalization puts the leading nonzero bit of a magnitude immediately before
-the binary point. The sign carries the direction and the exponent records how
-far the magnitude had to move. For example, $-13/8$ decomposes as
+Moving the binary point in $1101_2$ changes the scale while preserving
+the sequence of significant bits. Normalization gives that sequence a
+standard starting place, with its first one just to the left of the point.
+The exponent remembers how far the point moved and the sign is stored
+separately. For example, $-13/8$ decomposes as
 $-1\cdot(13/8)\cdot 2^0$, and $13/32$ decomposes as
 $1\cdot(13/8)\cdot 2^{-2}$. Both have the same significant bits, $1.101$ in
 binary, even though their binary points start in different places.
 
 ## Finding the leading bit
 
-Each nonzero rational magnitude is in exactly one interval $[2^e,2^{e+1})$.
+A rational such as $1/3$ has infinitely many binary digits, yet finding
+its exponent takes only a finite comparison. Each nonzero rational
+magnitude is in exactly one interval $[2^e,2^{e+1})$.
 To find it, move the binary point to the right by the bit length of the
 denominator. The scaled magnitude is at least one. The leading bit of its
 integer part now gives the exponent, after subtracting the shift.
@@ -210,6 +214,7 @@ private theorem exponent_mono {x y : Rat} (hx : 0 < x) (hxy : x ≤ y) :
 /-!
 ## Spacing and representable neighbors
 
+How far apart are the numbers that a significand can distinguish?
 Fix a positive precision $p$ that counts the leading bit. The exponent
 interval $[2^e,2^{e+1})$, also called a binade, has grid spacing
 $u=2^{e+1-p}$. At this precision each positive point in that binade has the
@@ -230,7 +235,10 @@ With three significant bits the positive exact values around one are
 $7/8$, $1$, and $5/4$. Below one the spacing is $1/8$, whereas above one
 it is $1/4$. The predecessor calculation uses the smaller step at this
 boundary. To prove adjacency we express two values on a common grid,
-where their ordered integer indices differ by at least one.
+where their ordered integer indices differ by at least one. This jump
+in spacing also explains why a distance in units of the last place
+(ulps) must be tied to a scale.
+[Unit in the last place on Wikipedia](https://en.wikipedia.org/wiki/Unit_in_the_last_place)
 
 For a positive exact input, `nextPositive` adds one step (Definition 4.3).
 The last three-bit index in $[1,2)$ gives $7/4$, and adding $1/4$ reaches
@@ -244,6 +252,12 @@ while `le_previousPositive` bounds all smaller positive exact values.
 These neighbor operations use unrestricted exponents. The fixed exponent
 range and bottom subnormal grid enter in `Format`, and `roundPrecision`
 uses the local spacing to decide between neighboring grid points in Chapter 6.
+
+For a comparison with another formalization, Boldo and Melquiond's
+Flocq paper describes fixed-point and floating-point formats using a
+function that selects the exponent of the grid. Its examples explain
+how proofs about spacing can be shared across formats.
+[Flocq paper](https://doi.org/10.1109/ARITH.2011.40) · [Authors’ open PDF](https://guillaume.melquiond.fr/doc/11-arith20-article.pdf)
 
 ```lean
 import FormalArithmetic.Float.Normalization

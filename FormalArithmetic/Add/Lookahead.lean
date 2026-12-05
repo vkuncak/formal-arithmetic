@@ -3,10 +3,13 @@ import FormalArithmetic.Add.Ripple
 /-!
 # Carry lookahead
 
-For each column, a generate bit $g$ records whether both inputs are set,
-and a propagate bit $p$ records whether exactly one is set. The outgoing
-carry is $g\lor(p\land c)$ for incoming carry $c$. Thus a column can
-generate a carry itself, pass through an incoming carry, or clear it.
+Imagine asking a block of columns what it would do with each possible
+carry-in. Two answers suffice for the whole block, so several blocks
+can do their work before the actual carry arrives. For one column,
+the generate bit $g$ is set when both input bits are one and the
+propagate bit $p$ when exactly one is one. For incoming carry $c$,
+the outgoing carry is $g\lor(p\land c)$. A column can generate a
+carry, pass one on, or clear it.
 
 The same rule describes an entire contiguous block. To combine two
 blocks, feed the carry from the less significant block into the more
@@ -25,6 +28,9 @@ XOR the carry after column 0. This turns carry calculation into a
 problem of joining blocks in advance.
 
 ![Two-column prefix diagram. The low pair passes through while the high pair joins it to produce the two-column carry pair.](reader-figure:lookahead-2)
+
+For a worked expansion of the carry equations, see Wikipedia’s
+[carry-lookahead adder](https://en.wikipedia.org/wiki/Carry-lookahead_adder).
 -/
 
 namespace FormalArithmetic.Add

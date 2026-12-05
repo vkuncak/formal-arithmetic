@@ -3,10 +3,12 @@ import FormalArithmetic.Div.ReciprocalCorrect
 /-!
 # Quantifying the refinement steps
 
-A nearest-even result differs from its input by at most half the
-input's local grid spacing. Because the input's magnitude is at least
-the first point of its binade, this also yields a relative bound of
-$2^{-p}$ at precision $p$.
+With exact arithmetic a Newton reciprocal correction squares the
+residual $1-by$. An error bound for the machine calculation must
+also pay for each rounding along the way. At precision $p$, rounding
+to nearest-even moves a value by at most half its local grid spacing.
+The magnitude of a nonzero input is at least the first point in its
+binade, giving a relative bound of $2^{-p}$.
 
 The residual of a reciprocal estimate is $1-by$. To refine the estimate,
 round that residual and add its product with a current reciprocal

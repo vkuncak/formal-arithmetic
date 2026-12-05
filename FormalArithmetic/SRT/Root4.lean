@@ -3,11 +3,14 @@ import FormalArithmetic.SRT.RootSelection
 /-!
 # Radix-four square-root digit selection
 
-The four comparison thresholds of Figure 10.4 distinguish five signed digits.
-The first two iterations determine the stored row. Later iterations retain that row
-even as the partial root changes. In particular, the row index is $16(Q-1/2)$,
-giving nine rows from zero through eight as in the figure and the text introducing
-it. The factor 64 printed in the hypotheses of Lemma 10.15 would index outside it.
+A root table faces a moving target because each digit changes the
+partial root. After two radix-4 digits, however, the root can move
+only within a narrow interval. One stored row can serve that entire
+interval. The four thresholds in Figure 10.4 distinguish five signed
+digits. The row index is $16(Q-1/2)$ at the end of the second step,
+giving nine rows from zero through eight. This matches the figure and
+the text introducing it. The factor 64 printed in the hypotheses of
+Lemma 10.15 would index outside the table.
 
 The estimate is in thirty-seconds and the printed constants are in eighths.
 An approximate adder may supply any estimate satisfying the two directed

@@ -6,9 +6,15 @@ import FormalArithmetic.Datapath.FusedOverflow64
 /-!
 # The multiplier as an input to the binary64 adder
 
-A fused operation uses the 106-bit product before rounding. The exponent,
-fraction, sign and sticky ports of the multiplier define a short interval
-for the exact product. The adder treats the reconstructed leading bit as
+Consider $(1+2^{-27})(1-2^{-27})-1$ in binary64. The product
+$1-2^{-54}$ lies halfway between one and its predecessor. Nearest-even
+rounds that product to one, so separate multiplication and addition give
+zero. Fusing the operations keeps the product tail and yields the exactly
+representable $-2^{-54}$. This is the reason for accepting a 106-bit
+product at the adder input. [Fused multiply–add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation#Fused_multiply%E2%80%93add).
+
+At the adder input, the exponent, fraction, sign and sticky ports of
+the multiplier delimit a short interval for the exact product. The adder treats the reconstructed leading bit as
 part of the coefficient and uses a common exponent for the two smallest
 fields. An exact handoff can use the same alignment and cancellation stages
 as FADD, with the encoded result visible at the second clock.

@@ -6,18 +6,19 @@ set_option autoImplicit false
 /-!
 # Exact signed carry-save rows
 
-The radix-2 selector needs the sum of the two *signed* remainder rows.
-A congruence between the residual and the unsigned row sum suffices for
-a final carry-propagating addition, but it does not justify the estimate
-used by the next iteration. When the compressor changes signs, its two
-rows can represent a different signed sum even though the low bits agree.
+Two pairs of signed rows can agree in every bit of a fixed-width sum and
+still give opposite signs when interpreted as integers. On three bits,
+$3+3=6$ and $(-1)+(-1)=-2$ both give the low bits `110`. A final
+carry-propagating addition sees the same word in either case. The radix-2
+selector reads the two rows separately to estimate the next digit, so its
+proof needs their *integer* sum to equal the residual.
 
-Russinoff §21.3 proves a stronger invariant with an auxiliary 58-bit
-stage. It inspects the two high bits of the raw rows, then makes the
-extended sign bits copies of the sign bits that survive in the 57-bit
-circuit. The high-bit correction preserves the 58-bit modular sum.
-The signed ranges then recover exact equality after trimming the rows.
-Only the top three bits of each old row are needed to verify the repair.
+Russinoff §21.3 uses an auxiliary 58-bit stage to prove this for the
+57-bit feedback circuit. The repair examines the two high bits of each
+raw row and makes each extended sign bit agree with the sign that will
+survive trimming. It preserves the 58-bit modular sum. The signed ranges
+then identify the exact sum in the narrower rows. Only the top three bits
+of each old row enter the check for the repair.
 -/
 
 namespace FormalArithmetic.Datapath.Radix2

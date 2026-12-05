@@ -4,13 +4,15 @@ import Init.Omega
 /-!
 # A rational square-root reference
 
-A normalized positive radicand lies between one quarter and one. Write
-it as the ratio of integers $a/b$. A trial root is an integer prefix $t$
-representing $t/2^n$ after $n$ binary digits. The next candidates
-are $2t$ and $2t+1$ in units of the finer grid. Compare the square of
-the odd candidate with the radicand by cross multiplication, then keep
-the largest candidate whose square still fits. No square root is needed
-to run or check this computation.
+How can a circuit tell whether it has found the first four bits of
+$\sqrt{1/2}$? Squaring a proposed lower bound and its next grid neighbor
+answers that question with two integer comparisons. The root itself can
+be irrational. Both comparisons are exact.
+
+To find those bits, write the normalized radicand as $a/b$ in $[1/4,1)$.
+Let $t/2^n$ be the prefix found so far. On the finer grid the next prefix
+has numerator $2t$ or $2t+1$. Try $2t+1$ and keep it if its square fits,
+using cross multiplication to compare with $a/b$.
 
 For $a/b=1/2$ and $n=4$, the prefix is $11$. Indeed,
 $11^2\cdot2=242\le256<288=12^2\cdot2$. Thus $11/16$ is precisely the
@@ -41,6 +43,11 @@ Each comparison can use integer products. `trialRoot`
 implements §7.1, Definition 7.1. `trialRoot_bracket` proves
 the two bounds of Lemma 7.4 for every bit count and every
 radicand $0\le a/b<1$.
+
+The digit-by-digit examples in Wikipedia’s overview show the same
+trial-bit idea for integer square roots. The grid denominator here lets
+the argument continue into the fractional bits.
+[Square root algorithms](https://en.wikipedia.org/wiki/Square_root_algorithms)
 -/
 
 namespace FormalArithmetic.Float

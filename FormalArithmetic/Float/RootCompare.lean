@@ -3,11 +3,12 @@ import FormalArithmetic.Float.ScaledRoot
 /-!
 # Comparing a square to the radicand
 
-The rational approximation need not square back to the input. Its
-essential property is how it compares to candidates one bit less
-precise. Cross-multiplication cancels both the normalization and the
-grid denominator, exposing exactly the integer comparison made by the
-odd-root algorithm.
+Picture the root and a representable candidate on a number line. The
+rounder needs their order, including whether they coincide. The odd-root
+value gives the same ordering against a candidate with one bit less
+precision. To prove this, cross-multiply the rational quantities. The
+normalizing scale and the grid denominator cancel, leaving exactly the
+comparison between squares made during trial extraction.
 
 ## Use the root estimate as a comparator
 

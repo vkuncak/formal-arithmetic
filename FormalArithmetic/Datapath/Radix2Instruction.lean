@@ -317,8 +317,11 @@ theorem divideWords_correct (p : Precision) (status : BitVec 32) (x d : BitVec p
 /-!
 ## Packing the instruction result
 
-Single-precision vectors contain two lanes and half-precision vectors
-contain four. Every lane receives the same incoming control settings.
+Packed division has two outputs with different notions of independence.
+Each quotient belongs to its own lane, while the exception flags summarize
+the entire instruction. A 64-bit vector holds two single-precision lanes or
+four half-precision lanes.
+[Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data). Every lane receives the same incoming control settings.
 The packed instruction joins the low flag bits from the scalar results
 with the old FPSCR, so one lane can raise underflow while another raises
 divide-by-zero. Each quotient word returns to its source lane. The

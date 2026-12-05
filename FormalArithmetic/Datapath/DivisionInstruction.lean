@@ -3,10 +3,12 @@ import FormalArithmetic.Datapath.DivisionFinish
 /-!
 # From two operand words to a division instruction result
 
-For an instruction with exceptional operands, Chapter 14 specifies which payload,
-sign and flags take priority. A signaling NaN wins first, followed by invalid
-operations (zero divided by zero or infinity divided by infinity) and quiet NaNs.
-The remaining infinite-operand and zero-divisor cases can be resolved directly.
+The same zero divisor calls for two different responses. With a finite
+nonzero numerator it gives a signed infinity and raises divide-by-zero.
+With a zero numerator it gives a NaN and raises invalid. Checking the pair
+of decoded operands before entering the recurrence distinguishes these cases.
+Chapter 14 specifies the priority of signaling NaNs, invalid operations and
+quiet NaNs, as well as the returned payload and sign.
 
 Finite operands reach the Chapter 18 coefficient decoder and normalized divider.
 The decoder restores hidden bits and retains the signed zeros. The finite result

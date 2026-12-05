@@ -3,26 +3,34 @@ import FormalArithmetic.Datapath.Multiply64
 /-!
 # The 29-row binary64 Booth compressor
 
-Section 16.2 splits the multiplier into overlapping three-bit Booth windows.
-The 27 partial-product rows account for the two stored fractions. Two more
-rows supply the terms from the implicit leading bits. The source joins these
-29 rows with 27 three-input compressors and a final carry-propagating sum.
+Adding 29 shifted rows with ordinary adders would repeatedly propagate
+carries across a wide word. A three-input compressor replaces three rows
+with two of the same total weight. Repeating this reduction leaves a sum
+row and a carry row for one final carry-propagating addition. Section 16.2
+starts with 27 Booth rows for the stored fractions and two more for the
+implicit leading bits. Its network contains 27 such compressor cells.
 
-The circuit uses the sum and carry outputs of a cell on different paths.
-For example the first cell receives partial products 0, 1, and 2. Its carry
-joins two other carry outputs, while its sum joins two other sums. Chapter
-8's three-input compressor is the local building block. Its carry has twice
-the weight of the matching sum bit. The source timing labels describe the
-relative combinational arrival of the two outputs. All 27 cells here are
-combinational.
+The two outputs of a cell can take different routes. For example, the
+first cell receives partial products 0, 1 and 2. Its carry joins two other
+carry outputs, while its sum joins two other sums. As in Chapter 8, a carry
+bit has twice the weight of the sum bit in the matching column. The source
+timing labels describe the relative combinational arrival of the outputs.
+All 27 cells here are combinational.
 
-Each input below is aligned to its final column before entering the network.
-Row zero starts at column zero, row $i>0$ starts at $2(i-1)$, and both
-implicit-bit rows start at column 52. Addition takes place modulo $2^{106}$,
-so an intermediate bit in column 106 or higher cannot affect a product bit.
-The source's 57-bit partial products, 52-bit first correction, and 53-bit
-second correction remain explicit at the interface.
-[Companion fmul64 circuit](https://github.com/acl2/acl2/blob/d95664e8840621fa4797315bd0012e52b96e6095/books/projects/arm/second/fmul64/fmul64.pc#L174-L477)
+To check the wiring, give every input bit its final column weight before
+following its path. Row zero starts in column zero, row $i>0$ starts in
+column $2(i-1)$, and both implicit-bit rows start in column 52. Addition
+modulo $2^{106}$ suffices since higher columns cannot affect a product bit.
+The interface retains the source's 57-bit partial products, its 52-bit
+first correction and its 53-bit second correction.
+[Companion multiplier circuit](https://github.com/acl2/acl2/blob/d95664e8840621fa4797315bd0012e52b96e6095/books/projects/arm/second/fmul64/fmul64.pc#L174-L477)
+
+Wallace's short paper illustrates the principle behind parallel reduction
+with grouped partial products and a final addition. Wikipedia diagrams the
+idea column by column. The particular routing above comes from §16.2.
+[A Suggestion for a Fast Multiplier](https://doi.org/10.1109/PGEC.1964.263830) ·
+[Open reprint](https://www.ece.ucdavis.edu/~vojin/CLASSES/EEC280/Web-page/papers/Arithmetic/Wallace_mult.pdf) ·
+[Wallace tree](https://en.wikipedia.org/wiki/Wallace_tree)
 -/
 
 namespace FormalArithmetic.Datapath.BoothTree64

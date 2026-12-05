@@ -6,14 +6,18 @@ import Init.Omega
 /-!
 # Bit vectors and arithmetic interpretations
 
-A word of width $w$ has an unsigned value between $0$ and $2^w-1$.
-The word type remembers its width, so adding high zero bits changes its
-type even though the unsigned value stays the same.
+Suppose an adder returns the four bits `1101`. The wires alone cannot
+tell you whether the answer is 13, $-3$, or a fraction. To read them,
+you need to know their width, the weight of the high bit, and the
+position of the binary point. The chapter follows one word through
+these choices. Lean's `BitVec w` records the width. An unsigned
+interpretation gives a value from zero to $2^w-1$.
 
 ## Bits, slices, and concatenation
 
-Bit zero is the least significant bit. A slice starting at bit $s$ with
-length $n$ corresponds to the book's inclusive slice $[s+n-1:s]$ for
+A bus can carry several fields at once. To pick one out, count from
+the least significant bit, numbered zero. A slice starting at bit $s$
+with length $n$ corresponds to the book's inclusive slice $[s+n-1:s]$ for
 positive $n$. Using a length also gives a definite meaning to an empty
 slice. Extracting the slice from a word drops its low $s$ bits and keeps
 the next $n$. The same operation on a signed integer uses arithmetic
@@ -152,8 +156,10 @@ the four-bit word `1101` denotes unsigned 13 and signed $-3$.
 Encoding an integer retains its low bits. Within the interval
 $[-2^{w-1},2^{w-1})$ at positive width, decoding recovers the integer
 exactly. Outside this range the encoding wraps. Widening by repeating the
-sign bit keeps the signed value; widening with zeros keeps the unsigned
-value.
+sign bit preserves the signed value. Widening with zeros preserves the
+unsigned value. Wikipedia works through sign extension with concrete bit
+patterns, and Lean's reference gives the corresponding word operations.
+[Two’s complement](https://en.wikipedia.org/wiki/Two%27s_complement) · [Bitvectors in the Lean Language Reference](https://lean-lang.org/doc/reference/latest/Basic-Types/Bitvectors/)
 
 ### Choose a width before choosing a value
 
@@ -216,9 +222,10 @@ theorem signExtend_toInt {w v : Nat} (x : BitVec w) (h : w ≤ v) :
 /-!
 ## Fixed-point words
 
-A fixed-point format scales the underlying integer by $2^{m-w}$, where
-$w$ is the word width and $m$ is the number of positions before the
-binary point. The signed and unsigned formats use the same scale.
+An integer adder can add fractions if both inputs count units of the
+same size. A fixed-point format scales the underlying integer by
+$2^{m-w}$, where $w$ is the word width and $m$ is the number of
+positions before the binary point. The signed and unsigned formats use the same scale.
 For a four-bit word `1101` with $m=2$, the unsigned value is $13/4$ and
 the signed value is $-3/4$. With $m=-1$, the signed value is $-3/32$.
 With $m=6$, the signed value is $-12$.

@@ -3,10 +3,13 @@ import FormalArithmetic.SRT.Root8Bounds
 /-!
 # Root bounds after any number of digits
 
-The proof keeps the distance of the partial root from each endpoint as an integer
-number of places. An interior root therefore has room for the next signed digit;
-a root at an endpoint must choose a digit pointing inward. These integer distances
-also prove that the warm-up roots are exactly the grid points naming their rows.
+A bound on the next digit is useful only while the root stays in the
+range where its table row applies. Measure the distance from each
+endpoint in units of the current place. For an interior root that
+distance is a positive integer, leaving room for the next digit. At
+an endpoint the digit must point inward or leave the root unchanged.
+The same integer distances identify the initial roots with the grid
+points that name their rows.
 
 ## From allowable digits to a bracket on the answer
 

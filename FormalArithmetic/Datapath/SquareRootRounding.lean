@@ -5,8 +5,10 @@ import FormalArithmetic.ISA.Arm
 /-!
 # Square-root guard and sticky bits
 
-At the end of digit selection, both the root prefix and its predecessor
-are available. If the residual is negative, the predecessor is the
+If a proposed root is just above the true square root, its square is
+above the radicand as well. The residual records this comparison even
+when the true root has no finite binary expansion. At the end of digit
+selection, both the root prefix and its predecessor are available. If the residual is negative, the predecessor is the
 truncated prefix. Otherwise the current prefix is the truncated prefix.
 This follows by comparing the squares of the two adjacent grid points
 with the radicand. An exact zero remainder means the root lands on the grid.

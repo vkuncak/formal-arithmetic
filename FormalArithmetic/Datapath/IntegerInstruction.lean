@@ -4,16 +4,21 @@ import FormalArithmetic.Datapath.PowerOfTwo19
 /-!
 # The signed integer divider from operand magnitude to output word
 
-The ordinary path aligns the two magnitudes so that the same normalized
-radix-8 selector handles both 32- and 64-bit instructions. With unequal
-leading exponents and a non-power divisor, at least one post-setup digit
-is needed. The terminal phase therefore has a well-defined predecessor
-from which to form the incremented candidate.
+What word should a signed divider write for $-100/7$? Truncation toward
+zero gives $-14$, even though the mathematical floor is $-15$. Here the
+two post-setup digits are produced together. The final selector accounts
+for the residual and the bits discarded at the output shift, returning the
+64-bit two's-complement encoding of $-14$. The first checked example below
+exercises that entire path.
 
-For $-100/7$ the two iterative digits are produced together; the final
-signed selector returns the two's-complement encoding of $-14$. Inputs
-with equal leading exponents take the immediate unit-quotient branch
-instead. A divisor of zero returns zero for every choice of width or sign.
+Width and sign controls choose the meaning of the input ports. The same
+normalized radix-8 selector handles both 32- and 64-bit operands. On the
+iterative path, the leading exponents differ and the divisor is not a power
+of two, so there is a last decision from which to form the incremented
+candidate. Immediate results obey the same word contract. A zero divisor
+gives zero, and dividing the most negative 64-bit integer by $-1$ gives a
+mathematical quotient of $2^{63}$. Its low 64 bits reproduce the input
+pattern. The examples check this overflow encoding too.
 -/
 
 namespace FormalArithmetic.Datapath.IntegerDivision

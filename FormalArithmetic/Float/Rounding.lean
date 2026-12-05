@@ -3,11 +3,16 @@ import Init.Data.Rat.Lemmas
 /-!
 # Rounding to a binary grid
 
-A positive grid step $u$ defines the representable values $ku$ for integer
-indices $k$. To round a rational input, scale its magnitude by $1/u$ and
-write the result as $q+r$, where $q$ is the integer floor and $0\le r<1$.
-The two adjacent grid magnitudes are $qu$ and $(q+1)u$. Choose one and then
-restore the original sign.
+Dividing one by three gives an exact mathematical answer, yet no
+finite binary word can hold it. Which word should a divider return,
+and what should it report about the lost fraction? A rounding mode
+answers the first question. An inexact flag answers the second.
+
+On a grid with step $u>0$, every representable magnitude is an
+integer multiple of $u$. Measure the input magnitude in grid steps and
+write it as $q+r$, where $q$ is the integer floor and $0\le r<1$.
+The candidates for the magnitude are $qu$ and $(q+1)u$. The mode
+selects one, taking the sign of the input into account.
 
 The guard bit says that the discarded part $r$ is at least one half.
 The sticky bit says something remains after extracting that half, if any.
@@ -42,7 +47,12 @@ column to set the retained low bit and can move an input toward either
 adjacent endpoint. An even grid index has last retained bit zero
 even when the step is a fraction.
 
-Read §§6.1–6.5, Definitions 6.2–6.7, for the individual modes.
+Toward zero and toward negative infinity agree on every positive
+input, so a negative example is essential when comparing these modes.
+Russinoff §§6.1–6.5, Definitions 6.2–6.7 give the rules used here.
+Wikipedia collects the common names for directed rounding and
+tie-breaking. [Rounding](https://en.wikipedia.org/wiki/Rounding)
+
 `roundGrid` supplies the exact rational reference and `roundIncrement`
 is the Boolean decision. `roundIncrement_exact` proves that the bit
 rule implements the rational comparisons.

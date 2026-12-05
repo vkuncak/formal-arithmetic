@@ -3,10 +3,11 @@ import FormalArithmetic.Float.RationalOdd
 /-!
 # Odd intermediate rounding at significand precision
 
-A fine odd rounding must stay in its original exponent interval. If it
-jumped across a power of two, the second operation would use a different
-grid. At any fine precision above one, both edges of the interval are
-even fine-grid indices. The odd operation preserves comparison with
+For fixed-point words the two spacings are known in advance.
+Significand rounding introduces one more question. Could the first
+rounding move the input across a power of two and change the grid that
+the second rounding uses? At any fine precision above one, both edges
+of the interval are even fine-grid indices. The odd operation preserves comparison with
 both, including an input that lies exactly on the lower edge.
 
 With two more significant bits than the target, the coarse spacing is
@@ -29,6 +30,11 @@ with them fixes the exponent of the intermediate result.
 `roundPrecision_odd_intermediate` applies
 `roundGrid_odd_intermediate` to the actual second-stage spacing.
 These are the roles of §6.4, Lemma 6.72, and §6.5, Lemma 6.92.
+
+Boldo and Melquiond illustrate the false-midpoint problem in Figure 2
+of their paper on round-to-odd. Section III develops the remedy and
+the later sections apply it to summation and fused multiply-add.
+[Emulation of a FMA and Correctly Rounded Sums](https://doi.org/10.1109/TC.2007.70819) · [Authors’ open PDF](https://guillaume.melquiond.fr/doc/08-tc.pdf)
 -/
 
 namespace FormalArithmetic.Float

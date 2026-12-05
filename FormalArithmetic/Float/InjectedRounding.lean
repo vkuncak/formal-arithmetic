@@ -3,8 +3,10 @@ import FormalArithmetic.Float.WordRounding
 /-!
 # Rounding by injecting a constant
 
-A right shift ordinarily truncates. Adding a constant before shifting
-lets the adder do the increment as well. For a grid of width $2h$,
+If an adder already forms the value to be rounded, its carry can make
+the rounding decision too. Adding a small bias in the part of the word
+that will be shifted away produces a carry exactly when the retained
+part should increase. For a grid of width $2h$,
 the directed modes inject either zero or $2h-1$. The latter advances
 the result when any discarded bit is set. Nearest-away injects $h$.
 

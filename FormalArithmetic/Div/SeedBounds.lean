@@ -3,11 +3,13 @@ import FormalArithmetic.Div.ReciprocalSeed
 /-!
 # Integer certificates for the reciprocal table
 
-On a 24-bit grid, write a normalized denominator as
-$b=(2^{23}+2^{16}i+j)/2^{23}$, where $i$ is the 7-bit table index and
-$j$ is the low 16-bit offset. The exact seed numerator over $2^{58}$
-is $N=2^{31}C_0'-2^{18}jC_1'+j^2C_2'$, using the stored coefficient
-magnitudes. Write $B=2^{23}+2^{16}i+j$.
+Testing a polynomial at each table address says little about the
+denominators *between* addresses. Each of the 128 rows serves
+$2^{16}$ possible 24-bit inputs. Write a normalized denominator as
+$b=(2^{23}+2^{16}i+j)/2^{23}$ with row $i$ and within-row offset $j$.
+Using the stored coefficient magnitudes, the exact seed numerator over
+$2^{58}$ is $N=2^{31}C_0'-2^{18}jC_1'+j^2C_2'$. Write
+$B=2^{23}+2^{16}i+j$ for the denominator’s integer significand.
 
 Two inequalities put the seed more than half a rounding step above $1/2$
 and strictly below $1$.

@@ -3,12 +3,15 @@ import FormalArithmetic.Datapath.GraphicsFMA
 /-!
 # Encoded graphics FMA inputs and scale control
 
-Chapter 22 accepts three single-precision words and a signed scale
-control. The finite decoder retains a sign, a 24-bit coefficient, and
-the binary weight of the coefficient's low bit. A normal restores the
-hidden bit and uses the stored exponent minus 150. A subnormal uses the
-stored fraction directly at weight $2^{-149}$. Keeping a separate sign
-preserves both encodings of zero.
+A graphics shader can request a power-of-two scale on the fused result
+$(ab+c)2^d$. A tiny addend can then affect a perfectly ordinary output.
+The example below takes the smallest positive binary32 number and makes
+its contribution visible in the final significand. To track that
+contribution, decode each finite input as a signed 24-bit coefficient
+times a power of two. A normal number restores the hidden bit and has
+low-bit weight $2^{e-150}$ for stored exponent $e$. A subnormal uses
+its fraction directly at weight $2^{-149}$. Keeping the sign separately
+also distinguishes the two encodings of zero.
 
 The scale mux in §22.3 serves finite nonzero multiplicands and a
 subnormal addend. It uses the two *stored* exponent fields, whose sum

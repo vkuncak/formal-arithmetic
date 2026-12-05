@@ -4,10 +4,13 @@ import Init.Omega
 /-!
 # Ripple-carry addition
 
-An unsigned word of width $w$ contains bits numbered $0$ through $w-1$.
-Bit $i$ contributes $2^i$ when it is set. The sum of two words and an
-incoming carry bit can require $w+1$ bits. We return the low $w$ bits
-together with the last carry, which has weight $2^w$.
+Consider adding one to a word ending in a run of ones. Every bit in
+the run turns to zero, and the carry reaches the first zero above the
+run. If the whole word consists of ones, the carry leaves the word
+altogether. A ripple adder makes that dependency visible one column
+at a time. For two unsigned $w$-bit inputs and an incoming carry it
+returns $w$ low bits and a last carry of weight $2^w$. Numbering
+columns from 0 gives each set bit $i$ its usual weight $2^i$.
 
 ## Which part of the sum matters?
 

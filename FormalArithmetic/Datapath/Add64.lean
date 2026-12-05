@@ -4,11 +4,18 @@ import FormalArithmetic.Float.WordRounding
 /-!
 # Alignment, cancellation and fused addition
 
-Section 17.2 aligns two significands on a common binary grid. This module
-uses a signed integer coefficient to retain the aligned bits. Keeping the
-full tail gives a useful finite arithmetic reference for a shorter circuit.
-A separate projection gives the guard and sticky bits that the rounded
-path needs. Chapter 6 already relates those two bits to the exact fraction.
+Two additions stress opposite ends of a significand. In $1-7/8$,
+cancellation makes a low bit the leading bit of the answer. In
+$1-2^{-110}$, the tiny operand is too far away for both leading ones to fit
+in the binary64 adder, yet it puts the answer strictly below one. The unit
+must preserve enough information to round both results, including knowing
+when a result rounded to one was inexact.
+
+Writing both significands as integers on a common grid gives an exact
+reference for either case (§17.2). The bounded circuit keeps the leading
+bits and summarizes the discarded tail. The guard bit marks half a rounding
+unit and sticky records whether any lower bit was one. Chapter 6 explains
+how these two bits determine the rounding decision.
 
 For example, the coefficients of $1$ and $-7/8$ are $1$ at weight $2^0$
 and $-7$ at weight $2^{-3}$. The aligning shift puts the first coefficient
@@ -25,6 +32,12 @@ described at the start of Chapter 17, leading-zero anticipation
 overlaps the alignment and addition in the first cycle. The
 second cycle handles exponent calculation and rounding. The
 finite result theorems here describe the arithmetic composition.
+
+For a second adder design, Seidel and Even explain how the exponent gap
+can separate the work of cancellation from wide alignment. Their near and
+far paths give a useful comparison for the two cases above.
+[On the Design of Fast IEEE Floating-Point Adders](https://doi.org/10.1109/ARITH.2001.930118)
+([open paper](https://web.stanford.edu/class/ee486/doc/seidel2001.pdf)).
 
 -/
 

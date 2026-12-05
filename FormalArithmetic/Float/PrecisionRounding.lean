@@ -4,10 +4,12 @@ import FormalArithmetic.Float.Rounding
 /-!
 # Significand precision and denormals
 
-A positive significand precision $p$ retains $p$ bits starting at the
-leading one. For a value with binary exponent $e$, the last retained bit
-has weight $2^{e+1-p}$. Use that weight as the step of the grid from the
-preceding section. The grid includes the first point of the next binade
+Choosing a rounding mode settles which neighbor wins. Finding the
+neighbors themselves depends on how far apart representable values are
+at the input's magnitude. A positive significand precision $p$ retains
+$p$ bits starting at the leading one. For a value with binary exponent
+$e$, the last retained bit has weight $2^{e+1-p}$. Use that weight as
+the step of the grid from the preceding section. The grid includes the first point of the next binade
 (the next interval between consecutive powers of two), so a carry out
 of the significand is accounted for by the exact rational output.
 

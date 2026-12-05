@@ -3,6 +3,8 @@ import FormalArithmetic.Datapath.ScheduledAdd64
 /-!
 # Register boundaries of the binary64 adder
 
+The timing question begins once the operands have been prepared. Take a
+snapshot at each enabled edge to see which signals must survive a stall.
 In the first cycle the alignment shifter and 108-bit adder run alongside
 leading-zero anticipation. The normalizing shift produces the word at the
 cycle boundary. The next cycle consumes the sign, adjusted exponent,

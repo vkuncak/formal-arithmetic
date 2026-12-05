@@ -4,7 +4,9 @@ import FormalArithmetic.ISA.Arm
 /-!
 # From encoded operands to the divider ports
 
-Section 18.2 counts leading zeros in a subnormal significand, shifts the
+A tiny divisor and an ordinary divisor can use the same selection table
+if their leading ones arrive at the same position. Section 18.2 counts
+leading zeros in a subnormal significand, shifts the
 leading one into a fixed position, and compensates in the exponent. The
 same alignment handles all three precisions. Here the leading one is
 placed at bit 63 in an intermediate word. The high bit guarantees that

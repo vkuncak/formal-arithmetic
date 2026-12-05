@@ -3,12 +3,17 @@ import Std
 /-!
 # SRT digit recurrences
 
-For division, the state stores a partial quotient, its current place value,
-and the signed remainder. Their decoding equation is
-$x=dQ+uR$, with $u=r^{1-j}$ after $j$ steps. For square root the equation
-is $x=Q^2+uR$ with $u=r^{-j}$. Carrying the place alongside the remainder
-keeps the iteration executable with rational arithmetic and positive or
-negative integer digits. A selector can use an approximate remainder.
+Long division can commit to the wrong digit if it estimates a
+remainder from too few leading bits. SRT gives the selector some room
+by admitting negative digits. A later digit can bring an overestimate
+back down. The proof tracks exactly how much of the input remains to
+be explained by the digits chosen so far.
+
+For a dividend $x$ and divisor $d$, let $Q$ be the partial quotient,
+$u$ its current place, and $R$ the signed remainder. Then $x=dQ+uR$,
+with $u=r^{1-j}$ after $j$ digits in radix $r$. For square root the
+corresponding identity is $x=Q^2+uR$, with $u=r^{-j}$. Storing the
+place makes either identity executable with rational arithmetic.
 
 For example, three radix-4 root steps with digits $-1,0,0$ on $9/16$
 give $Q=3/4$ and zero remainder. The digit interval theorem explains
@@ -37,6 +42,14 @@ Read `divStep` and `rootStep` for the datapaths, then
 invariants. Each decoding theorem accepts an arbitrary digit stream.
 Accuracy requires an additional contract on the choices
 (`DivAdmissible` or `RootAdmissible`), which the table proofs supply.
+
+Wikipedia’s discussion of SRT division illustrates why signed digits
+permit more than one safe choice. Russinoff’s article develops table
+admissibility for a maximally redundant design. The tables in this
+chapter use minimally redundant digit sets.
+[Division algorithm](https://en.wikipedia.org/wiki/Division_algorithm#SRT_division) ·
+[Computation and Formal Verification of SRT Quotient and Square Root Digit Selection Tables](https://doi.org/10.1109/TC.2012.40) ·
+[Open paper](https://www.russinoff.com/papers/srt8.pdf)
 -/
 
 namespace FormalArithmetic.SRT

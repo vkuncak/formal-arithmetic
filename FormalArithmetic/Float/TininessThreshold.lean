@@ -4,10 +4,12 @@ import Init.Omega
 /-!
 # Predicting tininess from a boundary
 
-Suppose the scaled input magnitude is already below a given normal boundary.
-For rounding toward zero, it stays below that boundary. For rounding away
-from zero, it reaches the boundary precisely when it lies strictly above the
-previous grid point. Nearest rounding reaches the boundary at the midpoint
+A tiny input can round up to the smallest normal. To predict that
+crossing, an exception detector can compare the unrounded magnitude
+with a single threshold. Its position depends on the rounding mode.
+For rounding toward zero, an input below the boundary stays below it.
+For rounding away from zero, the magnitude reaches the boundary
+precisely when it lies strictly above the previous grid point. Nearest rounding reaches the boundary at the midpoint
 between that previous point and the boundary, inclusive when the boundary's
 grid index is even.
 

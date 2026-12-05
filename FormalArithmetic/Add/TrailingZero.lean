@@ -3,11 +3,12 @@ import FormalArithmetic.Add.CarrySave
 /-!
 # Predicting the low zero bits of a sum
 
-The low bits of an addition can be tested for zero before carries have
-propagated. Compute the XOR of the two operands. Compute their OR, shift
-it up one bit, and fill the vacated bit with the incoming carry. XOR the
-two results. The new word and the exact sum have the same zero low
-prefixes, so their least set bit occurs at the same position, if any.
+A rounder may need just one fact about the bottom of a sum. Did it
+discard any set bit? That question can be answered while the carry is
+still propagating. Take the XOR of the two operands. XOR it with their
+bitwise OR shifted up one position and filled at the bottom with the
+incoming carry. The resulting word and the sum have identical lengths
+of trailing zeroes, even when their other bits differ.
 
 For example, with four-bit inputs 3 and 5 and carry zero, the sum is 8
 and the predicted word is `6 ^^^ 14 = 8`. For inputs 2 and 3 and carry

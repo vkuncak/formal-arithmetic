@@ -5,22 +5,32 @@ import FormalArithmetic.Float.RootRounding
 /-!
 # SSE arithmetic and packed writeback
 
-Consider two addition lanes. One lane adds a signaling NaN to 1. The other
-adds two large finite numbers whose rounded sum overflows. Which flags can
-software see? If invalid is unmasked, the first lane suppresses writeback
-for the whole instruction and the overflow flag from the other lane is never
-recorded. If invalid is masked, the second lane's overflow now matters.
-Sections 12.2–12.5 specify this ordering of effects. Independent operand
-classifiers can feed a shared mask test with no implied clock boundary.
+A packed addition computes several sums but writes one register. Suppose
+one lane adds a signaling NaN to 1, while another adds two finite numbers
+large enough to overflow. Which exceptions can software see? If invalid
+operation is unmasked, the first lane blocks the entire write. The new
+overflow in the other lane never reaches the status register. Mask invalid
+operation and the overflow can become visible.
 
-The model below uses all 16 relevant MXCSR bits. A lane proposes a result
-and two sets of new flags. Packed writeback combines the pre-computation
-flags of all lanes before admitting any post-computation flags. Old sticky
-flags survive, but only newly raised conditions can suppress this write.
-`FormalArithmetic.ISA.SSE.writeback_iff` states the joint condition for any
-number of lanes. For an unmasked division of 1 by 0 packed with 2 divided
-by 1, the result is an empty destination and ZE set. Masking ZE instead
-writes positive infinity and 2, with ZE still set.
+MXCSR is the control and status register shared by the lanes. A *mask*
+allows the instruction to handle an exception and continue. A *sticky flag*
+records that the condition occurred and stays set until cleared. Only a
+newly raised condition can inhibit the current write. Sections 12.2–12.5
+distinguish flags raised while inspecting the operands from flags raised while
+rounding. Combining the operand flags across lanes before testing the rounding
+flags explains the priority in the example. The two tests express logical
+priority and can share combinational operand classifiers.
+
+`FormalArithmetic.ISA.SSE.writeback_iff` characterizes this decision for any
+number of lanes. A small example packs $1/0$ with $2/1$. With divide-by-zero
+unmasked the instruction sets ZE (the divide-by-zero flag) and suppresses the
+write. Masking the exception writes positive infinity and 2, and still sets ZE.
+
+For the register layout, Wikipedia illustrates the packed elements of an XMM
+register. Intel's programming manual, volume 1, describes the MXCSR masks and
+SIMD floating-point exceptions used here.
+[Streaming SIMD Extensions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions) ·
+[Intel software developer’s manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
 -/
 
 namespace FormalArithmetic.ISA.SSE
@@ -111,12 +121,15 @@ def overflowValue (f : Format) (mode : RoundingMode) (neg : Bool) : Value f :=
 /-!
 ## Rounding a finite exact result
 
-First round with precision $p$ and an unrestricted exponent. Its magnitude
-selects one of three paths. Overflow can deliver infinity or a signed maximum
-finite number. In the tiny range, a masked underflow either flushes to signed
-zero or rounds the original input on the denormal grid. For gradual underflow
-only an inexact denormal rounding raises the underflow and precision flags.
-An exact tiny result can therefore be written with both flags clear.
+Near zero, a tiny exact sum and a tiny inexact sum can lead to different
+status words even if both results are subnormal. To see where the
+distinction comes from, first round the significand to $p$ bits with an
+unrestricted exponent. Its magnitude selects the overflow, ordinary, or
+tiny path. Overflow can deliver infinity or the signed maximum finite
+number. In the tiny range with underflow masked, the control word selects
+flushing to signed zero or rounding the original input on the subnormal
+grid. On the gradual path, only an inexact rounding on that grid raises the
+underflow and precision flags.
 -/
 
 /-- **Source:** Chapter 12, §12.5.
@@ -282,17 +295,20 @@ theorem binaryLane_exact {f : Format} (op : BinaryOp) (mxcsr : BitVec 16) (a b :
 /-!
 ## Square root and fused multiplication
 
-A positive numerical square root can be irrational even for a binary input.
-Chapter 7 supplies a rational value carrying two guard positions whose
-comparisons with rounding boundaries determine the final rounding. For a
-fused multiply-add, all three operands are rational and one exact multiply
-and add suffices. The product can cross a rounding boundary and its low bits
-still influence the cancellation with the addend. For example, single precision can
+The specification uses exact arithmetic to decide what the hardware should
+round. That poses an immediate question for square root. Even a binary input
+such as 2 has an irrational root. Chapter 7 supplies a rational approximation
+with two guard positions whose comparisons with rounding boundaries determine
+the final rounding.
+
+Fused multiply-add poses a different problem. All three operands are rational,
+but rounding the product can erase the entire answer. Single precision can
 represent both $1+2^{-23}$ and $1-2^{-23}$. Their exact product is
 $1-2^{-46}$. Subtracting 1 in the fused operation produces $-2^{-46}$,
 whereas rounding the product first would give 1 and lose that difference.
 `FormalArithmetic.ISA.SSE.fmaLane_normal` connects this single rounding to
-the destination and precision flag. [Executable reference](https://github.com/acl2/acl2/blob/1552bf78633132de2f27267bed4f5848ec13c8ea/books/rtl/rel11/lib/excps.lisp#L266-L412)
+the destination and precision flag.
+[Executable reference](https://github.com/acl2/acl2/blob/1552bf78633132de2f27267bed4f5848ec13c8ea/books/rtl/rel11/lib/excps.lisp#L266-L412)
 -/
 
 /-- **Source:** Chapter 7, Definition 7.3, and Chapter 12, §§12.3–12.5.
