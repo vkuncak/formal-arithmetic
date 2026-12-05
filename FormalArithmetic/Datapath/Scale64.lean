@@ -210,4 +210,57 @@ theorem cut_clamp (coefficient : BitVec 53) (distance : Nat) :
   · rw [Nat.min_eq_right h]
   · rw [Nat.min_eq_left (by omega), cut_far coefficient 63 (by decide), cut_far coefficient distance (by omega)]
 
+/-!
+## Saturating the exponent control
+
+The two extreme controls use representative shifts $-4096$ and $4096$.
+The representation bounds of a nonzero binary64 input ensure that the
+representatives take the same rounding branches as the original exponent.
+An extreme negative shift discards every magnitude bit and retains sticky.
+An extreme positive shift always overflows. The sign and rounding mode
+still select the final word and the architecture's status flags.
+-/
+
+/-- **Source:** Russinoff §§16.3 and 16.5, ordinary and extreme scale paths.
+**Definition:** A binary64 scaling path using the signed exponent control.
+**Rationale:** Only the ordinary path needs the exact signed 14-bit sum.
+**Formalization:** The extreme paths use bounded representatives for the common Arm rounder. -/
+def scale64 (status : BitVec 32) (operand shift : BitVec 64) :
+    Option (ISA.Arm.Result doubleFormat) :=
+  let field := (unpackFields (f := doubleFormat) operand).exponent
+  match exponentControl field shift with
+  | .hugeNegative => ISA.Arm.scale .double status operand (-4096)
+  | .hugePositive => ISA.Arm.scale .double status operand 4096
+  | .ordinary biased =>
+    ISA.Arm.scale .double status operand (biased.toInt - (effectiveBias field : Int))
+
+/-- **Source:** Russinoff Theorem 16.2, encoded FSCALE data and flags.
+**Statement:** The bounded scale control gives the architectural data and FPSCR
+for every operand and signed 64-bit scale.
+**Proof:** The ordinary path cancels its bias exactly. The extreme paths use
+the proven rounding invariance beyond either bound.
+**Formalization:** Applies to special operands, both signs, and all FPSCR controls. -/
+theorem scale64_correct (status : BitVec 32) (operand shift : BitVec 64) :
+    scale64 status operand shift = ISA.Arm.scale .double status operand shift.toInt := by
+  let field : BitVec 11 := (unpackFields (f := doubleFormat) operand).exponent
+  change (match exponentControl field shift with
+    | .hugeNegative => ISA.Arm.scale .double status operand (-4096)
+    | .hugePositive => ISA.Arm.scale .double status operand 4096
+    | .ordinary biased =>
+      ISA.Arm.scale .double status operand (biased.toInt - (effectiveBias field : Int))) = _
+  have clamp := ISA.Arm.scale_clamped_double status operand shift.toInt
+  by_cases lo : shift.toInt < -4096
+  · rw [(exponentControl_negative _ _).mpr lo]
+    simpa only [lo,ite_true] using clamp
+  · by_cases hi : 4096 ≤ shift.toInt
+    · rw [(exponentControl_positive _ _).mpr hi]
+      simpa only [lo,hi,ite_false,ite_true] using clamp
+    · obtain ⟨biased,eq,weight,_,_⟩ := exponentControl_ordinary
+        field shift (by omega) (by omega)
+      rw [eq]
+      dsimp only
+      rw [weight]
+      congr 1
+      omega
+
 end FormalArithmetic.Datapath.Scale64

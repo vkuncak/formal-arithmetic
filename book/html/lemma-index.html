@@ -10,7 +10,7 @@
 <main><h1>Lemma index</h1><p>Browse the English and Lean statements by chapter. Select a Lean name to open the checked declaration.</p>
 <div class="filters"><label>Filter by Lean name <input id="lemma-filter" type="search" autocomplete="off"></label>
 <label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter01.html">1. Basic Arithmetic Functions</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter04.html">4. Floating-Point Numbers</option><option value="Chapter05.html">5. Floating-Point Formats</option><option value="Chapter06.html">6. Rounding</option><option value="Chapter07.html">7. IEEE-Compliant Square Root</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option><option value="Chapter10.html">10. SRT Division and Square Root</option><option value="Chapter11.html">11. Division Based on Fused Multiply-Add</option><option value="Chapter12.html">12. SSE Floating-Point Instructions</option><option value="Chapter13.html">13. x87 Instructions</option><option value="Chapter14.html">14. Arm Floating-Point Instructions</option><option value="Chapter15.html">15. The RAC Modeling Language</option><option value="Chapter16.html">16. Double-Precision Multiplication and Scaling</option><option value="Chapter17.html">17. Double-Precision Addition and Fused Multiply-Add</option><option value="Chapter18.html">18. Multi-precision Radix-8 SRT Division</option><option value="Chapter19.html">19. 64-bit Integer Division</option><option value="Chapter20.html">20. Multi-precision Radix-4 SRT Square Root</option><option value="Chapter21.html">21. Multi-precision Radix-2 SRT Division</option><option value="Chapter22.html">22. Fused Multiply-Add of a Graphics Processor</option></select></label></div>
-<p id="lemma-count" role="status">459 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
+<p id="lemma-count" role="status">509 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
     binaryScale (a + b) = binaryScale a * binaryScale b</code></pre></article>
 <article id="decl-FormalArithmetic.Float.binaryScale_pos" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_pos">FormalArithmetic.Float.binaryScale_pos</a></h3><div class="english-statement"><p>Every binary grid has positive spacing.</p></div><pre><code>theorem binaryScale_pos (e : Int) : 0 &lt; binaryScale e</code></pre></article>
 <article id="decl-FormalArithmetic.Float.floor_ceil_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.floor_ceil_bounds">FormalArithmetic.Float.floor_ceil_bounds</a></h3><div class="english-statement"><p>Floor and ceiling bracket the input and each miss it by less than one.</p></div><pre><code>theorem floor_ceil_bounds (x : Rat) :
@@ -354,7 +354,12 @@ and the denormal-rounded value differs from the input.</p></div><pre><code>theor
 <article id="decl-FormalArithmetic.Float.underflows_onGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter06.html#decl-FormalArithmetic.Float.underflows_onGrid">FormalArithmetic.Float.underflows_onGrid</a></h3><div class="english-statement"><p>An exact multiple of the denormal grid step does not signal underflow.</p></div><pre><code>theorem underflows_onGrid (timing : TininessMode) (mode : RoundingMode) (precision minNormalExponent : Int)
     (index : Int) :
     underflows timing mode precision minNormalExponent
-      ((index : Rat) * binaryScale (minNormalExponent + 1 - precision)) = false</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter07.html"><summary>7. IEEE-Compliant Square Root <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.oddRoot_compare" class="lemma-entry"><h3><a class="lemma-name" href="Chapter07.html#decl-FormalArithmetic.Float.oddRoot_compare">FormalArithmetic.Float.oddRoot_compare</a></h3><div class="english-statement"><p>Comparing any coarse-grid candidate <code>q / 2^n</code> to the odd root gives the same
+      ((index : Rat) * binaryScale (minNormalExponent + 1 - precision)) = false</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter07.html"><summary>7. IEEE-Compliant Square Root <span>(8)</span></summary><article id="decl-FormalArithmetic.Float.cut_root_compare" class="lemma-entry"><h3><a class="lemma-name" href="Chapter07.html#decl-FormalArithmetic.Float.cut_root_compare">FormalArithmetic.Float.cut_root_compare</a></h3><div class="english-statement"><p>A guard-grid cut has equivalent three-way comparisons to the
+root approximation and, after squaring, to the positive radicand.</p></div><pre><code>theorem cut_root_compare (x : Rat) (hx : 0 &lt; x) (p k j : Nat) (depth : p+1 ≤ k) :
+    let step := binaryScale (rootShift x - p)
+    let c := ((j:Rat)/2)*step
+    compareOfLessAndEq (c*c) x = compareOfLessAndEq c (rootApprox x k)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.oddRoot_compare" class="lemma-entry"><h3><a class="lemma-name" href="Chapter07.html#decl-FormalArithmetic.Float.oddRoot_compare">FormalArithmetic.Float.oddRoot_compare</a></h3><div class="english-statement"><p>Comparing any coarse-grid candidate <code>q / 2^n</code> to the odd root gives the same
 three-way ordering as comparing its square to the radicand.</p></div><pre><code>theorem oddRoot_compare (a b n q : Nat) (bounded : a &lt; b) :
     compare (q ^ 2 * b) (a * 4 ^ n) = compare (2 * q) (oddRoot a b n)</code></pre></article>
 <article id="decl-FormalArithmetic.Float.rootApprox_compare_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter07.html#decl-FormalArithmetic.Float.rootApprox_compare_exact">FormalArithmetic.Float.rootApprox_compare_exact</a></h3><div class="english-statement"><p>For a positive candidate exact at precision <code>n</code>, its square has the same
@@ -629,7 +634,7 @@ unsigned input, including the book's width <span class="math-inline" data-math-i
 <article id="decl-FormalArithmetic.Mul.staticDigit_top_nonneg" class="lemma-entry"><h3><a class="lemma-name" href="Chapter09.html#decl-FormalArithmetic.Mul.staticDigit_top_nonneg">FormalArithmetic.Mul.staticDigit_top_nonneg</a></h3><div class="english-statement"><p>The last constant digit is nonnegative under the multiplier bound.</p></div><pre><code>theorem staticDigit_top_nonneg {w n : Nat} (y : BitVec w)
     (bounded : y.toNat ≤ staticLimit (n + 1)) : 0 ≤ staticDigit y n</code></pre></article>
 <article id="decl-FormalArithmetic.Mul.staticDigits_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter09.html#decl-FormalArithmetic.Mul.staticDigits_correct">FormalArithmetic.Mul.staticDigits_correct</a></h3><div class="english-statement"><p>Under the multiplier bound, the constant digits recover its exact unsigned value.</p></div><pre><code>theorem staticDigits_correct {w n : Nat} (y : BitVec w) (bounded : y.toNat ≤ staticLimit n) :
-    weightedDigits 2 (staticDigit y) n = (y.toNat : Int)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter10.html"><summary>10. SRT Division and Square Root <span>(45)</span></summary><article id="decl-FormalArithmetic.SRT.div4_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.div4_correct">FormalArithmetic.SRT.div4_correct</a></h3><div class="english-statement"><p>The actual radix-4 comparator maintains the residual bound whenever the
+    weightedDigits 2 (staticDigit y) n = (y.toNat : Int)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter10.html"><summary>10. SRT Division and Square Root <span>(47)</span></summary><article id="decl-FormalArithmetic.SRT.div4_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.div4_correct">FormalArithmetic.SRT.div4_correct</a></h3><div class="english-statement"><p>The actual radix-4 comparator maintains the residual bound whenever the
 input estimate is within one grid unit of the shifted remainder.</p></div><pre><code>theorem div4_correct (d : Rat) (s : State) (A : Int)
     (dl : 63/64 ≤ d) (dh : d ≤ 9/8)
     (rl : -(2/3 * d) ≤ s.remainder) (rh : s.remainder ≤ 2/3 * d)
@@ -724,6 +729,15 @@ into the certified prescaled interval.</p></div><pre><code>theorem prescale4_sel
     (miss : ∀ i &lt; 4, ¬root4Threshold b j i ≤ A → 128*s.remainder ≤ ((root4Threshold b j i : Int) : Rat)) :
     RootAdmissible 4 (2/3) s (root4Digit b j A)</code></pre></article>
 <article id="decl-FormalArithmetic.SRT.root4_place" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.root4_place">FormalArithmetic.SRT.root4_place</a></h3><div class="english-statement"><p>The place of the partial root after j digits is four to the power minus j.</p></div><pre><code>theorem root4_place (x : Rat) (j : Nat) : (root4 x j).place = (1/4)^j</code></pre></article>
+<article id="decl-FormalArithmetic.SRT.root4_reachable_decodes" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.root4_reachable_decodes">FormalArithmetic.SRT.root4_reachable_decodes</a></h3><div class="english-statement"><p>The place drops by one radix-four position per digit, the root
+lies on that binary grid, and its square plus the scaled residual reconstructs x.</p></div><pre><code>theorem root4_reachable_decodes {x : Rat} {j : Nat} {row : Fin 9} {s : State}
+    (reachable : Root4Reachable x j row s) :
+    s.place = (1/4)^j ∧ (∃ k : Int, s.value = (k : Rat)*s.place) ∧
+      s.value^2+s.place*s.remainder = x</code></pre></article>
+<article id="decl-FormalArithmetic.SRT.root4_reachable_invariant" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.root4_reachable_invariant">FormalArithmetic.SRT.root4_reachable_invariant</a></h3><div class="english-statement"><p>Every reachable state with valid truncated comparisons satisfies
+the quadratic residual bound, normalized root bounds, and the next table-row envelope.</p></div><pre><code>theorem root4_reachable_invariant (x : Rat) (xl : 1/4 ≤ x) (xh : x &lt; 1)
+    {j : Nat} {row : Fin 9} {s : State} (reachable : Root4Reachable x j row s) :
+    RootBound (2/3) s ∧ 1/2 ≤ s.value ∧ s.value ≤ 1 ∧ Root4RowValid row j s</code></pre></article>
 <article id="decl-FormalArithmetic.SRT.root4_represents" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.root4_represents">FormalArithmetic.SRT.root4_represents</a></h3><div class="english-statement"><p>The returned approximation and scaled remainder reconstruct the exact radicand.</p></div><pre><code>theorem root4_represents (x : Rat) (j : Nat) :
     (root4 x j).value^2+(root4 x j).place*(root4 x j).remainder = x</code></pre></article>
 <article id="decl-FormalArithmetic.SRT.root4_row_succ" class="lemma-entry"><h3><a class="lemma-name" href="Chapter10.html#decl-FormalArithmetic.SRT.root4_row_succ">FormalArithmetic.SRT.root4_row_succ</a></h3><div class="english-statement"><p>The saved threshold row follows the same digit selected for the arithmetic.</p></div><pre><code>theorem root4_row_succ (x : Rat) (j : Nat) :
@@ -1115,7 +1129,7 @@ against the original denominator.</p></div><pre><code>theorem truncatedReciproca
     (stillTiny : (r * binaryScale 24576).abs &lt; binaryScale (1 - (extendedFormat.bias : Int))) :
     postFinite fcw p u = (.finite (decide (u &lt; 0)) 0, 48, false)</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.X87.writeback_iff" class="lemma-entry"><h3><a class="lemma-name" href="Chapter13.html#decl-FormalArithmetic.ISA.X87.writeback_iff">FormalArithmetic.ISA.X87.writeback_iff</a></h3><div class="english-statement"><p>An x87 result is written exactly when all pre-computation flags are masked, regardless of post-computation flags.</p></div><pre><code>theorem writeback_iff (fcw fsw : BitVec 16) (pre post : BitVec 6) (c1 : Bool) (v : Value extendedFormat) :
-    (writeback fcw fsw pre post c1 v).2 = some v ↔ (pre &amp;&amp;&amp; ~~~(fcw.extractLsb&#x27; 0 6)) = 0</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter14.html"><summary>14. Arm Floating-Point Instructions <span>(16)</span></summary><article id="decl-FormalArithmetic.ISA.Arm.binary_add_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_add_finite">FormalArithmetic.ISA.Arm.binary_add_finite</a></h3><div class="english-statement"><p>With input flushing disabled, the common rounding path receives
+    (writeback fcw fsw pre post c1 v).2 = some v ↔ (pre &amp;&amp;&amp; ~~~(fcw.extractLsb&#x27; 0 6)) = 0</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter14.html"><summary>14. Arm Floating-Point Instructions <span>(17)</span></summary><article id="decl-FormalArithmetic.ISA.Arm.binary_add_finite" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.binary_add_finite">FormalArithmetic.ISA.Arm.binary_add_finite</a></h3><div class="english-statement"><p>With input flushing disabled, the common rounding path receives
 the exact sum and the sign for zero.</p></div><pre><code>theorem binary_add_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width)
     (sa sb : Bool) (x y : Rat) (hf : r.getLsbD 24 = false)
     (ha : decodeFinite (unpackFields a) = some (sa,x))
@@ -1179,7 +1193,13 @@ is evaluated by the chapter's odd root approximation and its final rounder.</p><
     squareRoot p r a = finish p r false (rootApprox x (p.format.precision+1))</code></pre></article>
 <article id="decl-FormalArithmetic.ISA.Arm.squareRoot_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.squareRoot_total">FormalArithmetic.ISA.Arm.squareRoot_total</a></h3><div class="english-statement"><p>ARM square root returns a data word and status for every
 input encoding and every control setting.</p></div><pre><code>theorem squareRoot_total (p : Precision) (r : BitVec 32) (a : BitVec p.format.width) :
-    ∃ result, squareRoot p r a = some result</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter15.html"><summary>15. The RAC Modeling Language <span>(24)</span></summary><article id="decl-FormalArithmetic.Model.ClockedCascade.resultAt_components" class="lemma-entry"><h3><a class="lemma-name" href="Chapter15.html#decl-FormalArithmetic.Model.ClockedCascade.resultAt_components">FormalArithmetic.Model.ClockedCascade.resultAt_components</a></h3><div class="english-statement"><p>The cascade produces the downstream result on the upstream observation stream.</p></div><pre><code>theorem ClockedCascade.resultAt_components
+    ∃ result, squareRoot p r a = some result</code></pre></article>
+<article id="decl-FormalArithmetic.ISA.Arm.squareRootUsing_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter14.html#decl-FormalArithmetic.ISA.Arm.squareRootUsing_correct">FormalArithmetic.ISA.Arm.squareRootUsing_correct</a></h3><div class="english-statement"><p>Agreement on every positive finite decode suffices for agreement
+with the architectural square-root result and cumulative status on every input.</p></div><pre><code>theorem squareRootUsing_correct (p : Precision) (r : BitVec 32) (a : BitVec p.format.width)
+    (kernel : BitVec 32 → BitVec p.format.width → Rat → Option (Result p.format))
+    (correct : ∀ r&#x27; a&#x27; x, decodeFinite (unpackFields a&#x27;) = some (false,x) → 0 &lt; x →
+      kernel r&#x27; a&#x27; x = finish p r&#x27; false (rootApprox x (p.format.precision+1))) :
+    squareRootUsing p r a kernel = squareRoot p r a</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter15.html"><summary>15. The RAC Modeling Language <span>(24)</span></summary><article id="decl-FormalArithmetic.Model.ClockedCascade.resultAt_components" class="lemma-entry"><h3><a class="lemma-name" href="Chapter15.html#decl-FormalArithmetic.Model.ClockedCascade.resultAt_components">FormalArithmetic.Model.ClockedCascade.resultAt_components</a></h3><div class="english-statement"><p>The cascade produces the downstream result on the upstream observation stream.</p></div><pre><code>theorem ClockedCascade.resultAt_components
     {inputs wires outputs leftRegisters rightRegisters : List Ty}
     (circuit : ClockedCascade inputs wires outputs leftRegisters rightRegisters)
     (stream : Nat → Env inputs) (t : Nat) :
@@ -1299,7 +1319,25 @@ and each transition on the given input stream preserves it.</p></div><pre><code>
     (swap w x y).next = .cons (.var (.there .here)) (.cons (.var .here) .nil)</code></pre></article>
 <article id="decl-FormalArithmetic.Model.swap_second" class="lemma-entry"><h3><a class="lemma-name" href="Chapter15.html#decl-FormalArithmetic.Model.swap_second">FormalArithmetic.Model.swap_second</a></h3><div class="english-statement"><p>The second edge restores the two initial words.</p></div><pre><code>theorem swap_second (w : Nat) (x y : BitVec w) :
     ((swap w x y).lower.resultAt (fun _ =&gt; Env.empty) 2 : Env [.word w, .word w]) =
-      (Env.push x (Env.push y Env.empty) : Env [.word w, .word w])</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter16.html"><summary>16. Double-Precision Multiplication and Scaling <span>(13)</span></summary><article id="decl-FormalArithmetic.Datapath.finite64_sound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.finite64_sound">FormalArithmetic.Datapath.finite64_sound</a></h3><div class="english-statement"><p>A successfully unpacked operand agrees with the Chapter 5 decoder.</p></div><pre><code>theorem finite64_sound (fields : Fields doubleFormat) (x : Finite64) (h : finite64 fields = some x) :
+      (Env.push x (Env.push y Env.empty) : Env [.word w, .word w])</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter16.html"><summary>16. Double-Precision Multiplication and Scaling <span>(27)</span></summary><article id="decl-FormalArithmetic.Datapath.BoothTree64.compress_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.compress_correct">FormalArithmetic.Datapath.BoothTree64.compress_correct</a></h3><div class="english-statement"><p>For every possible assignment to all 29 source inputs, the final register-width sum is the sum of the aligned input rows.</p></div><pre><code>theorem compress_correct (pp : Fin 27 → BitVec 57) (ia : BitVec 52) (ib : BitVec 53) :
+    (compress pp ia ib).1 + (compress pp ia ib).2 = (alignedRows pp ia ib).sum</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.computeProduct_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.computeProduct_correct">FormalArithmetic.Datapath.BoothTree64.computeProduct_correct</a></h3><div class="english-statement"><p>The exact 27-cell compressor tree on the source Booth rows agrees with the previously verified binary64 significand product for every fraction and pair of leading bits.</p></div><pre><code>theorem computeProduct_correct (a b : BitVec 52) (an bn : Bool) :
+    computeProduct a b an bn = Datapath.product53 a b an bn</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.computeProduct_value" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.computeProduct_value">FormalArithmetic.Datapath.BoothTree64.computeProduct_value</a></h3><div class="english-statement"><p>Reading the final 106 bits as an unsigned integer gives the full product of the two restored significands.</p></div><pre><code>theorem computeProduct_value (a b : BitVec 52) (an bn : Bool) :
+    (computeProduct a b an bn).toNat = Datapath.significand53 a an * Datapath.significand53 b bn</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.Network.eval_sum" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.Network.eval_sum">FormalArithmetic.Datapath.BoothTree64.Network.eval_sum</a></h3><div class="english-statement"><p>The tree's two output words represent the sum of all its inputs modulo the word width.</p></div><pre><code>theorem Network.eval_sum {w n : Nat} (net : Network n) (rows : List (BitVec w)) (len : rows.length = n) :
+    (net.eval rows).1 + (net.eval rows).2 = rows.sum</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.partialProducts_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.partialProducts_correct">FormalArithmetic.Datapath.BoothTree64.partialProducts_correct</a></h3><div class="english-statement"><p>Adding the 27 source partial products at their respective offsets gives the product of the two stored fractions modulo the 106-bit width.</p></div><pre><code>theorem partialProducts_correct (a b : BitVec 52) :
+    (List.ofFn (fun i : Fin 27 =&gt; (partialProduct a b i).zeroExtend 106 &lt;&lt;&lt; (2*(i.val-1)))).sum =
+      BitVec.ofNat 106 (a.toNat*b.toNat)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.unroundedProduct_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.unroundedProduct_correct">FormalArithmetic.Datapath.BoothTree64.unroundedProduct_correct</a></h3><div class="english-statement"><p>The unrounded output of the concrete multiplier represents the exact signed rational product.</p></div><pre><code>theorem unroundedProduct_correct (a b : Datapath.Finite64) :
+    (unroundedProduct a b).value = a.value * b.value</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.unroundedProduct_eq" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.unroundedProduct_eq">FormalArithmetic.Datapath.BoothTree64.unroundedProduct_eq</a></h3><div class="english-statement"><p>The tree produces the same whole record as the width-generic product model.</p></div><pre><code>theorem unroundedProduct_eq (a b : Datapath.Finite64) :
+    unroundedProduct a b = Datapath.unrounded64 a.fraction b.fraction a.leading b.leading
+      a.sign b.sign a.exponent b.exponent</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.BoothTree64.unroundedProduct_negative" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.BoothTree64.unroundedProduct_negative">FormalArithmetic.Datapath.BoothTree64.unroundedProduct_negative</a></h3><div class="english-statement"><p>The sign output of a nonzero finite product is set exactly when the numerical product is negative.</p></div><pre><code>theorem unroundedProduct_negative (a b : Datapath.Finite64) (nz : a.value * b.value ≠ 0) :
+    (unroundedProduct a b).negative = true ↔ a.value * b.value &lt; 0</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.finite64_sound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.finite64_sound">FormalArithmetic.Datapath.finite64_sound</a></h3><div class="english-statement"><p>A successfully unpacked operand agrees with the Chapter 5 decoder.</p></div><pre><code>theorem finite64_sound (fields : Fields doubleFormat) (x : Finite64) (h : finite64 fields = some x) :
     decodeFinite fields = some (x.sign, x.value)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.finiteMultiply64_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.finiteMultiply64_correct">FormalArithmetic.Datapath.finiteMultiply64_correct</a></h3><div class="english-statement"><p>The finite multiplier returns the architectural rounding of
 the exact product and its corresponding updated flags.</p></div><pre><code>theorem finiteMultiply64_correct (r : BitVec 32) (a b : Finite64) :
@@ -1329,6 +1367,9 @@ strictly between -4096 and 6144.</p></div><pre><code>theorem exponentControl_ord
       -4096 &lt; biased.toInt ∧ biased.toInt &lt; 6144</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Scale64.exponentControl_positive" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.Scale64.exponentControl_positive">FormalArithmetic.Datapath.Scale64.exponentControl_positive</a></h3><div class="english-statement"><p>The upper route is selected precisely for signed scales at least 4096.</p></div><pre><code>theorem exponentControl_positive (field : BitVec 11) (scale : BitVec 64) :
     exponentControl field scale = .hugePositive ↔ 4096 ≤ scale.toInt</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.Scale64.scale64_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.Scale64.scale64_correct">FormalArithmetic.Datapath.Scale64.scale64_correct</a></h3><div class="english-statement"><p>The bounded scale control gives the architectural data and FPSCR
+for every operand and signed 64-bit scale.</p></div><pre><code>theorem scale64_correct (status : BitVec 32) (operand shift : BitVec 64) :
+    scale64 status operand shift = ISA.Arm.scale .double status operand shift.toInt</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Scale64.scaleOrdinary_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.Scale64.scaleOrdinary_correct">FormalArithmetic.Datapath.Scale64.scaleOrdinary_correct</a></h3><div class="english-statement"><p>The ordinary word-width exponent route gives the same architectural
 result and exception status as scaling with the complete signed exponent.</p></div><pre><code>theorem scaleOrdinary_correct (status : BitVec 32) (operand scale : BitVec 64)
     (lo : -4096 ≤ scale.toInt) (hi : scale.toInt &lt; 4096) :
@@ -1340,7 +1381,38 @@ The result is exact even when the high product bit is set.</p></div><pre><code>t
 <article id="decl-FormalArithmetic.Datapath.unrounded64_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.unrounded64_correct">FormalArithmetic.Datapath.unrounded64_correct</a></h3><div class="english-statement"><p>The handoff satisfies Corollary 16.2 with exponents expressed as low-bit weights.</p></div><pre><code>theorem unrounded64_correct (a b : BitVec 52) (an bn sa sb : Bool) (ea eb : Int) :
     (unrounded64 a b an bn sa sb ea eb).value =
       ((if sa then -1 else 1) * (significand53 a an : Rat) * binaryScale ea) *
-      ((if sb then -1 else 1) * (significand53 b bn : Rat) * binaryScale eb)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter17.html"><summary>17. Double-Precision Addition and Fused Multiply-Add <span>(13)</span></summary><article id="decl-FormalArithmetic.Datapath.add64_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.add64_correct">FormalArithmetic.Datapath.add64_correct</a></h3><div class="english-statement"><p>The addition wrapper agrees with the Arm scalar reference.</p></div><pre><code>theorem add64_correct (r : BitVec 32) (a b : BitVec doubleFormat.width) :
+      ((if sb then -1 else 1) * (significand53 b bn : Rat) * binaryScale eb)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.unroundedRecord64_interval" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.unroundedRecord64_interval">FormalArithmetic.Datapath.unroundedRecord64_interval</a></h3><div class="english-statement"><p>A handoff with overflow clear bounds the exact magnitude in one unit
+of the record's grid. Sticky is clear exactly at the lower endpoint.</p></div><pre><code>theorem unroundedRecord64_interval (p : Product64)
+    (nof : (unroundedRecord64 p).exponentOverflow = false) :
+    let r := unroundedRecord64 p
+    let a := (r.coefficient.toNat : Rat)
+    let u := binaryScale r.weight
+    a*u ≤ p.value.abs ∧ p.value.abs &lt; (a+1)*u ∧
+      (r.sticky = false ↔ p.value.abs = a*u)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.unroundedRecord64_normal" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.unroundedRecord64_normal">FormalArithmetic.Datapath.unroundedRecord64_normal</a></h3><div class="english-statement"><p>The exponent and fraction reconstruct the full product with no lost bit.</p></div><pre><code>theorem unroundedRecord64_normal (p : Product64) (nz : p.coefficient.toNat ≠ 0)
+    (lo : -1022 ≤ p.leadingExponent) (hi : p.leadingExponent &lt; 1025) :
+    let r := unroundedRecord64 p
+    r.negative = p.negative ∧ r.exponentOverflow = false ∧ r.sticky = false ∧
+      (r.exponent.toNat : Int) = p.leadingExponent + 1023 ∧
+      p.value.abs = (1 + (r.fraction.toNat : Rat)/2^105) *
+        binaryScale ((r.exponent.toNat : Int)-1023)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.unroundedRecord64_overflow" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.unroundedRecord64_overflow">FormalArithmetic.Datapath.unroundedRecord64_overflow</a></h3><div class="english-statement"><p>The exponent-overflow indicator gives the specified lower bound on the product.</p></div><pre><code>theorem unroundedRecord64_overflow (p : Product64) (h : (unroundedRecord64 p).exponentOverflow = true) :
+    binaryScale 1025 ≤ p.value.abs</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.unroundedRecord64_sign" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.unroundedRecord64_sign">FormalArithmetic.Datapath.unroundedRecord64_sign</a></h3><div class="english-statement"><p>The output sign is the product sign, which for a nonzero
+coefficient is also the comparison of the exact product with zero.</p></div><pre><code>theorem unroundedRecord64_sign (p : Product64) :
+    (unroundedRecord64 p).negative = p.negative ∧
+    (p.coefficient.toNat ≠ 0 → (p.negative = true ↔ p.value &lt; 0))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.unroundedRecord64_tiny" class="lemma-entry"><h3><a class="lemma-name" href="Chapter16.html#decl-FormalArithmetic.Datapath.unroundedRecord64_tiny">FormalArithmetic.Datapath.unroundedRecord64_tiny</a></h3><div class="english-statement"><p>The high 53 fraction bits enclose the exact magnitude in
+one interval. Equality at the lower endpoint requires all lower bits and sticky to be zero.</p></div><pre><code>theorem unroundedRecord64_tiny (p : Product64) (nz : p.coefficient.toNat ≠ 0)
+    (small : p.leadingExponent &lt; -1022) :
+    let r := unroundedRecord64 p
+    let high : Nat := r.fraction.toNat / 2^52
+    r.negative = p.negative ∧ r.exponentOverflow = false ∧ r.exponent = 0 ∧
+      (high : Rat)*binaryScale (-1075) ≤ p.value.abs ∧
+      p.value.abs &lt; ((high : Rat)+1)*binaryScale (-1075) ∧
+      (p.value.abs = (high : Rat)*binaryScale (-1075) ↔
+        r.fraction.toNat % 2^52 = 0 ∧ r.sticky = false)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter17.html"><summary>17. Double-Precision Addition and Fused Multiply-Add <span>(27)</span></summary><article id="decl-FormalArithmetic.Datapath.add64_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.add64_correct">FormalArithmetic.Datapath.add64_correct</a></h3><div class="english-statement"><p>The addition wrapper agrees with the Arm scalar reference.</p></div><pre><code>theorem add64_correct (r : BitVec 32) (a b : BitVec doubleFormat.width) :
     add64 r a b = ISA.Arm.binary .double .add r a b</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.alignAdd_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.alignAdd_correct">FormalArithmetic.Datapath.alignAdd_correct</a></h3><div class="english-statement"><p>Exact alignment respects addition, including complete cancellation.</p></div><pre><code>theorem alignAdd_correct (a b : Dyadic) : (alignAdd a b).value = a.value + b.value</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.alignment_example" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.alignment_example">FormalArithmetic.Datapath.alignment_example</a></h3><div class="english-statement"><p>Cancellation across a three-bit exponent difference leaves one unit of
@@ -1370,6 +1442,74 @@ architectural rounding of the exact fused sum.</p></div><pre><code>theorem finit
 The caller supplies the signed-zero rule and handles exceptions before
 entering the finite datapath.</p></div><pre><code>theorem fusedAdd64_correct (r : BitVec 32) (z : Bool) (p : Product64) (c : Dyadic) :
     fusedAdd64 r z p c = ISA.Arm.finish .double r z (p.value + c.value)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.addAligned_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.addAligned_correct">FormalArithmetic.Datapath.NearFar64.addAligned_correct</a></h3><div class="english-statement"><p>The packet is the floor of the exact magnitude; sticky distinguishes equality from a strict lower bound.</p></div><pre><code>theorem addAligned_correct (p : Inputs) (ordered : 0 ≤ magnitude p) :
+    let out := addAligned p
+    (out.coefficient.toNat : Rat) ≤ magnitude p ∧
+      magnitude p &lt; (out.coefficient.toNat : Rat) + 1 ∧
+      (out.sticky = false ↔ magnitude p = (out.coefficient.toNat : Rat))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.encodedObservation_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.encodedObservation_correct">FormalArithmetic.Datapath.NearFar64.encodedObservation_correct</a></h3><div class="english-statement"><p>The second and later cycle observations give the Arm reference encoding of the exact signed prepared sum.</p></div><pre><code>theorem encodedObservation_correct (r : BitVec 32) (zeroSign : Bool) (p : Inputs) (extra : Nat)
+    (ordered : 0 ≤ magnitude p)
+    (retained : (firstCycle p).sticky = true → (firstCycle p).coefficient ≠ 0)
+    (coarse : (firstCycle p).sticky = true →
+      (firstCycle p).exponent &lt; roundingExponent (signed p.negative (exactMagnitude p))) :
+    encodedObservation r zeroSign p (extra+2) = some (.inr
+      (Arm.finish .double r zeroSign (signed p.negative (exactMagnitude p))))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.encodedObservation_normalized" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.encodedObservation_normalized">FormalArithmetic.Datapath.NearFar64.encodedObservation_normalized</a></h3><div class="english-statement"><p>Valid effective exponent distances and normalized high operands imply the bounded datapath's sticky-packet conditions.</p></div><pre><code>theorem encodedObservation_normalized (r : BitVec 32) (zeroSign : Bool) (p : Inputs) (extra : Nat)
+    (ordered : 0 ≤ magnitude p) (distance : p.distance &lt; max 1 p.exponent)
+    (normal : 1 &lt; p.exponent → 2^105 ≤ p.large.toNat) :
+    encodedObservation r zeroSign p (extra+2) = some (.inr
+      (Arm.finish .double r zeroSign (alignAdd (referenceOperands p).1 (referenceOperands p).2).value))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.encodedObservation_refines" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.encodedObservation_refines">FormalArithmetic.Datapath.NearFar64.encodedObservation_refines</a></h3><div class="english-statement"><p>The staged encoding agrees with full alignment followed by one Arm rounding step.</p></div><pre><code>theorem encodedObservation_refines (r : BitVec 32) (zeroSign : Bool) (p : Inputs) (extra : Nat)
+    (ordered : 0 ≤ magnitude p)
+    (retained : (firstCycle p).sticky = true → (firstCycle p).coefficient ≠ 0)
+    (coarse : (firstCycle p).sticky = true →
+      (firstCycle p).exponent &lt; roundingExponent (signed p.negative (exactMagnitude p))) :
+    encodedObservation r zeroSign p (extra+2) = some (.inr
+      (Arm.finish .double r zeroSign (alignAdd (referenceOperands p).1 (referenceOperands p).2).value))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.far_packet_bound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.far_packet_bound">FormalArithmetic.Datapath.NearFar64.far_packet_bound</a></h3><div class="english-statement"><p>When the higher operand is normal, an inexact alignment leaves its leading one at bit 105 or higher.</p></div><pre><code>theorem far_packet_bound (p : Inputs) (ordered : 0 ≤ magnitude p)
+    (distance : p.distance &lt; max 1 p.exponent)
+    (normal : 1 &lt; p.exponent → 2^105 ≤ p.large.toNat)
+    (sticky : (firstCycle p).sticky = true) :
+    2^105 ≤ (firstCycle p).coefficient.toNat ∧ (firstCycle p).exponent = unitExponent p.exponent</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.finishPacket_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.finishPacket_correct">FormalArithmetic.Datapath.NearFar64.finishPacket_correct</a></h3><div class="english-statement"><p>An admissible bounded packet and the exact signed sum produce the same binary64 encoding and FPSCR flags.</p></div><pre><code>theorem finishPacket_correct (r : BitVec 32) (zeroSign : Bool) (packet : StageOne) (exact : Rat)
+    (rep : packet.Represents exact)
+    (retained : packet.sticky = true → packet.coefficient ≠ 0)
+    (coarse : packet.sticky = true → packet.exponent &lt; roundingExponent (signed packet.negative exact)) :
+    finishPacket r zeroSign packet = Arm.finish .double r zeroSign (signed packet.negative exact)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.firstCycle_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.firstCycle_correct">FormalArithmetic.Datapath.NearFar64.firstCycle_correct</a></h3><div class="english-statement"><p>The registered word packet represents the exact sum magnitude, with exactness tracked by sticky.</p></div><pre><code>theorem firstCycle_correct (p : Inputs) (ordered : 0 ≤ magnitude p) :
+    (firstCycle p).Represents (exactMagnitude p) ∧ (firstCycle p).negative = p.negative</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.near_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.near_exact">FormalArithmetic.Datapath.NearFar64.near_exact</a></h3><div class="english-statement"><p>Near subtraction discards no nonzero tail and its stored coefficient is exact.</p></div><pre><code>theorem near_exact (p : Inputs) (near : p.distance ≤ 1) (ordered : 0 ≤ magnitude p) :
+    (addAligned p).sticky = false ∧ (addAligned p).coefficient.toNat = magnitude p</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.near_normalized" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.near_normalized">FormalArithmetic.Datapath.NearFar64.near_normalized</a></h3><div class="english-statement"><p>The near-path LZA and normalizing shift preserve the exact aligned magnitude.</p></div><pre><code>theorem near_normalized (p : Inputs) (near : p.distance ≤ 1) (sub : p.subtract = true)
+    (positive : 0 &lt; magnitude p) :
+    let shifted := (shiftTail (padded p.small) p.distance).1
+    let result := normalizeNear64 (padded p.large) shifted p.exponent
+    (result.significand.toNat : Rat) * binaryScale (unitExponent result.exponent) =
+      magnitude p * binaryScale (unitExponent p.exponent)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.observation_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.observation_correct">FormalArithmetic.Datapath.NearFar64.observation_correct</a></h3><div class="english-statement"><p>Observing the second cycle gives the reference rounding of the exact aligned input.</p></div><pre><code>theorem observation_correct (mode : RoundingMode) (p : Inputs) (k extra : Nat)
+    (ordered : 0 ≤ magnitude p) :
+    observation mode p k (extra+2) = some (.inr
+      (roundGrid mode (binaryScale (firstCycle p).exponent * ((2^k * 2 : Nat) : Rat))
+        (signed p.negative (exactMagnitude p))))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.represents_alignAdd" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.represents_alignAdd">FormalArithmetic.Datapath.NearFar64.represents_alignAdd</a></h3><div class="english-statement"><p>The signed prepared sum is the exact <code>alignAdd</code> result for the same inputs.</p></div><pre><code>theorem represents_alignAdd (p : Inputs) :
+    (alignAdd (referenceOperands p).1 (referenceOperands p).2).value =
+      signed p.negative (exactMagnitude p)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.roundGrid_openUnit" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.roundGrid_openUnit">FormalArithmetic.Datapath.NearFar64.roundGrid_openUnit</a></h3><div class="english-statement"><p>All values strictly inside the same unit interval round identically on a binary grid at least twice as coarse.</p></div><pre><code>theorem roundGrid_openUnit (mode : RoundingMode) (negative : Bool) (unit x y : Rat)
+    (m k : Nat) (positive : 0 &lt; unit)
+    (lx : (m : Rat) &lt; x) (hx : x &lt; (m : Rat) + 1)
+    (ly : (m : Rat) &lt; y) (hy : y &lt; (m : Rat) + 1) :
+    let step := unit * (((2^k * 2 : Nat)) : Rat)
+    let input (z : Rat) := if negative then -(z*unit) else z*unit
+    roundGrid mode step (input x) = roundGrid mode step (input y)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.secondCycle_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.secondCycle_correct">FormalArithmetic.Datapath.NearFar64.secondCycle_correct</a></h3><div class="english-statement"><p>The second cycle rounds the exact operation value on the selected grid, including the inexact flag.</p></div><pre><code>theorem secondCycle_correct (mode : RoundingMode) (packet : StageOne) (exact : Rat) (k : Nat)
+    (rep : packet.Represents exact) :
+    secondCycle mode packet k =
+      roundGrid mode (binaryScale packet.exponent * ((2^k * 2 : Nat) : Rat))
+        (signed packet.negative exact)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.NearFar64.shiftTail_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.NearFar64.shiftTail_correct">FormalArithmetic.Datapath.NearFar64.shiftTail_correct</a></h3><div class="english-statement"><p>The alignment produces the floor of the scaled magnitude and the nonzero-tail bit.</p></div><pre><code>theorem shiftTail_correct (a : BitVec 108) (distance : Nat) :
+    let d := 2^distance
+    let out := shiftTail a distance
+    out.1.toNat = a.toNat / d ∧ out.2 = decide (a.toNat % d ≠ 0)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.normalizeNear64_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter17.html#decl-FormalArithmetic.Datapath.normalizeNear64_correct">FormalArithmetic.Datapath.normalizeNear64_correct</a></h3><div class="english-statement"><p>The left shift loses no bits, locates the leading bit as required for rounding,
 and preserves the effective scaling exponent.</p></div><pre><code>theorem normalizeNear64_correct (larger smaller : BitVec 108) (exponent : Nat)
     (fit : larger.toNat &lt; 2 ^ 107) (ordered : smaller.toNat &lt; larger.toNat) :
@@ -1567,13 +1707,63 @@ quotient truncated toward zero. Integer division by zero returns zero.</p></div>
     divide x y int32 signed =
       BitVec.ofInt 64 ((operand x int32 signed).tdiv (operand y int32 signed))</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.IntegerDivision.magnitude_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter19.html#decl-FormalArithmetic.Datapath.IntegerDivision.magnitude_correct">FormalArithmetic.Datapath.IntegerDivision.magnitude_correct</a></h3><div class="english-statement"><p>The magnitude datapath, including its residual correction and power-of-two
-shortcut, computes exact unsigned integer division.</p></div><pre><code>theorem magnitude_correct (a b : Nat) : magnitude a b = a/b</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter20.html"><summary>20. Multi-precision Radix-4 SRT Square Root <span>(15)</span></summary><article id="decl-FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct">FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct</a></h3><div class="english-statement"><p>The concatenation keeps both root prefixes correct.</p></div><pre><code>theorem appendRootDigit_correct (root digit : Int) (lo : -2 ≤ digit) (hi : digit ≤ 2) :
+shortcut, computes exact unsigned integer division.</p></div><pre><code>theorem magnitude_correct (a b : Nat) : magnitude a b = a/b</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter20.html"><summary>20. Multi-precision Radix-4 SRT Square Root <span>(33)</span></summary><article id="decl-FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct">FormalArithmetic.Datapath.SquareRoot.appendRootDigit_correct</a></h3><div class="english-statement"><p>The concatenation keeps both root prefixes correct.</p></div><pre><code>theorem appendRootDigit_correct (root digit : Int) (lo : -2 ≤ digit) (hi : digit ≤ 2) :
     appendRootDigit root (root-1) digit = (4*root+digit, 4*root+digit-1)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.carrySaveUpdate_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.carrySaveUpdate_correct">FormalArithmetic.Datapath.SquareRoot.carrySaveUpdate_correct</a></h3><div class="english-statement"><p>The carry-save circuit preserves the remainder difference equation
+modulo its active word width.</p></div><pre><code>theorem carrySaveUpdate_correct {w : Nat} (positive negative correction : BitVec w)
+    (positiveDigit : Bool) :
+    let next := carrySaveUpdate positive negative correction positiveDigit
+    next.1-next.2 = 4*(positive-negative)+correction</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.computeQ_round_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.computeQ_round_correct">FormalArithmetic.Datapath.SquareRoot.computeQ_round_correct</a></h3><div class="english-statement"><p>On a normalized radicand the precision-specific guard and sticky
+path gives the rounded odd-root approximation, including its inexact bit.</p></div><pre><code>theorem computeQ_round_correct (fmt : ISA.Arm.Precision) (mode : RoundingMode)
+    (x : Rat) (xl : 1/4 ≤ x) (xh : x &lt; 1)
+    {row : Fin 9} {s : State} (reachable : Root4Reachable x (digitBudget fmt) row s)
+    (q : Int) (grid : s.value = (q : Rat)*s.place) :
+    let p := fmt.format.precision
+    let inputs := computeQ fmt q (decide (s.remainder&lt;0)) (decide (s.remainder≠0))
+    roundComputed mode (binaryScale (-(p : Int))) inputs.1 inputs.2.1 inputs.2.2 =
+      roundPrecision mode p (rootApprox x (2*digitBudget fmt))</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.decision_count" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.decision_count">FormalArithmetic.Datapath.SquareRoot.decision_count</a></h3><div class="english-statement"><p>Setup and each iterative clock advance through the planned count,
 up to the available number of digits.</p></div><pre><code>theorem decision_count (budget clock : Nat) :
     digitsBefore (decisions budget) (clock+1) = min budget (2*clock+1)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.estimate7_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.estimate7_correct">FormalArithmetic.Datapath.SquareRoot.estimate7_correct</a></h3><div class="english-statement"><p>The seven-bit estimate is the floor of one fourth of the
+signed difference of the nine-bit prefixes.</p></div><pre><code>theorem estimate7_correct (rows : RemainderRows) :
+    (estimate7 rows).toInt = (high9 rows.positive - high9 rows.negative).toInt / 4</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.estimateWord_accurate" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.estimateWord_accurate">FormalArithmetic.Datapath.SquareRoot.estimateWord_accurate</a></h3><div class="english-statement"><p>The truncated estimator satisfies the nonstrict admissibility
+conditions of the generic radix-four step.</p></div><pre><code>theorem estimateWord_accurate (rows : RemainderRows) (j : Nat) (s : Registers)
+    (decode : rows.decode = s.arithmetic.remainder) (bound : RootBound (2/3) s.arithmetic)
+    (qhi : s.arithmetic.value ≤ 1) (ulo : 0 ≤ s.arithmetic.place)
+    (uhi : s.arithmetic.place ≤ 1/4) :
+    Accurate j s (estimateWord rows).toInt</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.estimateWord_comparisons" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.estimateWord_comparisons">FormalArithmetic.Datapath.SquareRoot.estimateWord_comparisons</a></h3><div class="english-statement"><p>The actual narrow estimate has the directed comparison
+guarantees needed by the radix-four selector.</p></div><pre><code>theorem estimateWord_comparisons (rows : RemainderRows)
+    (lo : -(255*2^50) &lt; 4*(rows.positive-rows.negative).toInt)
+    (hi : 4*(rows.positive-rows.negative).toInt &lt; 255*2^50)
+    (m : Int) :
+    (4*m ≤ (estimateWord rows).toInt →
+      (4*m-1)*2^50 &lt; 4*(rows.positive-rows.negative).toInt) ∧
+    (¬4*m ≤ (estimateWord rows).toInt →
+      4*(rows.positive-rows.negative).toInt &lt; (4*m)*2^50)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.estimateWord_estimateOK" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.estimateWord_estimateOK">FormalArithmetic.Datapath.SquareRoot.estimateWord_estimateOK</a></h3><div class="english-statement"><p>Decoding the redundant rows transfers their directed comparison
+guarantees to every threshold in the saved row.</p></div><pre><code>theorem estimateWord_estimateOK (rows : RemainderRows) (j : Nat) (s : Registers)
+    (decode : rows.decode = s.arithmetic.remainder) (bound : RootBound (2/3) s.arithmetic)
+    (qhi : s.arithmetic.value ≤ 1) (ulo : 0 ≤ s.arithmetic.place)
+    (uhi : s.arithmetic.place ≤ 1/4) :
+    Root4EstimateOK s.row j s.arithmetic (estimateWord rows).toInt</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.finishWords_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.finishWords_correct">FormalArithmetic.Datapath.SquareRoot.finishWords_correct</a></h3><div class="english-statement"><p>The whole normalized word datapath, from exact setup through
+truncated iteration and rounded output, agrees with the guarded odd-root
+reference at the requested precision.</p></div><pre><code>theorem finishWords_correct (fmt : ISA.Arm.Precision) (mode : RoundingMode) (coefficient : Int)
+    (lo : 1/4 ≤ radicand fmt coefficient) (hi : radicand fmt coefficient &lt; 1) :
+    finishWords fmt mode coefficient =
+      roundPrecision mode fmt.format.precision
+        (rootApprox (radicand fmt coefficient) (fmt.format.precision+1))</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.normalized_range" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.normalized_range">FormalArithmetic.Datapath.SquareRoot.normalized_range</a></h3><div class="english-statement"><p>A normalized significand gives a radicand in the selector's interval.</p></div><pre><code>theorem normalized_range (m : Rat) (e : Int) (lo : 1 ≤ m) (hi : m &lt; 2) :
     1/4 ≤ normalizedRadicand m e ∧ normalizedRadicand m e &lt; 1</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.normalized_root_round_stable" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.normalized_root_round_stable">FormalArithmetic.Datapath.SquareRoot.normalized_root_round_stable</a></h3><div class="english-statement"><p>Sufficiently precise odd-root approximations give the same
+target rounding and inexact flag on a normalized radicand.</p></div><pre><code>theorem normalized_root_round_stable (mode : RoundingMode) (x : Rat)
+    (lo : 1/4 ≤ x) (hi : x &lt; 1) (p k l : Nat)
+    (dk : p+1 ≤ k) (dl : p+1 ≤ l) :
+    roundPrecision mode p (rootApprox x k) = roundPrecision mode p (rootApprox x l)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.normalized_scale" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.normalized_scale">FormalArithmetic.Datapath.SquareRoot.normalized_scale</a></h3><div class="english-statement"><p>Restoring the power of two to the square root restores its square to the
 original floating-point magnitude (Lemma 20.2, using an unbiased exponent).</p></div><pre><code>theorem normalized_scale (m : Rat) (e : Int) :
     normalizedRadicand m e * binaryScale (e/2+1)^2 = m * binaryScale e</code></pre></article>
@@ -1581,6 +1771,10 @@ original floating-point magnitude (Lemma 20.2, using an unbiased exponent).</p><
 word represents an integer multiple of <span class="math-inline" data-math-id="math-reroot-normalized-word-grid-statement-leanprotectedmathd48765683b13c5dax0end-a9ce0199f5" data-tex="2^{-p-2}">2^{-p-2}</span> for p fraction bits.</p></div><pre><code>theorem normalized_word_grid {fraction : Nat} (s : BitVec (fraction + 1)) (e : Int) :
     ∃ n : Nat, normalizedRadicand (wordSignificand s) e =
       (n : Rat) * binaryScale (-(fraction : Int)-2)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.normalizedCoefficient_exact" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.normalizedCoefficient_exact">FormalArithmetic.Datapath.SquareRoot.normalizedCoefficient_exact</a></h3><div class="english-statement"><p>Normalizing a positive finite encoding gives an exact coefficient
+on the format-specific input grid.</p></div><pre><code>theorem normalizedCoefficient_exact (fmt : Precision) (f : Fields fmt.format) (x : Rat)
+    (pos : 0 &lt; x) (dec : decodeFinite f = some (false,x)) :
+    radicand fmt (normalizedCoefficient fmt x) = rootNormalized x</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.observed_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.observed_bounds">FormalArithmetic.Datapath.SquareRoot.observed_bounds</a></h3><div class="english-statement"><p>At every boundary the normalized radicand lies between the squared
 endpoints of the shrinking root interval (Lemma 20.7(a)).</p></div><pre><code>theorem observed_bounds (x : Rat) (lo : 1/4 ≤ x) (hi : x &lt; 1) (budget clock : Nat) :
     let s := (observed x budget clock).arithmetic
@@ -1613,10 +1807,32 @@ the rounded odd-root reference.</p></div><pre><code>theorem observed_rounded_agr
     let s := (observed x budget clock).arithmetic
     (roundPrecision mode p (rootApprox x k)).value =
       (roundPrecision mode p (s.value - (2/3)*s.place)).value</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.positiveRoot_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.positiveRoot_correct">FormalArithmetic.Datapath.SquareRoot.positiveRoot_correct</a></h3><div class="english-statement"><p>The positive word datapath agrees with the Arm normal result
+and status for an exact finite input decode.</p></div><pre><code>theorem positiveRoot_correct (fmt : Precision) (status : BitVec 32) (f : Fields fmt.format)
+    (x : Rat) (pos : 0 &lt; x) (dec : decodeFinite f = some (false,x)) :
+    positiveRoot fmt status x =
+      finish fmt status false (rootApprox x (fmt.format.precision+1))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.rootApprox_restore_scale" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.rootApprox_restore_scale">FormalArithmetic.Datapath.SquareRoot.rootApprox_restore_scale</a></h3><div class="english-statement"><p>Restoring the square-root exponent commutes with computing the
+odd-root approximation at every precision.</p></div><pre><code>theorem rootApprox_restore_scale (x : Rat) (lo : 1/4 ≤ x) (hi : x &lt; 1)
+    (exp : Int) (n : Nat) :
+    rootApprox (x*binaryScale (2*exp)) n = rootApprox x n * binaryScale exp</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.roundPrecision_restore_scale" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.roundPrecision_restore_scale">FormalArithmetic.Datapath.SquareRoot.roundPrecision_restore_scale</a></h3><div class="english-statement"><p>Restoring a positive root's exponent commutes with rounding and
+preserves its inexact flag.</p></div><pre><code>theorem roundPrecision_restore_scale (mode : RoundingMode) (p : Int) (a : Rat)
+    (pos : 0 &lt; a) (exp : Int) :
+    roundPrecision mode p (a*binaryScale exp) =
+      ⟨(roundPrecision mode p a).value*binaryScale exp, (roundPrecision mode p a).inexact⟩</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.selector_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.selector_correct">FormalArithmetic.Datapath.SquareRoot.selector_correct</a></h3><div class="english-statement"><p>The lowered comparator network computes the Chapter 10 table decision at
 every representable estimate, including exact equality at a threshold.</p></div><pre><code>theorem selector_correct (row : Fin 9) (j : Nat) (a : Estimate) :
     ((selector row j).lower.eval (Env.push a Env.empty)).toInt =
       root4Digit row j a.toInt</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.squareRootEncoded_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.squareRootEncoded_correct">FormalArithmetic.Datapath.SquareRoot.squareRootEncoded_correct</a></h3><div class="english-statement"><p>Every raw square-root instruction result agrees with the Arm
+reference, including special operands and accumulated exception flags.</p></div><pre><code>theorem squareRootEncoded_correct (fmt : Precision) (r : BitVec 32) (word : BitVec fmt.format.width) :
+    squareRootEncoded fmt r word = squareRoot fmt r word</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.squareRootOnBus_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.squareRootOnBus_correct">FormalArithmetic.Datapath.SquareRoot.squareRootOnBus_correct</a></h3><div class="english-statement"><p>On the 64-bit port the datapath returns the architecture's
+zero-extended result and cumulative status in all three formats.</p></div><pre><code>theorem squareRootOnBus_correct (fmt : Precision) (status : BitVec 32) (operand : BitVec 64) :
+    squareRootOnBus fmt status operand =
+      (squareRoot fmt status (operand.setWidth fmt.format.width)).map
+        fun out =&gt; (out.data.zeroExtend 64,out.fpscr)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_bound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_bound">FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_bound</a></h3><div class="english-statement"><p>A word estimate satisfying the directed comparisons preserves the
 quadratic remainder bound at the next digit, including within a clock.</p></div><pre><code>theorem stepWithWordEstimate_bound (j : Nat) (s : Registers) (estimate : Estimate)
     (valid : Root4RowValid s.row j s.arithmetic) (bound : RootBound (2/3) s.arithmetic)
@@ -1625,6 +1841,19 @@ quadratic remainder bound at the next digit, including within a clock.</p></div>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_correct">FormalArithmetic.Datapath.SquareRoot.stepWithWordEstimate_correct</a></h3><div class="english-statement"><p>The signed word-level decision gives the same digit transition as
 the table definition for every estimate input word.</p></div><pre><code>theorem stepWithWordEstimate_correct (j : Nat) (s : Registers) (estimate : Estimate) :
     stepWithWordEstimate j s estimate = stepWithEstimate j s estimate.toInt</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.truncatedDigit_bound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.truncatedDigit_bound">FormalArithmetic.Datapath.SquareRoot.truncatedDigit_bound</a></h3><div class="english-statement"><p>A decision from the implemented truncated estimate preserves the
+quadratic residual bound under the row and decoding invariants.</p></div><pre><code>theorem truncatedDigit_bound (rows : RemainderRows) (j : Nat) (s : Registers)
+    (decode : rows.decode = s.arithmetic.remainder) (row : Root4RowValid s.row j s.arithmetic)
+    (bound : RootBound (2/3) s.arithmetic) (qhi : s.arithmetic.value ≤ 1)
+    (ulo : 0 ≤ s.arithmetic.place) (uhi : s.arithmetic.place ≤ 1/4) :
+    RootBound (2/3) (stepWithWordEstimate j s (estimateWord rows)).arithmetic</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.truncateRoot_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.truncateRoot_correct">FormalArithmetic.Datapath.SquareRoot.truncateRoot_correct</a></h3><div class="english-statement"><p>The remainder sign selects the true truncated root and a
+zero remainder detects whether the exact root lies on the retained grid.</p></div><pre><code>theorem truncateRoot_correct (x : Rat) (xl : 1/4 ≤ x) (xh : x &lt; 1)
+    {n : Nat} {row : Fin 9} {s : State} (afterSetup : 0 &lt; n)
+    (reachable : Root4Reachable x n row s) (q : Int) (grid : s.value = (q : Rat)*s.place) :
+    let y := rootApprox x (2*n) / s.place
+    let t := if s.remainder &lt; 0 then q-1 else q
+    y.floor = t ∧ (y = (t : Rat) ↔ s.remainder = 0)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.SquareRoot.updateRows_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.updateRows_correct">FormalArithmetic.Datapath.SquareRoot.updateRows_correct</a></h3><div class="english-statement"><p>The compressor encodes the radix-four remainder update before signed
 fixed-point interpretation. This is the congruence in Lemma 20.4(f).</p></div><pre><code>theorem updateRows_correct (rows : RemainderRows) (correction : BitVec 59)
     (positiveDigit : Bool) :
@@ -1636,7 +1865,18 @@ the carry-save update gives the exact rational recurrence.</p></div><pre><code>t
     (lo : -2^58 ≤ 4*(rows.positive - rows.negative).toInt + correction)
     (hi : 4*(rows.positive - rows.negative).toInt + correction &lt; 2^58) :
     (updateRows rows (BitVec.ofInt 59 correction) positiveDigit).decode =
-      4 * rows.decode + (correction : Rat) * binaryScale (-55)</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter21.html"><summary>21. Multi-precision Radix-2 SRT Division <span>(27)</span></summary><article id="decl-FormalArithmetic.Datapath.Radix2.appendDigit_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter21.html#decl-FormalArithmetic.Datapath.Radix2.appendDigit_correct">FormalArithmetic.Datapath.Radix2.appendDigit_correct</a></h3><div class="english-statement"><p>Appending a valid digit updates the scaled quotient and preserves its predecessor.</p></div><pre><code>theorem appendDigit_correct (q k : Int) (lo : -1 ≤ k) (hi : k ≤ 1) :
+      4 * rows.decode + (correction : Rat) * binaryScale (-55)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.wordsAfterSetup_reachable" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.wordsAfterSetup_reachable">FormalArithmetic.Datapath.SquareRoot.wordsAfterSetup_reachable</a></h3><div class="english-statement"><p>Every digit boundary of the truncated word loop satisfies the
+certified radix-four reachability relation for the normalized input.</p></div><pre><code>theorem wordsAfterSetup_reachable (fmt : ISA.Arm.Precision) (coefficient : Int)
+    (lo : 1/4 ≤ radicand fmt coefficient) (hi : radicand fmt coefficient &lt; 1)
+    (n : Nat) (budget : n+1 ≤ digitBudget fmt) :
+    let r := (wordsAfterSetup fmt coefficient n).observe (n+1)
+    Root4Reachable (radicand fmt coefficient) (n+1) r.row r.arithmetic</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.SquareRoot.wordsAtClock_reachable" class="lemma-entry"><h3><a class="lemma-name" href="Chapter20.html#decl-FormalArithmetic.Datapath.SquareRoot.wordsAtClock_reachable">FormalArithmetic.Datapath.SquareRoot.wordsAtClock_reachable</a></h3><div class="english-statement"><p>Each clock observes a reachable word state and its completed digit count.</p></div><pre><code>theorem wordsAtClock_reachable (fmt : ISA.Arm.Precision) (coefficient : Int)
+    (lo : 1/4 ≤ radicand fmt coefficient) (hi : radicand fmt coefficient &lt; 1) (clock : Nat) :
+    let (j,words) := wordsAtClock fmt coefficient clock
+    let observe := words.observe j
+    Root4Reachable (radicand fmt coefficient) j observe.row observe.arithmetic</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter21.html"><summary>21. Multi-precision Radix-2 SRT Division <span>(27)</span></summary><article id="decl-FormalArithmetic.Datapath.Radix2.appendDigit_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter21.html#decl-FormalArithmetic.Datapath.Radix2.appendDigit_correct">FormalArithmetic.Datapath.Radix2.appendDigit_correct</a></h3><div class="english-statement"><p>Appending a valid digit updates the scaled quotient and preserves its predecessor.</p></div><pre><code>theorem appendDigit_correct (q k : Int) (lo : -1 ≤ k) (hi : k ≤ 1) :
     appendDigit q (q - 1) k = (2*q + k, 2*q + k - 1)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.Radix2.choose_bound" class="lemma-entry"><h3><a class="lemma-name" href="Chapter21.html#decl-FormalArithmetic.Datapath.Radix2.choose_bound">FormalArithmetic.Datapath.Radix2.choose_bound</a></h3><div class="english-statement"><p>An accurate estimate selects a digit that preserves the half-open residual range.</p></div><pre><code>theorem choose_bound (d r : Rat) (estimate : Int) (hd : 1 ≤ d)
     (lo : -d ≤ r) (hi : r &lt; d)

@@ -206,9 +206,12 @@ private structure Registers where
   s : State
   row : Fin 9
 
-private def advance (j : Nat) (w : Registers) : Registers :=
-  let k := root4Digit w.row j (128*w.s.remainder).floor
+private def advanceEstimate (j : Nat) (w : Registers) (A : Int) : Registers :=
+  let k := root4Digit w.row j A
   ⟨rootStep 4 w.s k, nextRow w.row j k⟩
+
+private def advance (j : Nat) (w : Registers) : Registers :=
+  advanceEstimate j w (128*w.s.remainder).floor
 
 private def registers (x : Rat) : Nat → Registers
   | 0 => ⟨rootInit x, 8⟩
@@ -259,9 +262,9 @@ private def initialBox : Box := ⟨1/4,1,1,1,8⟩
 private def cut (t : Box) (j i : Nat) : Rat :=
   t.q^2 + t.u * (root4Threshold t.row j i : Rat) / 128
 
-private def childBox (t : Box) (j : Nat) (d : Fin 5) : Box :=
+private def childBox (t : Box) (j : Nat) (d : Fin 5) (err : Rat := 0) : Box :=
   let k : Int := -2 + d.val
-  ⟨if d.val = 0 then t.low else max t.low (cut t j (d.val-1)),
+  ⟨if d.val = 0 then t.low else max t.low (cut t j (d.val-1) - t.u*err/128),
    if d.val = 4 then t.high else min t.high (cut t j d.val),
    t.q + t.u / 4 * k, t.u/4, nextRow t.row j k⟩
 
@@ -286,46 +289,58 @@ private theorem select_neighbours (m : Nat → Int) (A : Int) (n : Nat) :
       · rw [he]; omega
       · exact ih.2 (by omega)
 
-private theorem agrees_step (x : Rat) (w : Registers) (t : Box) (j : Nat)
-    (h : agrees x w t) (hp : 0 < t.u) :
-    ∃ d : Fin 5, agrees x (advance j w) (childBox t j d) := by
+private theorem agrees_estimate (x : Rat) (w : Registers) (t : Box) (j : Nat)
+    (h : agrees x w t) (hp : 0 < t.u) (A : Int) (err : Rat)
+    (hit : ∀ i < 4, root4Threshold w.row j i ≤ A →
+      (root4Threshold w.row j i : Rat)-err ≤ 128*w.s.remainder)
+    (miss : ∀ i < 4, A < root4Threshold w.row j i →
+      128*w.s.remainder < (root4Threshold w.row j i : Rat)) :
+    ∃ d : Fin 5, agrees x (advanceEstimate j w A) (childBox t j d err) := by
   obtain ⟨hr,hq,hu,hs,hl,hh⟩ := h
-  let A := (128 * w.s.remainder).floor
   let v := selectIndex (root4Threshold t.row j) A 4
   let d : Fin 5 := ⟨v, by have := selectIndex_le (root4Threshold t.row j) A 4; dsimp [v]; omega⟩
   let k : Int := -2 + d.val
   have edges := select_neighbours (root4Threshold t.row j) A 4
   change (0 < v → _) ∧ (v < 4 → _) at edges
-  have liftL {m : Int} (hm : m ≤ A) : t.q^2 + t.u*(m : Rat)/128 ≤ x := by
-    have c := Rat.le_floor_iff.mp hm
+  have liftL {i : Nat} (small : i < 4) (hm : root4Threshold t.row j i ≤ A) :
+      t.q^2 + t.u*(root4Threshold t.row j i : Rat)/128 - t.u*err/128 ≤ x := by
+    have c := hit i small (hr ▸ hm)
+    rw [hr] at c
     have z := Rat.mul_le_mul_of_nonneg_left c (Rat.le_of_lt hp)
-    change t.u * m ≤ t.u * (128 * w.s.remainder) at z
     grind
-  have liftH {m : Int} (hm : A < m) : x < t.q^2 + t.u*(m : Rat)/128 := by
-    have c := Rat.floor_lt_iff.mp hm
+  have liftH {i : Nat} (small : i < 4) (hm : A < root4Threshold t.row j i) :
+      x < t.q^2 + t.u*(root4Threshold t.row j i : Rat)/128 := by
+    have c := miss i small (hr ▸ hm)
+    rw [hr] at c
     have z := Rat.mul_lt_mul_of_pos_left c hp
-    change t.u * (128 * w.s.remainder) < t.u * m at z
     grind
   have rep := rootStep_represents 4 (by decide +kernel) w.s k
   refine ⟨d, ?_⟩
-  dsimp only [agrees, advance, childBox]
+  dsimp only [agrees, advanceEstimate, childBox]
   change _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
-  simp only [show (128*w.s.remainder).floor = A from rfl, hr, rootStep, hq, hu] at rep ⊢
+  simp only [hr, rootStep, hq, hu] at rep ⊢
   refine ⟨by trivial,by trivial,by trivial,by grind,?_,?_⟩
   · split
     · exact hl
     next h =>
-      have c := liftL (edges.1 (by change 0 < d.val; omega))
+      have c := liftL (i := d.val-1) (by have := d.isLt; omega) (edges.1 (by change 0 < d.val; omega))
       dsimp [cut]
-      change t.q^2+t.u*↑(root4Threshold t.row j (d.val-1))/128 ≤ x at c
+      change t.q^2+t.u*↑(root4Threshold t.row j (d.val-1))/128 - t.u*err/128 ≤ x at c
       grind
   · split
     · exact hh
     next h =>
-      have c := liftH (edges.2 (by change d.val < 4; have := d.isLt; omega))
+      have c := liftH (i := d.val) (by have := d.isLt; omega) (edges.2 (by change d.val < 4; have := d.isLt; omega))
       dsimp [cut]
       change x < t.q^2 + t.u*↑(root4Threshold t.row j d.val)/128 at c
       grind
+
+private theorem agrees_step (x : Rat) (w : Registers) (t : Box) (j : Nat)
+    (h : agrees x w t) (hp : 0 < t.u) :
+    ∃ d : Fin 5, agrees x (advance j w) (childBox t j d) :=
+  agrees_estimate x w t j h hp _ 0
+    (fun _ _ hit => by have c := Rat.le_floor_iff.mp hit; grind only)
+    (fun _ _ miss => Rat.floor_lt_iff.mp miss)
 
 private def boxSound (t : Box) : Prop :=
   t.low < t.high → (1/2 ≤ t.q ∧ t.q ≤ 1) ∧
@@ -347,6 +362,13 @@ private theorem startup_certificate :
     (∀ a : Fin 5, boxSound (childBox initialBox 0 a)) ∧
     (∀ a b : Fin 5, boxSound (childBox (childBox initialBox 0 a) 1 b)) ∧
     (∀ a b c : Fin 5, seedSound (childBox (childBox (childBox initialBox 0 a) 1 b) 2 c)) := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+private theorem truncated_startup_certificate :
+    (∀ a b : Fin 5, boxSound (childBox (childBox initialBox 0 a) 1 b 1)) ∧
+    (∀ a b c : Fin 5, seedSound (childBox (childBox (childBox initialBox 0 a) 1 b 1) 2 c 1)) := by
   decide +kernel
 
 private theorem warmup (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) :
@@ -421,25 +443,24 @@ private structure Stable (x : Rat) (w : Registers) : Prop where
   low : center w.row - 1/24 ≤ w.s.value - (2/3)*w.s.place
   high : w.s.value + (2/3)*w.s.place ≤ tailMax w.row
 
-private theorem seed_stable (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) : Stable x (registers x 3) := by
-  obtain ⟨a,b,c,_,_,h⟩ := warmup x xl xh
-  let t := childBox (childBox (childBox initialBox 0 a) 1 b) 2 c
-  let w := registers x 3
-  change agrees x w t at h
-  have u : t.u = 1/64 := by change (1/4/4/4 : Rat) = 1/64; decide +kernel
-  have cs := startup_certificate.2.2 a b c
-  change seedSound t at cs
+private theorem seed_of_box {x : Rat} {w : Registers} {t : Box}
+    (h : agrees x w t) (u : t.u = 1/64) (cs : seedSound t) : Stable x w := by
   obtain ⟨hb,lo,hi⟩ := box_bound h cs.1 (by rw [u]; decide +kernel)
   obtain ⟨hr,hq,hu,he,hl,hh⟩ := h
   obtain ⟨al,ah,lg,hg⟩ := cs.2 (by grind)
   exact ⟨⟨_,_,by rw [hq,hu]; exact lg,by rw [hq,hu]; exact hg⟩,hb,by rw [hu,u]; decide +kernel,
     by rw [hu,u]; exact Rat.le_refl,lo,hi,he,by rw [hr,hq,hu]; exact al,by rw [hr,hq,hu]; exact ah⟩
 
-private theorem persist (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (n : Nat)
-    (w : Registers) (h : Stable x w) : Stable x (advance (n+3) w) := by
-  let k := root4Digit w.row (n+3) (128*w.s.remainder).floor
-  let t := rootStep 4 w.s k
-  have row : nextRow w.row (n+3) k = w.row := by simp [nextRow]
+private theorem seed_stable (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) : Stable x (registers x 3) := by
+  obtain ⟨a,b,c,_,_,h⟩ := warmup x xl xh
+  let t := childBox (childBox (childBox initialBox 0 a) 1 b) 2 c
+  let w := registers x 3
+  change agrees x w t at h
+  have u : t.u = 1/64 := by change (1/4/4/4 : Rat) = 1/64; decide +kernel
+  exact seed_of_box h u (startup_certificate.2.2 a b c)
+
+private theorem valid_stable {x : Rat} {w : Registers} (h : Stable x w) (n : Nat) :
+    Root4RowValid w.row (n+3) w.s := by
   have ql : left w.row ≤ w.s.value := by
     have := h.low
     have := h.rangelo
@@ -452,15 +473,24 @@ private theorem persist (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (n : Nat)
     have := h.positive
     dsimp [right,tailMax] at *
     split <;> grind
-  have valid : Root4RowValid w.row (n+3) w.s := ⟨ql,qh,Rat.le_of_lt h.positive,h.small⟩
-  have adm := root4_admissible w.row (n+3) w.s (128*w.s.remainder).floor valid h.bound
-    (fun i _ hi => by have := Rat.le_floor_iff.mp hi; grind)
-    (fun i _ hi => (floor_hit_miss _ _).2 hi)
+  exact ⟨ql,qh,Rat.le_of_lt h.positive,h.small⟩
+
+private theorem persist_estimate (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (n : Nat)
+    (w : Registers) (h : Stable x w) (A : Int)
+    (hit : ∀ i < 4, root4Threshold w.row (n+3) i ≤ A →
+      (root4Threshold w.row (n+3) i : Rat)-1 ≤ 128*w.s.remainder)
+    (miss : ∀ i < 4, ¬root4Threshold w.row (n+3) i ≤ A →
+      128*w.s.remainder ≤ (root4Threshold w.row (n+3) i : Rat)) :
+    Stable x (advanceEstimate (n+3) w A) := by
+  let k := root4Digit w.row (n+3) A
+  let t := rootStep 4 w.s k
+  have row : nextRow w.row (n+3) k = w.row := by simp [nextRow]
+  have adm := root4_admissible w.row (n+3) w.s A (valid_stable h n) h.bound hit miss
   have B := rootStep_bound 4 (2/3) w.s k adm
   have G := grid_step w.s k h.grid
   have E := (rootStep_represents 4 (by decide +kernel) w.s k).trans h.rep
   have K : -2 ≤ k ∧ k ≤ 2 := by
-    have := selectIndex_le (root4Threshold w.row (n+3)) (128*w.s.remainder).floor 4
+    have := selectIndex_le (root4Threshold w.row (n+3)) A 4
     dsimp [k,root4Digit]
     omega
   have low := Rat.mul_le_mul_of_nonneg_left (Rat.intCast_le_intCast.mpr K.1) (Rat.le_of_lt h.positive)
@@ -486,6 +516,12 @@ private theorem persist (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (n : Nat)
   · have := h.high
     change w.s.value + (w.s.place/4)*(k : Rat) + (2/3)*(w.s.place/4) ≤ tailMax w.row
     grind
+
+private theorem persist (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (n : Nat)
+    (w : Registers) (h : Stable x w) : Stable x (advance (n+3) w) :=
+  persist_estimate x xl xh n w h _
+    (fun _ _ hit => by have c := Rat.le_floor_iff.mp hit; grind only)
+    (fun i _ miss => (floor_hit_miss _ (root4Threshold w.row (n+3) i)).2 miss)
 
 private theorem stable (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1) (n : Nat) : Stable x (registers x (n+3)) := by
   induction n with
@@ -574,5 +610,142 @@ theorem root4_row_succ (x : Rat) (j : Nat) :
     root4Row x (j+1) =
       root4NextRow (root4Row x j) j
         (root4Digit (root4Row x j) j (128 * (root4 x j).remainder).floor) := rfl
+
+
+/-- **Source:** Russinoff §20.2, Lemma 20.4(b).
+**Definition:** An estimated remainder gives strict misses and allows hits one
+estimate unit below the actual threshold.
+**Rationale:** A shortened subtractor may discard the low bits of its operands.
+**Formalization:** Estimates and thresholds count thirty-seconds of the shifted remainder. -/
+def Root4EstimateOK (row : Fin 9) (j : Nat) (s : State) (A : Int) : Prop :=
+  (∀ i < 4, root4Threshold row j i ≤ A → (root4Threshold row j i : Rat)-1 ≤ 128*s.remainder) ∧
+  (∀ i < 4, A < root4Threshold row j i → 128*s.remainder < (root4Threshold row j i : Rat))
+
+/-- **Source:** Russinoff §20.2, Lemmas 20.3 and 20.4.
+**Definition:** Reachability for a first exact decision followed by decisions from
+a potentially different truncated estimate at each stage.
+**Rationale:** The arithmetic proof should accommodate every implementation of
+the directed comparison contract.
+**Formalization:** Reachability witnesses the saved row and the rational recurrence state. -/
+inductive Root4Reachable (x : Rat) : Nat → Fin 9 → State → Prop where
+  | initial : Root4Reachable x 0 8 (rootInit x)
+  | first : Root4Reachable x 1 (root4Row x 1) (root4 x 1)
+  | next {j : Nat} {row : Fin 9} {s : State} (A : Int) (later : 0 < j)
+      (previous : Root4Reachable x j row s) (accurate : Root4EstimateOK row j s A) :
+      Root4Reachable x (j+1) (root4NextRow row j (root4Digit row j A))
+        (rootStep 4 s (root4Digit row j A))
+
+private def Before (x : Rat) (w : Registers) : Nat → Prop
+  | 0 => w = ⟨rootInit x, 8⟩
+  | 1 => ∃ a : Fin 5, agrees x w (childBox initialBox 0 a)
+  | 2 => ∃ a b : Fin 5, agrees x w (childBox (childBox initialBox 0 a) 1 b 1)
+  | _+3 => Stable x w
+
+private theorem before (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1)
+    {j : Nat} {row : Fin 9} {s : State} (reachable : Root4Reachable x j row s) :
+    Before x ⟨s,row⟩ j := by
+  induction reachable with
+  | initial => rfl
+  | first =>
+    obtain ⟨a,_,_,ha,_,_⟩ := warmup x xl xh
+    exact ⟨a,ha⟩
+  | @next j row s A later prev accurate ih =>
+    match j with
+    | 0 => omega
+    | 1 =>
+      obtain ⟨a, ha⟩ := ih
+      have pos : 0 < (childBox initialBox 0 a).u := by change (0 : Rat) < 1/4; decide +kernel
+      obtain ⟨b,hb⟩ := agrees_estimate x ⟨s,row⟩ _ 1 ha pos A 1 accurate.1 accurate.2
+      exact ⟨a,b,hb⟩
+    | 2 =>
+      obtain ⟨a,b,hb⟩ := ih
+      have pos : 0 < (childBox (childBox initialBox 0 a) 1 b 1).u := by
+        change (0 : Rat) < 1/4/4; decide +kernel
+      obtain ⟨c,hc⟩ := agrees_estimate x ⟨s,row⟩ _ 2 hb pos A 1 accurate.1 accurate.2
+      exact seed_of_box hc (by change (1/4/4/4 : Rat) = 1/64; decide +kernel)
+        (truncated_startup_certificate.2 a b c)
+    | n+3 =>
+      exact persist_estimate x xl xh n ⟨s,row⟩ ih A accurate.1
+        (fun i lt miss => by dsimp only at miss ⊢; exact Rat.le_of_lt (accurate.2 i lt (by omega)))
+
+set_option maxRecDepth 10000 in
+private theorem initial_valid :
+    (∀ a : Fin 5, let t := childBox initialBox 0 a
+      t.low < t.high → Root4RowValid t.row 1 ⟨t.q,t.u,0⟩) ∧
+    (∀ a b : Fin 5, let t := childBox (childBox initialBox 0 a) 1 b 1
+      t.low < t.high → Root4RowValid t.row 2 ⟨t.q,t.u,0⟩) := by
+  simp only [Root4RowValid]
+  decide +kernel
+
+/-- **Source:** Russinoff §20.2, Lemma 20.4(c,d).
+**Statement:** Every reachable state with valid truncated comparisons satisfies
+the quadratic residual bound, normalized root bounds, and the next table-row envelope.
+**Proof:** Certify the startup intervals including the error margin on accepted
+thresholds. The quadratic invariant and root lattice preserve the saved row thereafter.
+**Formalization:** The proof quantifies over every possible sequence of admissible estimates. -/
+theorem root4_reachable_invariant (x : Rat) (xl : 1/4 ≤ x) (xh : x < 1)
+    {j : Nat} {row : Fin 9} {s : State} (reachable : Root4Reachable x j row s) :
+    RootBound (2/3) s ∧ 1/2 ≤ s.value ∧ s.value ≤ 1 ∧ Root4RowValid row j s := by
+  have B := before x xl xh reachable
+  match j with
+  | 0 =>
+    change (⟨s,row⟩ : Registers) = ⟨rootInit x, 8⟩ at B
+    cases B
+    have h := root4_run_bound x xl xh 0
+    exact ⟨h.1,h.2.1,h.2.2,by dsimp [Root4RowValid,rootInit]; grind⟩
+  | 1 =>
+    obtain ⟨a,ha⟩ := B
+    obtain ⟨bound,lo,hi⟩ := box_bound ha (startup_certificate.1 a) (by change (0 : Rat) < 1/4; decide +kernel)
+    obtain ⟨hrow,hq,hu,_,hl,hh⟩ := ha
+    have H := initial_valid.1 a (by grind)
+    dsimp only at hrow hq hu
+    exact ⟨bound,lo,hi,by simpa only [Root4RowValid,hrow,hq,hu] using H⟩
+  | 2 =>
+    obtain ⟨a,b,hb⟩ := B
+    obtain ⟨bound,lo,hi⟩ := box_bound hb (truncated_startup_certificate.1 a b)
+      (by change (0 : Rat) < 1/4/4; decide +kernel)
+    obtain ⟨hrow,hq,hu,_,hl,hh⟩ := hb
+    have H := initial_valid.2 a b (by grind)
+    dsimp only at hrow hq hu
+    exact ⟨bound,lo,hi,by simpa only [Root4RowValid,hrow,hq,hu] using H⟩
+  | n+3 =>
+    exact ⟨B.bound,B.rangelo,B.rangehi,valid_stable B n⟩
+
+/-- **Source:** Russinoff §20.2, Lemma 20.4(e).
+**Statement:** The place drops by one radix-four position per digit, the root
+lies on that binary grid, and its square plus the scaled residual reconstructs x.
+**Proof:** Use the square identity and append one radix-four digit to the prefix.
+**Formalization:** Both estimates produce the same recurrence identities regardless
+of how the table selected the digit. -/
+theorem root4_reachable_decodes {x : Rat} {j : Nat} {row : Fin 9} {s : State}
+    (reachable : Root4Reachable x j row s) :
+    s.place = (1/4)^j ∧ (∃ k : Int, s.value = (k : Rat)*s.place) ∧
+      s.value^2+s.place*s.remainder = x := by
+  have advanceExact (n : Nat) (t : State) (digit : Int)
+      (place : t.place = (1/4)^n) (grid : ∃ k : Int, t.value = (k : Rat)*t.place)
+      (rep : t.value^2+t.place*t.remainder=x) :
+      let u := rootStep 4 t digit
+      u.place = (1/4)^(n+1) ∧ (∃ k : Int, u.value = (k : Rat)*u.place) ∧
+        u.value^2+u.place*u.remainder=x := by
+    obtain ⟨k,hk⟩ := grid
+    refine ⟨?_, ⟨4*k+digit, ?_⟩, (rootStep_represents 4 (by decide +kernel) t digit).trans rep⟩
+    · change t.place/4 = _
+      rw [place, Rat.pow_succ]
+      grind
+    · simp only [rootStep, hk, Rat.intCast_add, Rat.intCast_mul, Rat.intCast_ofNat]
+      grind
+  have base : (rootInit x).place = (1/4)^0 ∧
+      (∃ k : Int, (rootInit x).value = (k : Rat)*(rootInit x).place) ∧
+      (rootInit x).value^2+(rootInit x).place*(rootInit x).remainder=x := by
+    refine ⟨by change (1 : Rat) = (1/4)^0; decide +kernel, ⟨1, by change (1 : Rat) = 1*1; decide +kernel⟩, ?_⟩
+    dsimp [rootInit]
+    grind
+  induction reachable with
+  | initial => exact base
+  | first =>
+    rw [root4_step x 0]
+    exact advanceExact 0 _ _ base.1 base.2.1 base.2.2
+  | @next j row s A later prev accurate ih =>
+    exact advanceExact j s _ ih.1 ih.2.1 ih.2.2
 
 end FormalArithmetic.SRT

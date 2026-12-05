@@ -1,7 +1,7 @@
 {
   "chapter": "17",
   "title": "Double-Precision Addition and Fused Multiply-Add",
-  "subtitle": "In progress · Alignment, cancellation, leading-zero anticipation and one final rounding (§§17.1–17.7)",
+  "subtitle": "In progress · Exact and bounded alignment, cancellation, and two-cycle encoding (§§17.1–17.7)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/Add64.lean",
@@ -10,6 +10,14 @@
     {
       "path": "FormalArithmetic/Datapath/Normalize64.lean",
       "title": "108-bit near-path difference and normalization"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/NearFar64.lean",
+      "title": "Word alignment, discarded-tail borrow and cycle observations"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/ScheduledAdd64.lean",
+      "title": "Binary64 rounding and encoded status after two cycles"
     }
   ]
 }

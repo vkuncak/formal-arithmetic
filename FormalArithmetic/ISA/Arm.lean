@@ -812,4 +812,65 @@ theorem finish_normal (p : Precision) (r : BitVec 32) (z : Bool) (x : Rat) (out 
     finish p r z x = (encodeFinite p.format (decide (x<0)) out.value).map fun fields =>
       ⟨packFields fields, if out.inexact then r ||| BitVec.ofNat 32 16 else r⟩ := by
   simp [finish,nx,Rat.not_lt.mpr low,same,Rat.not_lt.mpr high,encode,flags]
+/-!
+## Choosing the positive finite square-root datapath
+
+The common dispatch resolves flushing, NaN priority, invalid negative
+operands, signed zero and positive infinity before invoking the arithmetic
+datapath. The callback receives the effective operand and the accumulated
+status after input handling.
+-/
+
+/-- **Source:** Russinoff §§14.2–14.3 and 20.3, Theorem 20.1.
+**Definition:** Use a separate kernel on positive finite decodes and the common Arm special-case policy.
+**Rationale:** Several verified datapaths can share the same operand and status handling.
+**Formalization:** The callback receives the effective encoded operand, current FPSCR, and exact value. -/
+def squareRootUsing (p : Precision) (r : BitVec 32) (a : BitVec p.format.width)
+    (kernel : BitVec 32 → BitVec p.format.width → Rat → Option (Result p.format)) :
+    Option (Result p.format) :=
+  let (a,r) := flushInput p r a
+  let cls := classOf a
+  match chosenNaN r (signOf a && cls != .zero && cls != .quietNaN) [a] with
+  | some result => some result
+  | none =>
+    if cls == .zero || cls == .infinity then some ⟨a,r⟩
+    else match decodeFinite (unpackFields a) with
+    | some (sign,x) =>
+      if sign = false ∧ 0 < x then kernel r a x
+      else finish p r false (rootApprox x (p.format.precision+1))
+    | none => none
+
+/-- **Source:** Russinoff §§14.2–14.3 and 20.3, Theorem 20.1.
+**Statement:** Agreement on every positive finite decode suffices for agreement
+with the architectural square-root result and cumulative status on every input.
+**Proof:** Split the shared input dispatch and apply the callback theorem in its
+arithmetic branch.
+**Formalization:** Signed zero and infinity retain their shared encodings and all
+exceptions originate in the common dispatch and final result stage. -/
+theorem squareRootUsing_correct (p : Precision) (r : BitVec 32) (a : BitVec p.format.width)
+    (kernel : BitVec 32 → BitVec p.format.width → Rat → Option (Result p.format))
+    (correct : ∀ r' a' x, decodeFinite (unpackFields a') = some (false,x) → 0 < x →
+      kernel r' a' x = finish p r' false (rootApprox x (p.format.precision+1))) :
+    squareRootUsing p r a kernel = squareRoot p r a := by
+  unfold squareRootUsing squareRoot
+  generalize flushInput p r a = flushed
+  obtain ⟨a',r'⟩ := flushed
+  dsimp only
+  split
+  · rfl
+  · split
+    · rfl
+    · unfold valueOf
+      split
+      · rename_i sign x h
+        rw [h]
+        dsimp only [Option.map,Option.bind]
+        split
+        · rename_i pos
+          exact correct r' a' x (pos.1 ▸ h) pos.2
+        · rfl
+      · rename_i h
+        rw [h]
+        rfl
+
 end FormalArithmetic.ISA.Arm

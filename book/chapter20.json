@@ -1,11 +1,27 @@
 {
   "chapter": "20",
   "title": "Multi-precision Radix-4 SRT Square Root",
-  "subtitle": "In progress · Normalize the radicand, select two radix-four digits per iterative clock, and bound the rounded result (§§20.1–20.3)",
+  "subtitle": "From binary input and truncated radix-four digits to rounded Arm data and status (§§20.1–20.3)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/SquareRoot.lean",
       "title": "Radix-four square-root datapath and clock observations"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/SquareRootEstimate.lean",
+      "title": "The seven-bit estimate and its directed comparison guarantees"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/SquareRootRounding.lean",
+      "title": "Root prefixes, guard and sticky bits, and the three precision budgets"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/SquareRootTrace.lean",
+      "title": "Aligned carry-save registers and the complete word trace"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/SquareRootInstruction.lean",
+      "title": "Encoded operands, exponent restoration, and Arm status"
     }
   ]
 }

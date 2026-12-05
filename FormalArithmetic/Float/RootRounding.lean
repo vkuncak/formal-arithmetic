@@ -208,7 +208,13 @@ private theorem cmp_gt {a b : Rat} : compareOfLessAndEq a b = .gt ↔ b < a := b
 private theorem cmp_le {a b : Rat} : compareOfLessAndEq a b ≠ .gt ↔ a ≤ b := by
   rw [← Rat.not_lt, ← cmp_gt]
 
-private theorem cut_root_compare (x : Rat) (hx : 0 < x) (p k j : Nat) (depth : p+1 ≤ k) :
+/-- **Source:** Russinoff §7.3, Lemmas 7.16 and 7.18.
+**Statement:** A guard-grid cut has equivalent three-way comparisons to the
+root approximation and, after squaring, to the positive radicand.
+**Proof:** Shift the integer cut index onto the finer coarse grid.
+**Formalization:** At least two guard bits in the approximation make every target
+half-step an exact multiple of the coarse grid. -/
+theorem cut_root_compare (x : Rat) (hx : 0 < x) (p k j : Nat) (depth : p+1 ≤ k) :
     let step := binaryScale (rootShift x - p)
     let c := ((j:Rat)/2)*step
     compareOfLessAndEq (c*c) x = compareOfLessAndEq c (rootApprox x k) := by

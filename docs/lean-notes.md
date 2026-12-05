@@ -370,3 +370,58 @@ writeback. For lane dispatch proofs, reduce outer `let` bindings with
 `dsimp only` and keep the classifier opaque when applying the finite
 or special result lemmas. Unrestricted unification can otherwise unfold
 rational classifiers while trying an irrelevant result case.
+
+## Chapter 16 · Compressor wiring, fused handoff, and scaling
+
+Number each row's columns at the final 106-bit weight before modeling the
+compressor graph. The two correction rows and each complemented Booth
+row then participate in the same modular conservation lemma. Removing
+each selected wire before selecting the next one keeps the indices
+meaningful. Lean needs the explicit `BitVec.toNat_cons'` step when
+recovering the restored significand's leading bit. The graph preserves
+the result columns at a uniform width.
+
+Use `Nat.log2_eq_iff` to bound a normalized coefficient before writing
+its low 105 bits. For tiny results, separating the shift into a quotient
+and a remainder gives the 105-bit interval and the exact sticky test.
+Dividing that coefficient by a further power of two derives the high
+53-bit interval in Lemma 16.8. Name the division slices before calling
+arithmetic lemmas. Rewriting nested casts of concrete powers can cause
+`omega` to expand too much, while `Nat.le_antisymm` and
+`Nat.add_left_cancel` use the established quotient facts directly.
+The overflow branch fixes the record fields left unspecified by the
+lemma to zero, and the sign remains the product sign.
+
+For FSCALE, put the effective exponent field in a typed local definition
+before rewriting the branch discriminator. This keeps the dependent
+`doubleFormat.width` from obstructing rewriting against `BitVec 64`.
+The ordinary signed sum cancels its bias. The two extreme cases tie to
+the shared Arm result by uniform rounding and exception behavior.
+
+## Chapter 17 · Bounded alignment and the rounding boundary
+
+Detect discarded bits by reversing the logical right shift and comparing
+with the original word. The reverse shift cannot wrap because the retained
+quotient times the power of two is at most the original magnitude. Prove
+this once with `Nat.div_add_mod` and `BitVec.toNat_shiftLeft`, including
+distances beyond the word width. Keep `BitVec.toNat_sub_of_le` for the
+separate subtraction proof. In the opposite-sign path a nonzero discarded
+tail means the retained result needs an additional borrow to be the floor.
+
+For rounding, group the exact values strictly between consecutive packet
+coefficients. Any eventual grid with a step of at least two packet units
+has integer retained-index and midpoint cuts. Two values inside the same
+unit have identical retained index, guard, and nonzero sticky flags. This
+lets the proof use the packet coefficient plus one-half unit as a common
+representative when sticky is set. `exponent_of_interval` derives equal
+binades from `Nat.log2` of the retained coefficient. Agreement of rounded
+data, inexactness, sign, and tininess then gives equality through
+`Arm.finish`, including overflow, flush, and status updates.
+
+The bounded result assumes prepared ordered magnitudes. An exponent
+distance of at least two follows from sticky on the far path, and the
+leading bit of the normalized larger operand then puts the retained result
+at bit 105 or higher. This proves the output grid is sufficiently coarse
+on both normal and subnormal outputs. The book's additional far-subtraction
+left shift can be omitted in this word packet because the rounding theorem
+uses the coarser original alignment grid. [Bounded alignment](../FormalArithmetic/Datapath/NearFar64.lean) · [Scheduled encoding](../FormalArithmetic/Datapath/ScheduledAdd64.lean)

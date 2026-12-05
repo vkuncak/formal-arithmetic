@@ -1,7 +1,7 @@
 {
   "chapter": "16",
   "title": "Double-Precision Multiplication and Scaling",
-  "subtitle": "In progress · Booth product, unrounded handoff, FMUL and FSCALE (§§16.1–16.5)",
+  "subtitle": "Booth compressor wiring, the binary64 multiplier handoff, and FSCALE (§§16.1–16.5)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/Multiply64.lean",
@@ -10,6 +10,14 @@
     {
       "path": "FormalArithmetic/Datapath/Scale64.lean",
       "title": "Finite scaling and exponent controls"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/BoothTree64.lean",
+      "title": "The shared 29-row Booth compressor"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/UnroundedRecord64.lean",
+      "title": "The 117-bit handoff and its sticky flag"
     }
   ]
 }

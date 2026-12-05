@@ -49,11 +49,16 @@ import FormalArithmetic.ISA.Arm
 import FormalArithmetic.Model.DigitSchedule
 import FormalArithmetic.Model.Radix4
 import FormalArithmetic.Datapath.Multiply64
+import FormalArithmetic.Datapath.BoothTree64
+import FormalArithmetic.Datapath.UnroundedRecord64
 import FormalArithmetic.Datapath.Add64
 import FormalArithmetic.Datapath.Normalize64
+import FormalArithmetic.Datapath.NearFar64
+import FormalArithmetic.Datapath.ScheduledAdd64
 import FormalArithmetic.Datapath.Radix8
 import FormalArithmetic.Datapath.IntegerDivision
 import FormalArithmetic.Datapath.SquareRoot
+import FormalArithmetic.Datapath.SquareRootInstruction
 import FormalArithmetic.Datapath.Radix2
 import FormalArithmetic.Datapath.GraphicsFMA
 import FormalArithmetic.Datapath.Scale64
