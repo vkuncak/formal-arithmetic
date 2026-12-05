@@ -418,7 +418,7 @@
     {
       "chapter": 12,
       "title": "SSE Floating-Point Instructions",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Exact-normal binary operations and sound finite word encoding",
@@ -442,19 +442,52 @@
             "FormalArithmetic.ISA.SSE.writeback_pre_trap",
             "FormalArithmetic.ISA.SSE.writeback_iff"
           ]
+        },
+        {
+          "title": "Normal limits, gradual underflow, saturation and successful finite encoding",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.maxNormal_eq_largestFinite",
+            "FormalArithmetic.ISA.SSE.finite_word",
+            "FormalArithmetic.ISA.SSE.overflow_encodes",
+            "FormalArithmetic.ISA.SSE.tiny_input",
+            "FormalArithmetic.ISA.SSE.postFinite_encodes"
+          ]
+        },
+        {
+          "title": "Word encodings of scalar binary, fused, and square-root results",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.binaryLane_encodes",
+            "FormalArithmetic.ISA.SSE.sqrtLane_encodes",
+            "FormalArithmetic.ISA.SSE.fmaLane_encodes"
+          ]
+        },
+        {
+          "title": "Register wiring, per-lane mask conditions, and preservation of suppressed destinations",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.readLane_pack",
+            "FormalArithmetic.ISA.SSE.pack_readLane",
+            "FormalArithmetic.ISA.SSE.binary_spec",
+            "FormalArithmetic.ISA.SSE.writeback_all_masked",
+            "FormalArithmetic.ISA.SSE.commitPacked_trap",
+            "FormalArithmetic.ISA.SSE.commitPacked_lanes"
+          ]
+        },
+        {
+          "title": "Total raw XMM/YMM writeback for any operand bit patterns",
+          "theorems": [
+            "FormalArithmetic.ISA.SSE.laneOf_encodes",
+            "FormalArithmetic.ISA.SSE.executePacked_total"
+          ]
         }
       ],
-      "pending_items": [
-        "Prove that every eligible finite lane result encodes successfully in its SP or DP destination, including denormal and overflow-boundary cases.",
-        "Connect raw XMM/YMM lane packing and the destination register update to the list-level packed contract."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter12.json",
-      "summary": "Executable lane specifications cover signed zeros, NaN selection, gradual underflow and flushing, binary operations, fused multiply-add, and square root. Packed writeback combines all new pre-computation flags before admitting the lanes’ post-computation flags."
+      "summary": "The scalar specifications cover binary operations, fused multiply-add, and square root. The exception gates combine all lane flags. Every admitted lane encodes and all four packed layouts produce the selected register update."
     },
     {
       "chapter": 13,
       "title": "x87 Instructions",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Precision-controlled exact binary results and rounding",
@@ -476,18 +509,38 @@
             "FormalArithmetic.ISA.X87.writeback_iff",
             "FormalArithmetic.ISA.X87.unmasked_overflow_shift"
           ]
+        },
+        {
+          "title": "Unmasked underflow scaling, signed-zero fallback, and guarded square-root bounds",
+          "theorems": [
+            "FormalArithmetic.ISA.X87.unmasked_underflow_shift",
+            "FormalArithmetic.ISA.X87.unmasked_underflow_zero",
+            "FormalArithmetic.ISA.X87.sqrt_bracket"
+          ]
+        },
+        {
+          "title": "Word encoding for all arithmetic and trap-handler results",
+          "theorems": [
+            "FormalArithmetic.ISA.X87.postFinite_encodes",
+            "FormalArithmetic.ISA.X87.materialize_finite_sound"
+          ]
+        },
+        {
+          "title": "Total raw extended-register outcomes for binary and square-root instructions",
+          "theorems": [
+            "FormalArithmetic.ISA.X87.binaryRegister_iff",
+            "FormalArithmetic.ISA.X87.sqrtRegister_iff"
+          ]
         }
       ],
-      "pending_items": [
-        "Prove total extended-word encoding for writes on legal inputs and connect the remaining underflow-shift and square-root paths to arithmetic contracts."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter13.json",
-      "summary": "The model distinguishes FCW precision from the 80-bit result format, widens NaN payloads, handles pseudo-denormals, and permits writes after unmasked post-computation exceptions. Binary arithmetic and square root share the extended result and status logic."
+      "summary": "The x87 models preserve arithmetic precision independently of extended storage and cover supported input classes, masked responses, and trap-handler range shifts. Every supported precision setting produces status and an encoded destination or an inhibited write."
     },
     {
       "chapter": 14,
       "title": "Arm Floating-Point Instructions",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Finite addition, multiplication, and fused operation under disabled input flushing",
@@ -511,13 +564,33 @@
             "FormalArithmetic.ISA.Arm.fused_nan_priority",
             "FormalArithmetic.ISA.Arm.fused_invalid_product"
           ]
+        },
+        {
+          "title": "Finite encoding and rounded data and status",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.finish_total",
+            "FormalArithmetic.ISA.Arm.finish_normal"
+          ]
+        },
+        {
+          "title": "Total binary, fused and square-root instruction results",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.binary_total",
+            "FormalArithmetic.ISA.Arm.fused_total",
+            "FormalArithmetic.ISA.Arm.squareRoot_total"
+          ]
+        },
+        {
+          "title": "Exact finite division and square-root paths",
+          "theorems": [
+            "FormalArithmetic.ISA.Arm.binary_div_finite",
+            "FormalArithmetic.ISA.Arm.squareRoot_finite"
+          ]
         }
       ],
-      "pending_items": [
-        "Prove total result encoding for all three legal formats and general output-and-status contracts for division, square root, and the remaining exceptional rounding paths."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter14.json",
-      "summary": "Half-, single-, and double-precision instruction references classify operands, handle input flushing and NaN priority, then round once with cumulative FPSCR updates. The arithmetic interfaces include binary operations, fused multiply-add, square root, and power-of-two scaling."
+      "summary": "AArch32 binary and fused arithmetic and square root return a data word and status for every supported precision and input encoding. The exact finite rounder is total across normal, subnormal, flushed and overflow paths."
     },
     {
       "chapter": 15,
@@ -635,7 +708,7 @@
     {
       "chapter": 18,
       "title": "Multi-precision Radix-8 SRT Division",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Redundant 71-bit remainder, direct RS10 circuit and on-the-fly quotient conversion",
@@ -691,13 +764,28 @@
             "FormalArithmetic.Datapath.Radix8.outputAt_correct",
             "FormalArithmetic.Datapath.Radix8.roundOutput_correct"
           ]
+        },
+        {
+          "title": "Operand normalization and the actual table address",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.decodeOperand_correct",
+            "FormalArithmetic.Datapath.Radix8.normalizePorts_correct",
+            "FormalArithmetic.Datapath.Radix8.portBin_correct"
+          ]
+        },
+        {
+          "title": "Finite rounding and the complete result and FPSCR contract",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.roundPorts_correct",
+            "FormalArithmetic.Datapath.Radix8.finishOperands_correct",
+            "FormalArithmetic.Datapath.Radix8.divideWords_correct",
+            "FormalArithmetic.Datapath.Radix8.divideWords_total"
+          ]
         }
       ],
-      "pending_items": [
-        "Complete operand normalization and the power-of-two path, subnormal alignment, overflow and Arm special-case and flag writeback for the packed output of Theorem 18.1."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter18.json",
-      "summary": "The paired radix-8 circuit verifies 71-bit residual feedback, both estimate paths, and 56-bit on-the-fly quotient words. From normalized fixed-point operands it returns exact-grid rounding and the inexact flag at all three chapter precisions."
+      "summary": "From half-, single- or double-precision operands, the divider restores subnormal significands, selects the estimate table, uses both digit paths or the power-of-two bypass, and returns the encoded result and all FPSCR bits of the Arm reference."
     },
     {
       "chapter": 19,

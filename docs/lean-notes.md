@@ -357,3 +357,16 @@ that both paths give the same truncated coefficient and exactness at
 their common grid. The on-the-fly predecessor resolves a negative
 residual, and its 56-bit width is justified by the bound of nine
 iterative clocks.
+
+## Completing the architectural result proofs
+
+The encoding existence proof constructs a word from the exponent field
+and the integral coefficient. At the upper endpoint of the subnormal
+grid the coefficient is exactly the leading-bit weight, so exponent one
+and a zero fraction encode the answer. This includes the explicit leading
+bit case without a separate rational decoder. Show that each rounding
+branch lands in one of these representable cases before composing
+writeback. For lane dispatch proofs, reduce outer `let` bindings with
+`dsimp only` and keep the classifier opaque when applying the finite
+or special result lemmas. Unrestricted unification can otherwise unfold
+rational classifiers while trying an irrelevant result case.

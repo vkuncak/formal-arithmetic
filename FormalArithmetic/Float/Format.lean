@@ -767,4 +767,334 @@ def tiny : Format := ⟨false, 4, 3, by decide, by decide⟩
 ```
 -/
 
+/-!
+# Existence of finite encodings
+
+The finite encoder checks its own inverse. This chapter supplies an existence
+proof for each rounding grid. A normal coefficient occupies exactly the
+precision bits. A smaller coefficient occupies the fixed subnormal grid.
+When rounding up on the subnormal grid produces the implicit leading bit,
+the result is the smallest normal and uses exponent field one. The same
+arguments cover the x87 format, whose leading bit is stored explicitly.
+-/
+
+private theorem scale_nat (n : Nat) : binaryScale (n : Int) = ((2 ^ n : Nat) : Rat) := by
+  simp [binaryScale, Rat.zpow_natCast, Rat.natCast_pow]
+
+private theorem normalFields (f : Format) (s : Bool) (b m : Nat)
+    (blo : 0 < b) (bhi : b < 2^f.exponentWidth - 1)
+    (mlo : 2^(f.precision-1) ≤ m) (mhi : m < 2^f.precision) :
+    ∃ fields : Fields f, decodeFinite fields =
+      some (s,signedValue s ((m : Rat) * binaryScale ((b : Int)-f.bias+1-f.precision))) := by
+  let w := BitVec.ofNat f.significandWidth m
+  let z : Fields f := ⟨s,BitVec.ofNat f.exponentWidth b,w⟩
+  have bz : z.exponent.toNat = b := by
+    change (BitVec.ofNat f.exponentWidth b).toNat = b
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  have z0 : z.exponent ≠ 0#f.exponentWidth := by intro h; rw [h, BitVec.toNat_zero] at bz; omega
+  have zmax : z.exponent ≠ maxExponent f := by
+    intro h
+    rw [h, maxExponent, BitVec.toNat_allOnes] at bz
+    omega
+  have phase : f.precision - 1 + 1 = f.precision := by have := f.precision_ge; omega
+  have pow : 2^f.precision = 2^(f.precision-1)*2 := by
+    conv => lhs; rw [← phase, Nat.pow_succ]
+  have lead : m.testBit (f.precision-1) = true := by
+    obtain ⟨i,hi⟩ := Nat.exists_eq_add_of_le mlo
+    have ilt : i < 2^(f.precision-1) := by omega
+    rw [hi, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow ilt]
+    rfl
+  have zb (he : f.explicit = true) : explicitBit z = true := by
+    have wz : f.significandWidth = f.precision := by simp [Format.significandWidth, he]
+    unfold explicitBit
+    change (BitVec.ofNat f.significandWidth m).getLsbD (f.precision-1) = true
+    rw [BitVec.getLsbD_ofNat, wz]
+    simp [show f.precision - 1 < f.precision by omega, lead]
+  have hc : classify z = .normal := by
+    cases he : f.explicit
+    · simp [classify, he, z0, zmax]
+    · simp [classify, he, zb he, z0, zmax]
+  have hm : wideMantissa z = m := by
+    have wlow : f.precision-1 ≤ f.significandWidth := by
+      unfold Format.significandWidth
+      split <;> omega
+    have div : m % 2^(f.precision-1) = m-2^(f.precision-1) := by
+      obtain ⟨i,hi⟩ := Nat.exists_eq_add_of_le mlo
+      rw [hi, Nat.add_mod_left, Nat.mod_eq_of_lt (by omega : i < 2^(f.precision-1))]
+      omega
+    simp only [wideMantissa, mantissa]
+    change 2^(f.precision-1)+(w.setWidth (f.precision-1)).toNat = m
+    rw [BitVec.toNat_setWidth]
+    have hm' : w.toNat % 2^(f.precision-1) = m % 2^(f.precision-1) := by
+      dsimp only [w]
+      rw [BitVec.toNat_ofNat, Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 wlow)]
+    rw [hm',div]
+    omega
+  refine ⟨z, ?_⟩
+  simp only [decodeFinite, hc, normalValue, hm, bz]
+  rfl
+
+private theorem denormalFields (f : Format) (s : Bool) (m : Nat)
+    (lo : 0 < m) (hi : m < 2^(f.precision-1)) :
+    ∃ fields : Fields f, decodeFinite fields =
+      some (s,signedValue s ((m : Rat)*binaryScale (2-(f.precision : Int)-f.bias))) := by
+  let z : Fields f := ⟨s,0,BitVec.ofNat f.significandWidth m⟩
+  have wlow : f.precision-1 ≤ f.significandWidth := by
+    unfold Format.significandWidth
+    split <;> omega
+  have hz : z.significand.toNat = m := by
+    change (BitVec.ofNat f.significandWidth m).toNat = m
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hi
+      (Nat.pow_le_pow_right (by decide) wlow))]
+  have hne : z.significand ≠ 0#f.significandWidth := by intro h; rw [h,BitVec.toNat_zero] at hz; omega
+  have hb : explicitBit z = false := by
+    unfold explicitBit
+    change (BitVec.ofNat f.significandWidth m).getLsbD (f.precision-1) = false
+    simp [BitVec.getLsbD_ofNat,Nat.testBit_lt_two_pow hi]
+  have hc : classify z = .denormal := by
+    unfold classify
+    rw [hb]
+    have zz : z.exponent = 0 := rfl
+    simp [zz,hne]
+  refine ⟨z, ?_⟩
+  unfold decodeFinite
+  rw [hc]
+  simp only [subnormalValue, hz]
+  rfl
+
+private theorem signed_abs (x : Rat) : signedValue (decide (x<0)) x.abs = x := by
+  by_cases n : x<0
+  · simp [signedValue,n,Rat.abs_of_nonpos (Rat.le_of_lt n)]
+  · simp [signedValue,n,Rat.abs_of_nonneg (Rat.not_lt.mp n)]
+
+private theorem abs_index (x : Rat) (i : Int) (u : Int) (h : x = (i : Rat)*binaryScale u) :
+    x.abs = (i.natAbs : Rat)*binaryScale u := by
+  let a : Rat := i.natAbs
+  have pos : 0 ≤ a * binaryScale u := Rat.mul_nonneg Rat.natCast_nonneg (Rat.le_of_lt (binaryScale_pos _))
+  by_cases nonneg : 0 ≤ i
+  · have ha : (i : Rat) = a := by
+      change (i : Rat) = (i.natAbs : Rat)
+      exact_mod_cast (Int.eq_natAbs_of_nonneg nonneg)
+    rw [h,ha,Rat.abs_of_nonneg pos]
+  · have ha : (i : Rat) = -a := by
+      change (i : Rat) = -(i.natAbs : Rat)
+      have ie := Int.eq_neg_natAbs_of_nonpos (Int.le_of_lt (Int.lt_of_not_ge nonneg))
+      simpa only [Rat.intCast_neg, Rat.intCast_natCast] using congrArg (fun j : Int => (j : Rat)) ie
+    rw [h,ha,Rat.neg_mul,Rat.abs_of_nonpos (by grind : -(a*binaryScale u) ≤ 0),Rat.neg_neg]
+
+/-- **Source:** Russinoff §§4.2 and 5.2, normal encoding.
+**Statement:** A precision-exact nonzero value in a normal exponent binade has a finite encoding.
+**Proof:** Scale its exact grid coefficient into the precision interval and read the exponent field.
+**Formalization:** The proof also applies to a format with a stored leading bit. -/
+theorem encodeFinite_of_precisionExact (f : Format) (signOfZero : Bool) (x : Rat)
+    (nz : x ≠ 0) (exactness : precisionExact x f.precision)
+    (low : 1 ≤ binaryExponent x + f.bias) (high : binaryExponent x ≤ f.bias) :
+    ∃ fields, encodeFinite f signOfZero x = some fields := by
+  obtain ⟨i, grid⟩ := (precisionExact_iff_grid x f.precision).mp exactness
+  let e := binaryExponent x
+  let b := (e+(f.bias : Int)).toNat
+  let u := e+1-f.precision
+  have bu : (b : Int) = e + f.bias := by dsimp [b]; omega
+  have range := binaryExponent_bounds x nz
+  have mag : x.abs = (i.natAbs : Rat)*binaryScale u := abs_index x i u grid
+  have h₁ : binaryScale e = ((2^(f.precision-1) : Nat) : Rat)*binaryScale u := by
+    have := f.precision_ge
+    rw [show e = ((f.precision-1 : Nat) : Int)+u by dsimp [u]; omega,
+      binaryScale_add, scale_nat]
+  have h₂ : binaryScale (e+1) = ((2^f.precision : Nat) : Rat)*binaryScale u := by
+    rw [show e+1 = (f.precision : Int)+u by dsimp [u]; omega,binaryScale_add,scale_nat]
+  change binaryScale e ≤ x.abs ∧ x.abs < binaryScale (e+1) at range
+  rw [mag,h₁,h₂] at range
+  have mlo := Rat.natCast_le_natCast.mp (Rat.le_of_mul_le_mul_right range.1 (binaryScale_pos u))
+  have mhi := Rat.natCast_lt_natCast.mp ((Rat.mul_lt_mul_right (binaryScale_pos u)).mp range.2)
+  have biased : 2^f.exponentWidth - 1 = 2*f.bias+1 := by
+    unfold Format.bias
+    have hw := f.exponentWidth_ge
+    have hpos := Nat.two_pow_pos (f.exponentWidth-1)
+    conv => lhs; rw [show f.exponentWidth = f.exponentWidth-1+1 by omega, Nat.pow_succ]
+    omega
+  have blo : 0 < b := by change 1 ≤ e + f.bias at low; omega
+  have bhi : b < 2^f.exponentWidth - 1 := by
+    change e ≤ f.bias at high
+    omega
+  obtain ⟨z, eval⟩ := normalFields f (decide (x<0)) b i.natAbs blo bhi mlo mhi
+  have dec : decodeFinite z = some (decide (x<0),x) := by
+    rw [eval, bu, show e + (f.bias : Int) - f.bias + 1 - f.precision = u by dsimp [u]; omega,
+      ← mag, signed_abs]
+  refine ⟨canonicalize z, ?_⟩
+  have rt := encodeFinite_roundTrip _ _ _ dec
+  have same : encodeFinite f signOfZero x = encodeFinite f (decide (x<0)) x := by
+    simp [encodeFinite,nz]
+  rw [same,rt]
+
+/-- **Source:** Russinoff §§5.2–5.3 and §6.4, normal boundary.
+**Statement:** Every value on the smallest fixed grid through the smallest normal has a finite encoding.
+**Proof:** Treat zero directly. Use a subnormal coefficient below the boundary and exponent field one at equality.
+**Formalization:** The sign-of-zero argument is used only when the coefficient vanishes. -/
+theorem encodeFinite_of_smallGrid (f : Format) (signOfZero : Bool) (x : Rat)
+    (cap : x.abs ≤ binaryScale (1-(f.bias : Int)))
+    (grid : ∃ i : Int, x = (i : Rat)*binaryScale (2-(f.precision : Int)-f.bias)) :
+    ∃ fields, encodeFinite f signOfZero x = some fields := by
+  by_cases nz : x=0
+  · rw [nz]
+    exact ⟨_,encodeFinite_zero _ _⟩
+  obtain ⟨i,hi⟩ := grid
+  let u : Int := 2-f.precision-f.bias
+  let t := 2^(f.precision-1)
+  have mag : x.abs = (i.natAbs : Rat)*binaryScale u := abs_index x i u hi
+  have same : binaryScale (1-(f.bias : Int)) = (t : Rat)*binaryScale u := by
+    have := f.precision_ge
+    rw [show (1 : Int)-f.bias = ((f.precision-1 : Nat) : Int)+u by dsimp [u]; omega,
+      binaryScale_add,scale_nat]
+  rw [mag,same] at cap
+  have coeff : i.natAbs ≤ t := Rat.natCast_le_natCast.mp (Rat.le_of_mul_le_mul_right cap (binaryScale_pos u))
+  have nonzero : 0 < i.natAbs := by
+    by_cases z : i=0
+    · simp [z] at hi
+      exact False.elim (nz hi)
+    · omega
+  have c : ∃ z : Fields f, decodeFinite z = some (decide (x<0),signedValue (decide (x<0)) x.abs) := by
+    by_cases equal : i.natAbs=t
+    · have hp : t < 2^f.precision := by
+        have h := f.precision_ge
+        have pos := Nat.two_pow_pos (f.precision-1)
+        dsimp [t]
+        conv => rhs; rw [show f.precision = f.precision-1+1 by omega,Nat.pow_succ]
+        omega
+      have bound : 1 < 2^f.exponentWidth-1 := by
+        have := Nat.pow_le_pow_right (by decide : 0<2) f.exponentWidth_ge
+        omega
+      obtain ⟨z,hz⟩ := normalFields f (decide (x<0)) 1 i.natAbs (by decide) bound
+        (Nat.le_of_eq equal.symm) (equal ▸ hp)
+      refine ⟨z,?_⟩
+      rw [hz,mag]
+      have exp : (1 : Int)-f.bias+1-f.precision = u := by dsimp [u]; omega
+      simp only [Int.ofNat_one, exp]
+    · obtain ⟨z,hz⟩ := denormalFields f (decide (x<0)) i.natAbs nonzero (by omega)
+      exact ⟨z,by rw [hz,mag]⟩
+  obtain ⟨z,hz⟩ := c
+  rw [signed_abs] at hz
+  refine ⟨canonicalize z,?_⟩
+  simpa only [encodeFinite,nz,ite_false] using encodeFinite_roundTrip z (decide (x<0)) x hz
+
+/-- **Source:** Russinoff §5.2, normal grid at the highest finite exponent.
+**Statement:** The largest finite magnitude has an encoding with either sign.
+**Proof:** Use the all-ones significand and the greatest ordinary exponent.
+**Formalization:** The exponent field is twice the format bias. -/
+theorem encodeFinite_largest (f : Format) (z sign : Bool) :
+    let x := ((2^f.precision-1 : Nat) : Rat)*binaryScale ((f.bias : Int)+1-f.precision)
+    ∃ fields, encodeFinite f z (if sign then -x else x) = some fields := by
+  have exponent : 2^f.exponentWidth-1=2*f.bias+1 := by
+    unfold Format.bias
+    have hw := f.exponentWidth_ge
+    have hpos := Nat.two_pow_pos (f.exponentWidth-1)
+    conv => lhs; rw [show f.exponentWidth=f.exponentWidth-1+1 by omega,Nat.pow_succ]
+    omega
+  have biasPos : 0<f.bias := by
+    unfold Format.bias
+    have hw := f.exponentWidth_ge
+    have h := Nat.pow_le_pow_right (by decide : 0<2) (show 1≤f.exponentWidth-1 by omega)
+    omega
+  have width : 2^f.precision=2^(f.precision-1)*2 := by
+    have hp := f.precision_ge
+    conv => lhs; rw [show f.precision=f.precision-1+1 by omega,Nat.pow_succ]
+  have q := Nat.two_pow_pos (f.precision-1)
+  obtain ⟨a,h⟩ := normalFields f sign (2*f.bias) (2^f.precision-1)
+    (by omega) (by omega) (by omega) (by omega)
+  let x := ((2^f.precision-1 : Nat) : Rat)*binaryScale ((f.bias : Int)+1-f.precision)
+  have cast : ((2*f.bias : Nat) : Int)-f.bias+1-f.precision = (f.bias : Int)+1-f.precision := by
+    simp only [Int.natCast_mul]
+    omega
+  rw [cast] at h
+  change decodeFinite a = some (sign,signedValue sign x) at h
+  have hx : 0<x := Rat.mul_pos (Rat.natCast_lt_natCast.mpr (show 0 < 2^f.precision-1 by omega)) (binaryScale_pos _)
+  have hnz := (sign_of_value sign x hx).1
+  refine ⟨canonicalize a,?_⟩
+  have rt := encodeFinite_roundTrip _ _ _ h
+  have same : encodeFinite f z (signedValue sign x) = encodeFinite f sign (signedValue sign x) := by
+    simp [encodeFinite,hnz]
+  change encodeFinite f z (signedValue sign x) = _
+  rw [same,rt]
+
+/-- **Source:** Russinoff §§5.2–5.3, finite magnitude bounds.
+**Statement:** Every nonzero decoded finite number lies at or above one unit
+of the subnormal grid and strictly below the binade past the largest exponent.
+**Proof:** A normal word satisfies its exponent interval. A subnormal word
+has a nonzero, sub-precision coefficient. Canonicalization handles aliases.
+**Formalization:** Both bounds are on the unsigned magnitude of the signed value. -/
+theorem decodeFinite_magnitude_bounds {f : Format} (fields : Fields f) (s : Bool) (x : Rat)
+    (hx : decodeFinite fields = some (s,x)) (nz : x≠0) :
+    binaryScale (2-(f.precision : Int)-f.bias) ≤ x.abs ∧
+      x.abs < binaryScale ((f.bias : Int)+1) := by
+  let a := canonicalize fields
+  have dec : decodeFinite a = some (s,x) := (decode_canonicalize fields).trans hx
+  have np : classify a ≠ .pseudoDenormal := by
+    by_cases h : classify fields = .pseudoDenormal
+    · rw [pseudo_to_normal fields h]
+      decide
+    · simpa only [a,canonicalize,ite_eq_right h] using h
+  have hp := f.precision_ge
+  have exp : 2^f.exponentWidth-1=2*f.bias+1 := by
+    unfold Format.bias
+    have hw := f.exponentWidth_ge
+    have hpos := Nat.two_pow_pos (f.exponentWidth-1)
+    conv => lhs; rw [show f.exponentWidth=f.exponentWidth-1+1 by omega,Nat.pow_succ]
+    omega
+  cases hc : classify a with
+  | normal =>
+    have value : normalValue a = x := by simpa only [decodeFinite,hc,Option.map_some,Option.some.injEq] using congrArg (Option.map Prod.snd) dec
+    obtain ⟨lo,hi,_⟩ := classify_normal_conditions a hc
+    have l : 0<a.exponent.toNat := by
+      by_cases ok : a.exponent.toNat=0
+      · exact False.elim (lo (BitVec.eq_of_toNat_eq ok))
+      · omega
+    have top : a.exponent.toNat<2^f.exponentWidth-1 := by
+      have hh := a.exponent.isLt
+      by_cases eq : a.exponent.toNat=2^f.exponentWidth-1
+      · exact False.elim (hi (BitVec.eq_of_toNat_eq (by simpa [maxExponent] using eq)))
+      · omega
+    let e : Int := (a.exponent.toNat : Int)-f.bias
+    let mag := (wideMantissa a : Rat)*binaryScale (e+1-f.precision)
+    have bound : binaryScale e ≤ mag ∧ mag < binaryScale (e+1) := normalMagnitude_bounds a
+    have pos : 0<mag := Std.lt_of_lt_of_le (binaryScale_pos _) bound.1
+    have hvalue : x=signedValue a.negative mag := value.symm
+    rw [hvalue,(sign_of_value a.negative mag pos).2.2]
+    exact ⟨Rat.le_trans (binaryScale_le _ _ (by dsimp [e]; omega)) bound.1,
+      Std.lt_of_lt_of_le bound.2 (binaryScale_le _ _ (by dsimp [e]; omega))⟩
+  | denormal =>
+    have value : subnormalValue a = x := by simpa only [decodeFinite,hc,Option.map_some,Option.some.injEq] using congrArg (Option.map Prod.snd) dec
+    obtain ⟨_,hn,hb⟩ := classify_denormal_conditions a hc
+    have pos : 0<a.significand.toNat := by
+      by_cases h : a.significand.toNat=0
+      · exact False.elim (hn (BitVec.eq_of_toNat_eq h))
+      · omega
+    have cap := denormal_significand_lt a hb
+    let u : Int := 2-f.precision-f.bias
+    let mag := (a.significand.toNat : Rat)*binaryScale u
+    have hpos : 0<mag := Rat.mul_pos (Rat.natCast_lt_natCast.mpr pos) (binaryScale_pos _)
+    have hvalue : x=signedValue a.negative mag := value.symm
+    rw [hvalue,(sign_of_value a.negative mag hpos).2.2]
+    constructor
+    · have h := Rat.mul_le_mul_of_nonneg_right (Rat.natCast_le_natCast.mpr pos) (Rat.le_of_lt (binaryScale_pos u))
+      simpa [mag] using h
+    · have h := Rat.mul_lt_mul_of_pos_right (Rat.natCast_lt_natCast.mpr cap) (binaryScale_pos u)
+      rw [← scale_nat,← binaryScale_add] at h
+      exact Std.lt_of_lt_of_le h (binaryScale_le _ _ (by dsimp [u]; omega))
+  | zero =>
+    simp only [decodeFinite,hc,Option.some.injEq,Prod.mk.injEq] at dec
+    exact False.elim (nz dec.2.symm)
+  | pseudoDenormal => exact False.elim (np hc)
+  | unsupported | infinity | signalingNaN | quietNaN => simp [decodeFinite,hc] at dec
+
+/-- **Source:** Russinoff §5.3, pseudo-denormal encodings.
+**Statement:** An implicit format cannot have a pseudo-denormal word.
+**Proof:** The pseudo-denormal class requires the leading bit to be explicit.
+**Formalization:** This rules out that class for all three Arm formats. -/
+theorem classify_ne_pseudo_of_implicit {f : Format} (fields : Fields f) (h : f.explicit = false) :
+    classify fields ≠ .pseudoDenormal := by
+  intro hc
+  have b := ((classify_pseudo fields).mp hc).2.1
+  rw [h] at b
+  contradiction
+
 end FormalArithmetic.Float

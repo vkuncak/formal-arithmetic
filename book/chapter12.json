@@ -1,11 +1,19 @@
 {
   "chapter": "12",
   "title": "SSE Floating-Point Instructions",
-  "subtitle": "In progress · MXCSR controls, scalar arithmetic and packed exception priority (§§12.1–12.5)",
+  "subtitle": "MXCSR arithmetic and raw XMM/YMM register updates (§§12.1–12.5)",
   "modules": [
     {
       "path": "FormalArithmetic/ISA/SSE.lean",
       "title": "SSE operand policy, rounding, and packed writeback"
+    },
+    {
+      "path": "FormalArithmetic/ISA/PackedSSE.lean",
+      "title": "XMM and YMM slicing, mask gates, and register writes"
+    },
+    {
+      "path": "FormalArithmetic/ISA/SSEEncoding.lean",
+      "title": "Word encodings for every admitted scalar or packed result"
     }
   ]
 }

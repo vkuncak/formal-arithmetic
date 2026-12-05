@@ -36,16 +36,28 @@ private theorem maxIndex (row : Nat → Int) (e : Int) (n : Nat) : selectIndex r
   | zero => exact Nat.zero_le _
   | succ n ih => simp only [selectIndex]; split <;> omega
 
-private theorem legalDigit (bin : Fin 64) (e : Int) :
+/-- **Source:** Russinoff §§10.3, 18.3 and 19.3.
+**Statement:** All table entries select a digit between negative four and four.
+**Proof:** Count the eight monotone threshold decisions.
+**Formalization:** The bound holds for every table index and truncated estimate. -/
+theorem legalDigit (bin : Fin 64) (e : Int) :
     -4 ≤ div8Digit bin e ∧ div8Digit bin e ≤ 4 := by
   have h := maxIndex (div8Threshold bin) e 8
   unfold div8Digit; omega
 
-private def wordDigit {w : Nat} (q qm : BitVec w) (k : Int) : BitVec w × BitVec w :=
+/-- **Source:** Russinoff §§18.3 and 19.3.
+**Definition:** Append a signed radix-eight digit to the quotient and predecessor registers.
+**Rationale:** The incoming digit chooses the prefix to concatenate with its low three bits.
+**Formalization:** The storage width is a parameter, including 56 and 65 bits. -/
+def wordDigit {w : Nat} (q qm : BitVec w) (k : Int) : BitVec w × BitVec w :=
   ((if k<0 then qm else q)*8 + BitVec.ofInt w (k%8),
    (if k≤0 then qm else q)*8 + BitVec.ofInt w ((k-1)%8))
 
-private theorem wordDigit_eq {w : Nat} (q k : Int) (lo : -4≤k) (hi : k≤4) :
+/-- **Source:** Russinoff Lemmas 18.7 and 19.15.
+**Statement:** Appending a legal digit to an encoded prefix produces the new prefix and its predecessor modulo the register width.
+**Proof:** Lift the unbounded digit-append identity into the fixed-width ring.
+**Formalization:** All register wraparound follows the bit-vector semantics. -/
+theorem wordDigit_eq {w : Nat} (q k : Int) (lo : -4≤k) (hi : k≤4) :
     wordDigit (BitVec.ofInt w q) (BitVec.ofInt w (q-1)) k =
       (BitVec.ofInt w (8*q+k), BitVec.ofInt w (8*q+k-1)) := by
   have h := appendDigit_correct q k lo hi
@@ -110,7 +122,11 @@ private theorem prefix_value (x d : Rat) (input div : BitVec 71) (c : Nat) :
     simp only [Rat.intCast_add,Rat.intCast_mul,Rat.intCast_ofNat]
     grind
 
-private theorem decodedResidual (p n : BitVec 71) (r w : Int)
+/-- **Source:** Russinoff Lemmas 18.11 and 19.18.
+**Statement:** The signed difference of the residual rows decodes the exact residual on its representable interval.
+**Proof:** Reduce the row identity modulo the word width, then apply signed decoding.
+**Formalization:** The input equation carries an arbitrary wrap count. -/
+theorem decodedResidual (p n : BitVec 71) (r w : Int)
     (lo : -(2^70) ≤ r) (hi : r < 2^70)
     (rep : r=(p.toNat : Int)-n.toNat+2^71*w) :
     (p-n).toInt = r := by
