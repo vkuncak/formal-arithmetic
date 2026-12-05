@@ -639,7 +639,7 @@
     {
       "chapter": 16,
       "title": "Double-Precision Multiplication and Scaling",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Exact significand and unrounded product",
@@ -662,14 +662,35 @@
             "FormalArithmetic.Datapath.Scale64.scaleOrdinary_correct",
             "FormalArithmetic.Datapath.Scale64.cut_clamp"
           ]
+        },
+        {
+          "title": "Source compressor topology, complemented Booth rows, and exact signed product",
+          "theorems": [
+            "FormalArithmetic.Datapath.BoothTree64.compress_correct",
+            "FormalArithmetic.Datapath.BoothTree64.partialProducts_correct",
+            "FormalArithmetic.Datapath.BoothTree64.computeProduct_value",
+            "FormalArithmetic.Datapath.BoothTree64.unroundedProduct_correct"
+          ]
+        },
+        {
+          "title": "Finite multiply-to-FMA sign, normal and tiny fields, and overflow indication",
+          "theorems": [
+            "FormalArithmetic.Datapath.unroundedRecord64_sign",
+            "FormalArithmetic.Datapath.unroundedRecord64_overflow",
+            "FormalArithmetic.Datapath.unroundedRecord64_normal",
+            "FormalArithmetic.Datapath.unroundedRecord64_tiny"
+          ]
+        },
+        {
+          "title": "Saturation preserves binary64 FSCALE data and FPSCR",
+          "theorems": [
+            "FormalArithmetic.Datapath.Scale64.scale64_correct"
+          ]
         }
       ],
-      "pending_items": [
-        "Connect the full saturated FSCALE result and flags to the unbounded scale reference",
-        "Match the book’s shared 29-input compressor wiring and unrounded record fields"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter16.json",
-      "summary": "An exact Booth product with leading-bit correction, a binary64 FMUL wrapper, and the ordinary and extreme FSCALE exponent controls."
+      "summary": "The source's 29 input rows and 27 compressor cells compute the exact product. The finite fused-adder handoff specifies the normal and tiny record fields, and saturated scaling agrees with the architectural data and flags for all shifts."
     },
     {
       "chapter": 17,
@@ -696,14 +717,32 @@
             "FormalArithmetic.Datapath.add64_correct",
             "FormalArithmetic.Datapath.fused64_correct"
           ]
+        },
+        {
+          "title": "Bounded near and far alignment, including discarded-tail borrow",
+          "theorems": [
+            "FormalArithmetic.Datapath.NearFar64.shiftTail_correct",
+            "FormalArithmetic.Datapath.NearFar64.addAligned_correct",
+            "FormalArithmetic.Datapath.NearFar64.near_normalized",
+            "FormalArithmetic.Datapath.NearFar64.far_packet_bound"
+          ]
+        },
+        {
+          "title": "Two-cycle arithmetic and encoded results for prepared finite operands",
+          "theorems": [
+            "FormalArithmetic.Datapath.NearFar64.firstCycle_correct",
+            "FormalArithmetic.Datapath.NearFar64.secondCycle_correct",
+            "FormalArithmetic.Datapath.NearFar64.finishPacket_correct",
+            "FormalArithmetic.Datapath.NearFar64.encodedObservation_normalized"
+          ]
         }
       ],
       "pending_items": [
-        "Connect the bounded near and far datapaths to the reference wrappers, including inexact alignment",
-        "Prove the register correspondence for the source’s two-cycle schedule"
+        "Connect the scheduled finite packet directly to the encoded operand and multiplier handoff paths, including the multiplier's lost precision in Lemma 17.10",
+        "Refine the two-cycle stage correspondence to the source’s exact register fields and far-subtraction left shift"
       ],
       "manifest": "book/chapter17.json",
-      "summary": "Exact alignment and a verified multiplier-to-adder handoff, an ordered 108-bit near path, and FADD/FMA results and status with shared Arm rounding."
+      "summary": "The bounded near and far paths reproduce exact alignment followed by Arm rounding, including a discarded tail on subtraction. With prepared normalized operands, the first clock exposes the word packet and the second yields the exact reference encoding and FPSCR flags. The existing encoded FADD/FMA wrappers also agree with the Arm reference."
     },
     {
       "chapter": 18,
@@ -817,7 +856,7 @@
     {
       "chapter": 20,
       "title": "Multi-precision Radix-4 SRT Square Root",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Exponent parity and the common dyadic input grid",
@@ -857,13 +896,38 @@
             "FormalArithmetic.Datapath.SquareRoot.observed_round_bracket",
             "FormalArithmetic.Datapath.SquareRoot.observed_rounded_agreement"
           ]
+        },
+        {
+          "title": "Truncated redundant-row estimator and induction over accurate decisions",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.estimate7_correct",
+            "FormalArithmetic.Datapath.SquareRoot.estimateWord_estimateOK"
+          ]
+        },
+        {
+          "title": "Aligned word trace and normalized rounding",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.wordsAfterSetup_reachable",
+            "FormalArithmetic.Datapath.SquareRoot.wordsAtClock_reachable",
+            "FormalArithmetic.Datapath.SquareRoot.truncateRoot_correct",
+            "FormalArithmetic.Datapath.SquareRoot.computeQ_round_correct",
+            "FormalArithmetic.Datapath.SquareRoot.finishWords_correct"
+          ]
+        },
+        {
+          "title": "Raw encodings, exponent restoration, and final FPSCR",
+          "theorems": [
+            "FormalArithmetic.Datapath.SquareRoot.normalizedCoefficient_exact",
+            "FormalArithmetic.Datapath.SquareRoot.rootApprox_restore_scale",
+            "FormalArithmetic.Datapath.SquareRoot.positiveRoot_correct",
+            "FormalArithmetic.Datapath.SquareRoot.squareRootEncoded_correct",
+            "FormalArithmetic.Datapath.SquareRoot.squareRootOnBus_correct"
+          ]
         }
       ],
-      "pending_items": [
-        "Connect the truncated redundant-row estimate and full precision-specific rounder to the reference run, including special operands and result flags."
-      ],
+      "pending_items": [],
       "manifest": "book/chapter20.json",
-      "summary": "The radix-four square-root model verifies parity normalization, the signed digit selector, the redundant word update, two-digit clock observations, and a rounding guarantee from the observed interval."
+      "summary": "The binary16, binary32 and binary64 square-root word datapath agrees with the AArch32 reference on every encoded input and its cumulative status. The proof follows the seven-bit estimate, aligned carry-save remainder, clock observations, and precision-specific guard and sticky bits."
     },
     {
       "chapter": 21,

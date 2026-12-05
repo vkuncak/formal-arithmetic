@@ -209,6 +209,37 @@ structure RemainderRows where
 def RemainderRows.decode (rows : RemainderRows) : Rat :=
   ((rows.positive - rows.negative).toInt : Rat) * binaryScale (-55)
 
+/-- **Source:** Russinoff §20.2, the carry-save remainder update.
+**Definition:** Apply one radix-four correction to a compact pair of rows.
+**Rationale:** A positive digit inserts the carry required by the complemented correction.
+**Formalization:** This combinational block works at every active remainder width. -/
+def carrySaveUpdate {w : Nat} (positive negative correction : BitVec w)
+    (positiveDigit : Bool) : BitVec w × BitVec w :=
+  let epsilon : BitVec w := if positiveDigit then 1 else 0
+  let compressed := Add.compress3 (4*positive) (~~~(4*negative)) (correction-epsilon)
+  (2*compressed.2+epsilon, ~~~compressed.1)
+
+/-- **Source:** Russinoff §20.2, Lemma 20.4(f).
+**Statement:** The carry-save circuit preserves the remainder difference equation
+modulo its active word width.
+**Proof:** Reduce the exact compressor identity modulo the width and rewrite the
+complement as a modular negation minus one.
+**Formalization:** No signed-width bound is needed until the result is decoded. -/
+theorem carrySaveUpdate_correct {w : Nat} (positive negative correction : BitVec w)
+    (positiveDigit : Bool) :
+    let next := carrySaveUpdate positive negative correction positiveDigit
+    next.1-next.2 = 4*(positive-negative)+correction := by
+  let epsilon : BitVec w := if positiveDigit then 1 else 0
+  let c := Add.compress3 (4*positive) (~~~(4*negative)) (correction-epsilon)
+  have eq := congrArg (BitVec.ofNat w)
+    (Add.compress3_correct (4*positive) (~~~(4*negative)) (correction-epsilon))
+  simp only [BitVec.ofNat_add,BitVec.ofNat_mul,BitVec.ofNat_toNat] at eq
+  have sum : 4*positive + ~~~(4*negative) + (correction-epsilon) = c.1+2*c.2 :=
+    by simpa [c] using eq
+  change 2*c.2+epsilon - ~~~c.1 = _
+  simp only [BitVec.not_eq_neg_add] at sum ⊢
+  grind only
+
 /-- **Source:** Russinoff, §§20.1–20.3.
 **Definition:** Form the new pair of rows by shifting and compressing three operands.
 The positive-digit path uses the one's complement of its digit multiple and
@@ -217,10 +248,8 @@ inserts one at the carry output to complete the two's complement.
 **Formalization:** The digit multiple enters as a word input; the inserted unit handles the complement convention. -/
 def updateRows (rows : RemainderRows) (correction : BitVec 59) (positiveDigit : Bool) :
     RemainderRows :=
-  let epsilon : BitVec 59 := if positiveDigit then 1 else 0
-  let compressed := Add.compress3 (4 * rows.positive) (~~~(4 * rows.negative))
-    (correction - epsilon)
-  ⟨2 * compressed.2 + epsilon, ~~~compressed.1⟩
+  let result := carrySaveUpdate rows.positive rows.negative correction positiveDigit
+  ⟨result.1, result.2⟩
 
 /-- **Source:** Russinoff, §§20.1–20.3.
 **Statement:** The compressor encodes the radix-four remainder update before signed
@@ -231,18 +260,8 @@ theorem updateRows_correct (rows : RemainderRows) (correction : BitVec 59)
     (positiveDigit : Bool) :
     (updateRows rows correction positiveDigit).positive -
       (updateRows rows correction positiveDigit).negative =
-      4 * (rows.positive - rows.negative) + correction := by
-  let epsilon : BitVec 59 := if positiveDigit then 1 else 0
-  let c := Add.compress3 (4 * rows.positive) (~~~(4 * rows.negative))
-    (correction - epsilon)
-  have eq := congrArg (BitVec.ofNat 59)
-    (Add.compress3_correct (4 * rows.positive) (~~~(4 * rows.negative)) (correction - epsilon))
-  simp only [BitVec.ofNat_add, BitVec.ofNat_mul, BitVec.ofNat_toNat] at eq
-  have sum : 4 * rows.positive + ~~~(4 * rows.negative) + (correction - epsilon) =
-      c.1 + 2 * c.2 := by simpa [c] using eq
-  change 2 * c.2 + epsilon - ~~~c.1 = _
-  simp only [BitVec.not_eq_neg_add] at sum ⊢
-  grind only
+      4 * (rows.positive - rows.negative) + correction :=
+  carrySaveUpdate_correct rows.positive rows.negative correction positiveDigit
 
 /-- **Source:** Russinoff, §20.2, Lemma 20.4(f).
 **Statement:** When the updated remainder fits in a signed word, decoding
