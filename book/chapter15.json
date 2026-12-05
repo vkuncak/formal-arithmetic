@@ -1,0 +1,19 @@
+{
+  "chapter": "15",
+  "title": "The RAC Modeling Language",
+  "subtitle": "In progress · Typed words and explicit clocks (§§15.1–15.6)",
+  "modules": [
+    {
+      "path": "FormalArithmetic/Model/Language.lean",
+      "title": "Typed expressions and circuit lowering"
+    },
+    {
+      "path": "FormalArithmetic/Model/Prefix.lean",
+      "title": "A combinational Kogge–Stone adder"
+    },
+    {
+      "path": "FormalArithmetic/Model/Trace.lean",
+      "title": "Registers, traces and observations"
+    }
+  ]
+}

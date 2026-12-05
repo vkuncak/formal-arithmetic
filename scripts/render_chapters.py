@@ -166,13 +166,14 @@ def write_index(progress: dict, reports: dict[int, dict], output: Path) -> None:
             inventory.append(f'<details><summary>Pending items ({len(row["pending_items"])})</summary><ul>{pending}</ul></details>')
         cards.append(f'<section><span class="status {esc(status)}">{esc(label)}</span><h2>{title_html}</h2>'
                      f'<p>{esc(row.get("summary", "Formalization has not started."))}</p>{count}{"".join(inventory)}</section>')
+    model_link = ' · <a href="Chapter15.html">Start with the circuit model</a>' if 15 in reports else ""
     result = '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>''' + esc(reader.BOOK_TITLE) + '''</title><style>
 :root{color-scheme:light}*{box-sizing:border-box}body{max-width:960px;margin:0 auto;padding:48px 24px 80px;background:#fcfbf8;color:#26332c;font:18px/1.7 Georgia,serif}h1{font-size:2.5rem;line-height:1.2}h2{font-size:1.4rem;line-height:1.4;font-weight:700}a{color:#275f4b;text-underline-offset:.2em}.intro{color:#526056;max-width:75ch}section{border-top:1px solid #d9dfd8;padding:25px 0}.status{font:700 .72rem/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#66746a}.completed{color:#236247}.in_progress{color:#8d5b18}.count{font-size:.9rem;color:#677367}details{margin:.6rem 0;font-size:.95rem}summary{cursor:pointer;font-weight:700}ul{padding-left:1.4rem}li{overflow-wrap:anywhere}footer{border-top:1px solid #d9dfd8;margin-top:2rem;padding-top:1rem;font-size:.9rem}@media(max-width:600px){body{padding:25px 18px}h1{font-size:2rem}}@media print{body{max-width:none;background:#fff}details{display:block}details>ul{display:block}}
 </style></head><body><h1>''' + esc(reader.BOOK_TITLE) + '''</h1>
-<nav aria-label="Book navigation"><a href="''' + reader.LEMMA_INDEX_PAGE + '''">Lemma index</a></nav>
-<p class="intro">A Lean companion to the algorithms in Parts I–III of David M. Russinoff’s <em>Formal Verification of Floating-Point Hardware Design</em>, second edition. Open an available chapter for the mathematics, worked examples, and checked Lean proofs.</p>
+<nav aria-label="Book navigation"><a href="''' + reader.LEMMA_INDEX_PAGE + '''">Lemma index</a>''' + model_link + '''</nav>
+<p class="intro">A Lean companion to the arithmetic algorithms and circuit models in David M. Russinoff’s <em>Formal Verification of Floating-Point Hardware Design</em>, second edition. Open an available chapter for the mathematics, worked examples, and checked Lean proofs.</p>
 ''' + "\n".join(cards) + '''
 <footer><a href="https://doi.org/10.1007/978-3-030-87181-9">Source monograph</a></footer></body></html>
 '''

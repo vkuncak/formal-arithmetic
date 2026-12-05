@@ -10,7 +10,18 @@
     8,
     9,
     10,
-    11
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
   ],
   "chapters": [
     {
@@ -403,6 +414,128 @@
       "pending_items": [],
       "manifest": "book/chapter11.json",
       "summary": "The quadratic reciprocal approximation, refinement stages, and final fused correction compute correctly rounded quotients at binary32 and binary64 precision."
+    },
+    {
+      "chapter": 12,
+      "title": "SSE Floating-Point Instructions",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "MXCSR policies, scalar data results, and packed writeback"
+      ]
+    },
+    {
+      "chapter": 13,
+      "title": "x87 Instructions",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "x87 precision control, exceptional operands, and writeback"
+      ]
+    },
+    {
+      "chapter": 14,
+      "title": "Arm Floating-Point Instructions",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "FPSCR scalar result and status reference"
+      ]
+    },
+    {
+      "chapter": 15,
+      "title": "The RAC Modeling Language",
+      "status": "in_progress",
+      "completed_items": [
+        {
+          "title": "Typed expressions and acyclic lowering",
+          "theorems": [
+            "FormalArithmetic.Model.Expr.lower_correct"
+          ]
+        },
+        {
+          "title": "Registered observations",
+          "theorems": [
+            "FormalArithmetic.Model.RegisterProgram.resultAt_lower",
+            "FormalArithmetic.Model.SequentialCircuit.invariant"
+          ]
+        },
+        {
+          "title": "Parallel-prefix adder",
+          "theorems": [
+            "FormalArithmetic.Model.koggeLevel_interval",
+            "FormalArithmetic.Model.modelKoggeStone_correct"
+          ]
+        }
+      ],
+      "pending_items": [
+        "Fixed-width SRT digit refinement"
+      ],
+      "manifest": "book/chapter15.json",
+      "summary": "A RAC-inspired typed word language, equivalent acyclic circuits and register traces, and a Kogge–Stone adder."
+    },
+    {
+      "chapter": 16,
+      "title": "Double-Precision Multiplication and Scaling",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Booth product, unrounded handoff, FMUL and FSCALE"
+      ]
+    },
+    {
+      "chapter": 17,
+      "title": "Double-Precision Addition and Fused Multiply-Add",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Alignment, normalization and fused rounding"
+      ]
+    },
+    {
+      "chapter": 18,
+      "title": "Multi-precision Radix-8 SRT Division",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Redundant remainder and two-digit cycles, rounding and flags"
+      ]
+    },
+    {
+      "chapter": 19,
+      "title": "64-bit Integer Division",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Variable dividend lengths, early exits and quotient encoding"
+      ]
+    },
+    {
+      "chapter": 20,
+      "title": "Multi-precision Radix-4 SRT Square Root",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Root selection, two-digit cycles and rounded result"
+      ]
+    },
+    {
+      "chapter": 21,
+      "title": "Multi-precision Radix-2 SRT Division",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Redundant radix-2 lane, three-digit cycles and packed output"
+      ]
+    },
+    {
+      "chapter": 22,
+      "title": "Fused Multiply-Add of a Graphics Processor",
+      "status": "pending",
+      "completed_items": [],
+      "pending_items": [
+        "Product, rescaling, prefix and leading-zero stages, rounded encoding"
+      ]
     }
   ]
 }
