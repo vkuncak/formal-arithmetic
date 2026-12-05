@@ -65,3 +65,29 @@ jobs:
           if-no-files-found: error
       - name: Check the committed reader checkpoint
         run: python3 -I -S scripts/checkpoint_reader.py --check --generated-dir "$RUNNER_TEMP/arithmetic-reader"
+      - name: Stage the verified HTML for Pages
+        working-directory: ${{ runner.temp }}/arithmetic-reader
+        run: |
+          mkdir "$RUNNER_TEMP/arithmetic-pages"
+          find . -type f -name '*.html' -exec cp --parents -t "$RUNNER_TEMP/arithmetic-pages" {} +
+      - name: Package the Pages site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ${{ runner.temp }}/arithmetic-pages
+
+  deploy:
+    name: Deploy reader to GitHub Pages
+    needs: render
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the verified reader
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

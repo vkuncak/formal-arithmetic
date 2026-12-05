@@ -15,6 +15,12 @@ python3 -I -S scripts/render_chapters.py
 
 The command writes a fresh reader to `build/reader/index.html`. Lean checks the library and regressions, and the renderer uses the declaration audit in `verification/overall-audit-report.json`. GitHub Actions also builds the reader and uploads it as the `arithmetic-reader` artifact.
 
+## GitHub Pages
+
+After each push to `main`, CI deploys the verified HTML to GitHub Pages. Open the site from the **github-pages** environment link in the successful **Deploy reader to GitHub Pages** job. Pull requests and numbered branch pushes build the same Pages artifact for review. [Workflow runs](https://github.com/vkuncak/formal-arithmetic/actions/workflows/textbook.yml)
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. To redeploy the current checkpoint, select **Run workflow** on **Lean and textbook** and choose `main`. [Pages settings](https://github.com/vkuncak/formal-arithmetic/settings/pages)
+
 ## Checkpoints
 
 Start each numbered checkpoint branch from the current `origin/main` and compare it against `main`. Squash-merge the checkpoint after CI passes to add one commit to `main`. For example, after the previous checkpoint lands, run `git fetch origin` and `git switch --no-track -c 014-short-description origin/main`.
