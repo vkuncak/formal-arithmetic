@@ -1097,4 +1097,73 @@ theorem classify_ne_pseudo_of_implicit {f : Format} (fields : Fields f) (h : f.e
   rw [h] at b
   contradiction
 
+/-- **Source:** Russinoff §§5.2–5.3, largest finite normal.
+**Statement:** A decoded finite magnitude is at most the maximum normal magnitude.
+**Proof:** Canonicalize aliases. Bound the coefficient by the all-ones precision
+word and the low-bit exponent by the maximum finite exponent.
+**Formalization:** The result includes zero and subnormals. -/
+theorem decodeFinite_magnitude_le_max {f : Format} (fields : Fields f) (s : Bool) (x : Rat)
+    (hx : decodeFinite fields = some (s,x)) :
+    x.abs ≤ ((2^f.precision-1 : Nat) : Rat)*binaryScale ((f.bias : Int)+1-f.precision) := by
+  let a := canonicalize fields
+  have dec : decodeFinite a = some (s,x) := (decode_canonicalize fields).trans hx
+  have np : classify a ≠ .pseudoDenormal := by
+    by_cases h : classify fields = .pseudoDenormal
+    · rw [pseudo_to_normal fields h]
+      decide
+    · simpa only [a,canonicalize,ite_eq_right h] using h
+  have pp := f.precision_ge
+  have two : 2^f.precision = 2^(f.precision-1)*2 := by
+    conv => lhs; rw [show f.precision=f.precision-1+1 by omega,Nat.pow_succ]
+  have exp : 2^f.exponentWidth-1=2*f.bias+1 := by
+    unfold Format.bias
+    have hw := f.exponentWidth_ge
+    have hp := Nat.two_pow_pos (f.exponentWidth-1)
+    conv => lhs; rw [show f.exponentWidth=f.exponentWidth-1+1 by omega,Nat.pow_succ]
+    omega
+  have bound (n : Nat) (e : Int) (nf : n≤2^f.precision-1)
+      (ef : e≤(f.bias : Int)+1-f.precision) (sgn : Bool) :
+      (signedValue sgn ((n : Rat)*binaryScale e)).abs ≤
+        ((2^f.precision-1 : Nat) : Rat)*binaryScale ((f.bias : Int)+1-f.precision) := by
+    have nn : 0 ≤ (n : Rat)*binaryScale e :=
+      Rat.mul_nonneg Rat.natCast_nonneg (Rat.le_of_lt (binaryScale_pos _))
+    have mag : (signedValue sgn ((n : Rat)*binaryScale e)).abs = (n : Rat)*binaryScale e := by
+      cases sgn <;> simp [signedValue,Rat.abs_of_nonneg nn]
+    rw [mag]
+    exact Rat.le_trans (Rat.mul_le_mul_of_nonneg_left (binaryScale_le _ _ ef) Rat.natCast_nonneg)
+      (Rat.mul_le_mul_of_nonneg_right (Rat.natCast_le_natCast.mpr nf) (Rat.le_of_lt (binaryScale_pos _)))
+  cases hc : classify a with
+  | normal =>
+    have value : normalValue a=x := by
+      simpa only [decodeFinite,hc,Option.map_some,Option.some.injEq] using congrArg (Option.map Prod.snd) dec
+    have hn := (classify_normal_conditions a hc).2.1
+    have top : a.exponent.toNat < 2^f.exponentWidth-1 := by
+      have h := a.exponent.isLt
+      by_cases eq : a.exponent.toNat=2^f.exponentWidth-1
+      · exact False.elim (hn (BitVec.eq_of_toNat_eq (by simpa [maxExponent] using eq)))
+      · omega
+    have coefficient : wideMantissa a ≤ 2^f.precision-1 := by
+      have hv := (mantissa a).isLt
+      unfold wideMantissa
+      omega
+    rw [← value]
+    exact bound (wideMantissa a) _ coefficient (by omega) _
+  | denormal =>
+    have value : subnormalValue a=x := by
+      simpa only [decodeFinite,hc,Option.map_some,Option.some.injEq] using congrArg (Option.map Prod.snd) dec
+    have lim := denormal_significand_lt a (classify_denormal_conditions a hc).2.2
+    have bias : 1 ≤ f.bias := by
+      unfold Format.bias
+      have b := f.exponentWidth_ge
+      have b' := Nat.pow_le_pow_right (by decide : 0<2) (show 1≤f.exponentWidth-1 by omega)
+      omega
+    rw [← value]
+    exact bound a.significand.toNat _ (by omega) (by omega) _
+  | zero =>
+    simp only [decodeFinite,hc,Option.some.injEq,Prod.mk.injEq] at dec
+    rw [← dec.2,Rat.abs_zero]
+    exact Rat.mul_nonneg Rat.natCast_nonneg (Rat.le_of_lt (binaryScale_pos _))
+  | pseudoDenormal => exact False.elim (np hc)
+  | unsupported | infinity | signalingNaN | quietNaN => simp [decodeFinite,hc] at dec
+
 end FormalArithmetic.Float

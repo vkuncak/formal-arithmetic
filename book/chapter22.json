@@ -1,7 +1,7 @@
 {
   "chapter": "22",
   "title": "Fused Multiply-Add of a Graphics Processor",
-  "subtitle": "In progress · Significand multiplication, rescaling and graphics FMA (§§22.1–22.5)",
+  "subtitle": "Aligned graphics FMA, binary32 packing, and signed scale saturation (§§22.1–22.5)",
   "modules": [
     {
       "path": "FormalArithmetic/Datapath/GraphicsFMA.lean",
@@ -10,6 +10,30 @@
     {
       "path": "FormalArithmetic/Datapath/GraphicsInput.lean",
       "title": "Encoded inputs and signed scale controls"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsAlignment.lean",
+      "title": "Han–Carlson alignment and unknown-order normalization"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsOutput.lean",
+      "title": "Guard and sticky slices, rounding increment, and finite packing"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsSaturation.lean",
+      "title": "Scale saturation and total numerical instruction results"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsGrid.lean",
+      "title": "Rounding-grid selection and the finite or overflow output mux"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsFarSubtract.lean",
+      "title": "Near cancellation and far subtraction"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/GraphicsNormal.lean",
+      "title": "The encoded normal-operand graphics datapath"
     }
   ]
 }
