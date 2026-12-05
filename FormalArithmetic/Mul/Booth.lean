@@ -16,6 +16,44 @@ zero is zero. A signed $n$-bit input needs $n$ radix-2 digits. For grouped
 digits, sign-extend a signed input to a whole group or zero-extend an
 unsigned input with a spare top bit. Both choices determine the meaning
 of the highest digit, where it is easy to lose a sign correction.
+
+## From a bit pattern to a product
+
+Let $X$ be the multiplicand, let $d_i$ be digit $i$ of the multiplier,
+and let $r=2^k$ be the radix. The recoder gives the multiplier as
+$\sum_i d_i r^i$. A row selector supplies $Xd_i$, the wiring shifts
+that multiple left by $ki$ places, and a compressor tree adds the
+aligned rows. The three verification steps follow those same
+boundaries. `weightedDigits` reconstructs the multiplier,
+`selectMultiple_correct` connects the selected multiple to its digit,
+and `reduceRows_correct` connects compression to fixed-width
+addition. `partialProducts_correct` puts the three steps together.
+Sections 9.2 and 9.5 also give row layouts that inject sign and
+completion bits into the array.
+
+## What the overlapping windows do
+
+For the positive four-bit word `0111`, the transition from the
+implicit low zero to the first one supplies $-1$, while the transition
+back to zero supplies $+8$. The two interior ones need no selected
+multiple. This is the radix-2 recoder of §9.1, Figure 9.1 and
+`radix2Digit`. The window for radix 4 reads two new bits and the
+highest bit of the previous window. By combining adjacent radix-2
+digits, `radix4Digit` returns $-1,2$ for this example, with weights
+$1,4$. A radix-8 window advances three bits and still overlaps
+by one. With zero padding, `radix8Digit` gives $-1,1$ with weights
+$1,8$. In each case the digits are listed from low to high.
+
+The window equations are Definition 9.1 and Definition 9.4.
+Their implementations need only a small truth table. In radix 4
+the possible nonzero magnitudes are 1 and 2, which select $X$
+and a shifted copy. Radix 8 can use fewer rows, and its selector
+also needs $3X$, computed by adding $X$ to $2X$. The digit bounds
+are proved in `radix4_bounds` and `radix8_bounds`. The signed
+value identities are `radix2_correct`, `radix4_correct`, and
+`radix8_correct`. The unsigned proofs `radix4_unsigned` and
+`radix8_unsigned` place a zero above the highest data bit so the
+top group has the required nonnegative interpretation.
 -/
 
 namespace FormalArithmetic.Mul

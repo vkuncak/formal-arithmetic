@@ -7,6 +7,31 @@ The edge for $z=k\pm\rho$ is $2zQ+z^2u/r$, where $u$ is the current place.
 An estimated shifted remainder above a scaled threshold chooses its higher digit.
 A failed comparison chooses a lower digit. Different error allowances for these
 directions capture the book's approximate adders and the exact initial comparison.
+
+## How a candidate digit changes the square
+
+Let $u'=u/r$ be the next place. A candidate digit $k$ sets the next
+partial root to $Q+ku'$. To allow a root error of $\rho u'$, compare the
+radicand with the squares at $Q+(k-\rho)u'$ and $Q+(k+\rho)u'$.
+Subtracting $Q^2$ and dividing by $u'$ gives the two values computed by
+`rootEdge`. The quantity between those edges is $rR$ because the state's
+decoding equation is $x-Q^2=uR$.
+
+Both the current $Q$ and the place $u$ affect these comparisons. This
+is why a root table needs a partial-root index and why its early rows,
+when the place is large, deserve separate checks. See Eq. (10.18) and
+Lemma 10.14 in Russinoff §10.4. `root_select_admissible` proves that
+the priority comparator picks an allowed digit once the thresholds
+and the estimate satisfy their directed bounds. The bound on the
+current residual provides the two outermost edges through
+`root_outer_edges`, including the case where the selector falls
+through to the lowest digit.
+
+At initialization an exact comparison to an integer threshold $m$ can
+use the floor of the exact scaled residual $W$. The test
+$m\le\lfloor W\rfloor$ has the same outcome as $m\le W$.
+`floor_hit_miss` provides the corresponding two guarantees with zero
+margin, which the first radix-8 root cycle uses.
 -/
 
 namespace FormalArithmetic.SRT

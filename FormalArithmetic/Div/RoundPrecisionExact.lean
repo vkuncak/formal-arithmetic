@@ -7,6 +7,20 @@ The rounded significand index is at most $2^p$. Smaller indices lie on a grid
 at least as fine as the input grid or at the same exponent. At the maximal
 index, divide the index by two while doubling the place. This covers the carry
 out of a significand in every rounding mode and on either side of zero.
+
+## A carry can change the scale
+
+At precision four, round $31/16$ to nearest-even. On the grid of
+spacing $1/8$ this is exactly halfway between index 15 and index
+16. The even index is 16, which would need a fifth bit at that scale.
+The value is also exactly 2. At 2 the new spacing is $1/4$, so index
+8 represents it with four bits. The carry goes into the exponent.
+
+`roundPrecision_output_exact` makes this argument for every supported
+mode and signed input at positive precision. The division schedules
+use it for the intermediate rounded quotient, since the final correction
+of Russinoff Lemma 11.3 assumes the starting quotient is already exact
+at the target precision.
 -/
 
 namespace FormalArithmetic.Div

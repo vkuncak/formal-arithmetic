@@ -13,6 +13,29 @@ one of two possible positions for the leading one of the difference.
 For example, for `x = 1001₂` and `y = 0110₂`, the prediction word is
 `001₂` and the difference is `0011₂`. Here the predicted index is one
 lower than the actual index.
+
+## Start normalizing before subtraction finishes
+
+If two nearby significands are subtracted, cancellation can leave
+several zeroes at the high end. Normalization then shifts the
+difference left and lowers its exponent by the same number of
+places. Figure 8.13 in Russinoff shows how the near path can begin
+finding this shift while the subtraction is still in progress.
+In the adjacent-exponent case of Lemma 8.26, align the smaller
+significand by shifting it right one place. The aligned inputs to this
+predictor have high bits one and zero, respectively.
+
+To see why an OR is sufficient, write the aligned operands as
+$2^w+a$ and $b$, with $a,b$ restricted to $w$ bits. Set
+$b'=2^w-1-b$. The exact difference is $a+b'+1$.
+`alignedDifferencePredictor` replaces the addition with
+$r=a\mathbin{\lor}b'$. Both $a$ and $b'$ are at most $r$,
+and $r$ is at most their sum. If $r\ne 0$, the difference is
+therefore between $r+1$ and $2r+1$. Its leading one is at the
+predicted place or one place higher. If $r=0$, the exact difference
+is one. `alignedDifferencePredictor_correct` records both cases.
+For a nonzero mask, use `leadingZeroTree` to bracket the shift
+and use the actual difference bit to select the final shift.
 -/
 
 namespace FormalArithmetic.Add

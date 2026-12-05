@@ -15,6 +15,34 @@ that boundary. Rounding toward the boundary allows equality one fine
 step below it. Nearest rounding requires a strict comparison one
 half of a fine step below it. These displacements are powers of two
 when the denormal round drops at least two bits.
+
+## One sum feeds the rounder and the detector
+
+Take word units of $1/128$, precision four, a smallest normal
+of $1/4$, and nearest-even. The normal boundary in word units
+is 32. The denormal shift discards two bits, so it has a
+four-unit grid step and a bias of 2. With input magnitude 31
+the injected sum is 33 and the translated boundary is 34.
+The before-rounding test reads $33<34$ and returns true.
+The after-rounding test reads $33+1<34$ and returns false.
+The extra unit is half the two-unit step of unrestricted
+precision near the boundary. At equality, nearest-even
+reaches the smallest normal.
+
+The same injected word goes to `roundFromInjected` to recover
+the rounded denormal index and the inexact flag. This is the
+connection in Corollary 6.96 and Lemma 6.110.
+`tinyFromInjected_binary_correct` checks the integer comparisons
+against `isTiny`, with word unit and boundary determined by
+the selected binary format parameters.
+
+```lean
+import FormalArithmetic.Float.InjectedTininess
+open FormalArithmetic.Float
+
+#eval tinyFromInjected .beforeRounding .nearestEven false 0 32 33
+#eval tinyFromInjected .afterRounding .nearestEven false 0 32 33
+```
 -/
 
 namespace FormalArithmetic.Float

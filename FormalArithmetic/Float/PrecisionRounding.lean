@@ -25,6 +25,31 @@ One compares the exact input magnitude to the smallest normal. The
 other first rounds at precision $p$ with an unrestricted exponent, then
 compares that rounded magnitude. The latter uses the precision-rounded
 value even when the value returned from the denormal grid is different.
+
+## Choosing the step before applying the mode
+
+Take $31/16=1.1111_2$ at precision four. The retained step is $1/8$
+in this interval. Nearest-even chooses $2$ at the midpoint between
+$15/8$ and $2$, whose indices on the input grid are 15 and 16.
+A floating-point datapath then carries into the next exponent.
+At the other end of the range, with $E=-2$, the denormal step
+is $1/32$ for inputs down to zero. The input $1/128$ rounds to zero
+under nearest-even and to $1/32$ toward positive infinity.
+
+Follow three values for the input $15/64$ above. The exact input
+is below $1/4$. At precision four with unrestricted exponent, the
+step is $1/64$ and the input is already on it. The denormal output
+rounds to $1/4$ on its coarser $1/32$ grid. The after-rounding
+tininess rule of §6.7 looks at the unrestricted-precision result.
+To signal underflow also requires inexactness on the denormal grid.
+For example, $7/32$ is tiny under both timing rules and leaves the
+underflow flag clear.
+
+The grid choice is executable in `roundPrecision` and `roundDenormal`.
+The latter agrees with the effective precision of Definition 6.9 by
+`roundDenormal_eq_precision`. Read `isTiny` for the magnitude
+comparison and `underflows_iff` for the condition that also requires
+a change of value.
 -/
 
 namespace FormalArithmetic.Float

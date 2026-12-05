@@ -7,6 +7,34 @@ The proof keeps the distance of the partial root from each endpoint as an intege
 number of places. An interior root therefore has room for the next signed digit;
 a root at an endpoint must choose a digit pointing inward. These integer distances
 also prove that the warm-up roots are exactly the grid points naming their rows.
+
+## From allowable digits to a bracket on the answer
+
+Every cycle adds an integer number of next-digit places. An interior
+root has a distance to each endpoint that is a positive integer
+multiple of its current place. In radix 8, the largest single move is
+only four eighths of that place. At an endpoint the proof instead
+uses the sign of the residual to constrain the next digit. This is
+the range argument needed to keep using the stored row.
+
+For example, `root8` with radicand $1/2$ and six digits has partial
+root $Q=46341/65536$ and place $u=1/262144$. The exact decoding
+theorem `root8_represents` captures everything still stored in the
+signed residual. From the separate residual proof `root8_run_bound`,
+`root8_squared` yields
+
+$$
+\left(Q-\frac{4}{7\cdot 262144}\right)^2
+\le \frac12
+\le
+\left(Q+\frac{4}{7\cdot 262144}\right)^2 .
+$$
+
+The bound thus locates the square root using rational arithmetic alone.
+Compare Russinoff §10.4, Lemma 10.10, and §10.6, Lemma 10.16. The
+radix-4 driver has the corresponding result `root4_squared_bounds`.
+Chapter 7's `FormalArithmetic.Float.rootApprox_round_bracket` is the
+rounding contract for the odd-rounded root approximation.
 -/
 
 namespace FormalArithmetic.SRT

@@ -15,6 +15,44 @@ Adding the rows modulo $2^W$ gives the low $W$ bits of the product,
 one addition for each carry-save level followed by the final ripple
 addition. A carry shifted out of a width-$W$ row has weight a multiple
 of $2^W$ and does not change those low bits.
+
+## Follow one row through the tree
+
+`selectMultiple` models the multiplexer that chooses a multiple
+from the digit. Following Equation (9.2) in §9.2, `partialProducts`
+gives the row for digit $i$ weight $2^{ki}$ for groups of $k$ bits.
+`selectMultiple_correct` states
+the selector's modular contract, so even a negative digit can
+be passed through the compressor as an ordinary width-$W$ word.
+Each row and each intermediate word obeys the same modulus $2^W$.
+
+Consider three 4-bit rows with unsigned values 13, 7, and 6.
+The columnwise compressor `compress3` gives the XOR word
+`1100` and the majority word `0111`. The latter represents
+a carry in each indicated column, so it is shifted left once
+before the next level. The two values 12 and 14 give the same
+total 26. The final adder returns the low four bits `1010`.
+This uses the full-adder identity of Chapter 8, Lemma 8.7.
+`reduceRows_correct` extends it to the entire tree by showing
+that every compression round preserves the sum of the rows
+modulo the chosen width.
+
+## Choose the entry point by the operand encoding
+
+- **Signed word with complete two-bit groups.** Use `multiplySigned4`
+  for §9.2. `multiplySigned4_correct` gives the low bits.
+  `multiplySigned4_full` gives the signed product at the combined
+  operand width for positive widths.
+- **Unsigned word.** Use `multiplyUnsigned4` for §9.2 or
+  `multiplyUnsigned8` for §9.5. Zero padding supplies the top sign bit.
+  `multiplyUnsigned4_correct` and `multiplyUnsigned8_correct` give
+  the exact unsigned product at the combined width.
+- **Sum of two unsigned words.** Use `multiplyCarrySave` for §9.3
+  and give the recoder an extra top group. `multiplyCarrySave_correct`
+  gives the low product bits at the requested output width.
+- **Packed two-bit selector codes.** Use `multiplyStatic` for §9.4.
+  Prepare the codes with `staticCodeWord` for an in-range constant.
+  `multiplyStatic_correct` gives the low product bits.
 -/
 
 namespace FormalArithmetic.Mul
@@ -326,6 +364,12 @@ theorem multiplyStatic_correct {m w n : Nat} (out : Nat) (x : BitVec m) (y : Bit
 For example, multiplying `1101₂` by `1011₂` in radix 8 yields an
 eight-bit word with value 143. The two unsigned input widths determine
 the work and the output width.
+
+With the spare high bits, the multiplier's radix-8 digits are $3,1$.
+The selector forms the first row $3(13)=13+26=39$. The second
+row is $13$ shifted left by three places, giving 104. Their sum
+is 143. This is the shift-and-add multiple that makes the radix-8
+selector of §9.5 slightly richer than the radix-4 selector.
 
 ```lean
 import FormalArithmetic.Mul.PartialProducts

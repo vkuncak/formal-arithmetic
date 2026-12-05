@@ -10,6 +10,37 @@ fields can be inspected without truncation. In the circuit each row is
 limited to the same output width. The compressor preserves the total
 modulo this width, letting the row identities give the value of the
 actual output of the tree.
+
+## Trace the corrected carry-save product
+
+Use $X=5$ at width 3 and the two four-bit multiplier words 15 and 11.
+The three radix-4 digits from `carrySaveDigit` are $-2,-1,2$,
+so the selected multiples before correction are $-10,-5,10$
+at weights $1,4,16$. In the corrected unsigned layout, those
+three rows have values 53, 169, and 932 from low to high.
+Each is a nonnegative bit pattern. Together they sum to
+$1154=130+2^{10}$, and the ten-bit compressor output is 130,
+the product $5(15+11)$. The correction bits go through the
+same compressor as the payload.
+
+`compressArray_correct` turns a row-sum identity into a compressor
+result. This gives the end-to-end product theorems
+`correctedMultiplySigned4_correct` for the signed radix-4 array in
+Figure 9.3 and `correctedMultiplyUnsigned8_correct` for the unsigned
+radix-8 array in Figure 9.5 with a spare high sign bit. For the redundant
+multiplier in §9.3, `correctedMultiplyCarrySave_correct` gives
+the product modulo the array width and requires the width condition
+that leaves a group for the final carry. In the unsigned radix-4
+layout, `correctedUnsignedRows_correct` can be paired directly with
+`compressArray_correct` once the digit source's value, range, and
+nonnegative top digit have been established.
+
+```lean
+import FormalArithmetic.Mul.CorrectedMultiplier
+
+open FormalArithmetic.Mul
+#eval (correctedMultiplyCarrySave 2 (5 : BitVec 3) (15 : BitVec 4) 11).toNat
+```
 -/
 
 namespace FormalArithmetic.Mul

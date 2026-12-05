@@ -13,6 +13,22 @@ With two more significant bits than the target, the coarse spacing is
 a multiple of four fine steps. Its representable numbers and its
 midpoints are all even fine-grid indices. The rational grid theorem now
 applies at the precisions computed from the actual input exponents.
+
+## Why one extra bit can fail
+
+Let $p=2$ and start with $x=4/3$. With only one extra significant
+bit, odd rounding at precision three uses a $1/4$ grid and
+gives $5/4$. This is a tie on the precision-two grid, so
+nearest-even gives $1$. Direct rounding of $4/3$ gives $3/2$.
+A precision-four intermediate uses spacing $1/8$, and the
+same odd rule gives $11/8$. This stays above the midpoint.
+
+In `roundPrecision_odd_exponent`, the powers of two bounding the
+input binade are even fine-grid points. Preserving comparisons
+with them fixes the exponent of the intermediate result.
+`roundPrecision_odd_intermediate` applies
+`roundGrid_odd_intermediate` to the actual second-stage spacing.
+These are the roles of §6.4, Lemma 6.72, and §6.5, Lemma 6.92.
 -/
 
 namespace FormalArithmetic.Float

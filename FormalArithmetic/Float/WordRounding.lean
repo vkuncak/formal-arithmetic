@@ -16,6 +16,27 @@ For example, dropping two bits from the magnitude 15 leaves a retained
 index of 3 and the discarded bits `11`. Both guard and sticky are true.
 Nearest-even returns the widened index 4, even if the stored word would
 wrap at its original width.
+
+## From a slice of wires to the increment
+
+For an unsigned magnitude $M$ and a right shift of $k$ bits,
+write $M=2^k q+t$ with $0\le t<2^k$. The retained wires encode $q$.
+For $k>0$ the guard is the high bit of the discarded slice, so it
+signals $t\ge 2^{k-1}$. The reduction OR across the rest of the slice
+distinguishes an exact midpoint from a value above it. Adding one
+at the retained position propagates a carry into higher bits.
+The model's output index keeps that carry for the caller.
+
+Consider $M=43=101011_2$ with a three-bit shift. The retained part
+is $101_2=5$ and the tail is $011_2$. The guard is zero and sticky
+is one. Nearest-even keeps 5, and rounding away from zero increments
+to 6. In the original units those magnitudes are 40 and 48. Both
+results are inexact because the remainder is nonzero.
+
+The word decisions of §6.5, Lemmas 6.95–6.97, are represented by
+`fixedGuardSticky` and `roundFixed`. The bridge `roundFixed_eq_grid`
+decodes the widened index and proves that it and the inexact flag
+agree with `roundGrid`.
 -/
 
 namespace FormalArithmetic.Float

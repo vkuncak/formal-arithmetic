@@ -12,6 +12,23 @@ it. The factor 64 printed in the hypotheses of Lemma 10.15 would index outside i
 The estimate is in thirty-seconds and the printed constants are in eighths.
 An approximate adder may supply any estimate satisfying the two directed
 comparison guarantees. The reference driver floors the exact scaled remainder.
+
+## Set up the table row before the steady loop
+
+The reference state starts at $Q_0=1$, so its first comparison uses
+row eight. The first digit moves in quarters and the next in
+sixteenths. Once the second digit is in place, the row named by
+$Q_2=1/2+i/16$ is stored for all remaining digits.
+
+The saved row names the reference value around which later partial
+roots may move. For example, row one has anchor $9/16$, but the
+exceptional threshold on its third digit imposes a tighter upper
+bound on its subsequent partial roots. That tighter range is part of
+`Root4RowValid`. The selector theorem `root4_admissible` checks the
+boundaries in Figure 10.4, including its three exceptional cells.
+The executable `root4` driver and `root4_squared_bounds` turn the
+local checks into a bracket on the radicand for any number of
+iterations (Russinoff §10.5, Lemma 10.15).
 -/
 
 namespace FormalArithmetic.SRT
@@ -217,6 +234,13 @@ For $351/1024$, the first three digits are $-2,1,1$. They give the
 successive roots $1/2$, $9/16$, and $37/64$. The last digit already uses
 the exceptional positive threshold of row one. Its later upper envelope
 is $37/64+(2/3)/64=113/192$.
+
+The numbers at the third comparison show why the exceptional cell
+matters. With $Q_2=9/16$ and $u_2=1/16$, the residual is $27/64$ and the
+integer estimate is $54$. The usual threshold for taking digit two in
+row one is $52$, in the estimate's integer units. At this iteration
+`root4Threshold` raises it to $60$. The estimate then selects digit
+one and leaves the partial root in the tighter range.
 
 ```lean
 import FormalArithmetic.SRT.Root4

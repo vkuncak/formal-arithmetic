@@ -14,6 +14,33 @@ Each row places the complement of that signal next to a constant one
 at its high end. A final extra row supplies the last completion bit
 and a bias bit. With that row included, the mathematical sum exceeds
 the signed product by one period of the output width.
+
+## Two signs, two correction bits
+
+Write $B=2^n$ for an $n$-bit multiplicand, $X$ for its signed value,
+and $d_i$ for the radix-4 digit. Let $\sigma_i$ be the negative-digit
+flag. Let $\tau_i$ be the XOR of that flag with the multiplicand's
+sign bit when the digit is nonzero, and zero for a zero digit.
+The narrow payload then has unsigned value
+
+$$Xd_i+B\tau_i-\sigma_i.$$
+
+For instance, the minimum four-bit signed input is $-8$. With digit
+$-2$, the selected low bits for twice the encoded input are zero.
+Complementing them gives 15. Both sign bits are set, so
+$\tau_i=0$ and $\sigma_i=1$. This is exactly
+$(-8)(-2)-1=15$. The pending completion bit supplies the missing
+one at the row's weight.
+
+`signedRowPayload` is the selector of §9.2, Lemma 9.2.
+`correctedSignedRow` adds the two high bits of Figure 9.3, of
+value $2B+B(1-\tau_i)$. This changes the bias to $3B$ independently
+of the signs. The rows carry completion bits forward at the weight
+of the preceding digit. `correctedSignedRows` adds the final row
+with the outstanding completion bit and one additional $B$.
+The full bias is then $B4^m$ for $m$ digit rows.
+`correctedSignedRows_correct` proves the modular product identity
+of Lemma 9.3.
 -/
 
 namespace FormalArithmetic.Mul

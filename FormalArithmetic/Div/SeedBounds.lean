@@ -21,6 +21,25 @@ cubic as a sum of products of nonnegative powers of $j$ and $h-j$,
 where $h$ is the right endpoint. Checking all four coefficients is
 sufficient. This reduces more than eight million input values to four
 small coefficient checks per inequality and table row.
+
+## What one row certificate proves
+
+The polynomial returned by `reciprocalPolynomial_scaled` is $N/2^{58}$.
+Multiplying by $b=B/2^{23}$ puts the relative error $1-bN/2^{58}$
+over the common denominator $2^{81}$. Thus the signed integer
+$2^{81}-BN$ measures the error, and subtracting a rounding budget from
+the allowed margin leaves an integer inequality to certify.
+
+For one row, $j=0$ is its left edge and $j=65535$ is its last actual
+24-bit input. The four coefficient checks work because the interval
+basis uses nonnegative weights all the way across that range. At an
+endpoint only one basis term survives, and in the interior the
+terms give a positive sum. This also covers values between any
+sampled points without needing a separate list of low-bit inputs.
+
+`seedNumerator_bounds` gives the range and error inequalities for
+every applicable row and offset in Russinoff §11.1. The next stage
+uses these inequalities to prove Lemma 11.1 for the rounded table.
 -/
 
 namespace FormalArithmetic.Div

@@ -24,6 +24,23 @@ Only one later carry-propagating addition is needed once a larger
 collection of rows has been reduced to two words.
 
 ![Two-bit carry-save compressor. Two independent full adders take three input bits per column. Their sum weights are 1 and 2 and their carry weights are 2 and 4.](reader-figure:carry-save-2)
+
+Each box implements the same arithmetic cell as the ripple adder,
+with the third wire taking an input at that column's weight. In the
+two-bit diagram, set all three input words to `11₂`. Each cell
+receives three ones and emits a one on each output, so the two output
+words are both `11₂`. Their value is $3+2\cdot 3=9$. The shift for
+the next stage lines up the carry from the low cell with the sum
+from the high cell.
+
+Figure 8.4 and Lemma 8.7 in Russinoff describe this stage.
+`compress3` and `compress3_correct` give the word-level
+implementation and exact arithmetic guarantee. The reusable
+invariant is preservation of the total as the number of rows
+shrinks. In Chapter 9, `FormalArithmetic.Mul.reduceRows` groups
+partial-product rows in threes, sends each group's two output rows
+to the next round, and uses one carry-propagating addition when only
+two rows remain.
 -/
 
 namespace FormalArithmetic.Add
@@ -60,6 +77,13 @@ act on that column independently of the lower word. Apply
 `fullAdder_correct` to its three bits, multiply that equation by the
 column weight, and add it to the identity for the lower words. This
 gives `compress3_correct`, the weighted-sum identity at every width.
+
+Figure 8.2 is the two-input version. `halfAdderWord` computes
+propagate and generate for all columns in parallel. For instance,
+`110₂` and `011₂` give propagate `101₂` and generate `010₂`,
+representing $5+2\cdot2=9$. `halfAdderWord_correct` obtains the
+identity by setting the third compressor input to zero. The same
+pair of local signals will drive the carry blocks in lookahead.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, §8.1, Lemma 8.7.

@@ -8,6 +8,21 @@ Apply that same multiplier to dividend and divisor, then run the four-threshold
 radix-4 loop. The divisor now lies between $63/64$ and $9/8$, and the quotient
 is unchanged. For example, the divisor $7/4$ selects row six and the multiplier
 $9/16$, yielding the prescaled divisor $63/64$ at the bottom of the allowed range.
+
+## Work done before the digit loop
+
+In this example the scaling operation is a sum of two shifts, since
+$9/16=1/2+1/16$. Applied to a dividend of $7/8$, it gives $63/128$.
+The scaled pair is $(63/128,63/64)$ and the exact quotient is still
+$1/2$. A single row in the digit loop suffices because the multiplier
+moves each divisor bin into the common interval checked by the table.
+
+`prescale4Bin` implements the three-bit lookup in Russinoff §10.2,
+Figure 10.1. `prescale4_selected` proves the range of the scaled
+divisor (Eq. (10.9)), and `div4Prescaled` connects that lookup to the
+radix-4 loop. Its contract `div4Prescaled_error` bounds the difference
+from the **original** quotient using the current digit place and the
+factor $2/3$.
 -/
 
 namespace FormalArithmetic.SRT

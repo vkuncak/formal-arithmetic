@@ -8,6 +8,17 @@ An unsigned word of width $w$ contains bits numbered $0$ through $w-1$.
 Bit $i$ contributes $2^i$ when it is set. The sum of two words and an
 incoming carry bit can require $w+1$ bits. We return the low $w$ bits
 together with the last carry, which has weight $2^w$.
+
+## Which part of the sum matters?
+
+A datapath that stores only $w$ bits uses the low word, the exact
+sum modulo $2^w$. To add two multiword integers, feed the carry from
+the low-word addition into the next word. For example, with two-bit
+words, a low-word total of 5 contributes the stored value 1 to the
+low word and 1 to the next word, where it has weight 4. The same
+interface serves both uses. `addCarry` computes the pair, and
+`addCarry_correct` proves its exact weighted value. The agreement
+also provides a reference for the carry-lookahead and prefix adders.
 -/
 
 namespace FormalArithmetic.Add
@@ -21,6 +32,14 @@ is a half adder. The full adder uses two half adders. The first adds $x$ and $y$
 bit to the carry-in. An OR combines their carry outputs.
 
 ![One-bit half adder. Both inputs feed an XOR for the sum and an AND for the carry.](reader-figure:half-adder)
+
+The two-gate `FormalArithmetic.Add.halfAdder` implements Russinoff's
+Figure 8.1. With both inputs high, it emits zero on the sum wire
+and one on the carry wire. The wires have weights 1 and 2, so
+`halfAdder_correct` accounts for the total of 2. With a third
+one from the preceding column, `FormalArithmetic.Add.fullAdder`
+emits one on both wires for a total of 3. That extra input makes
+the cell in Figure 8.3 usable in the middle of an addition.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, §8.1, Figure 8.1.
@@ -111,6 +130,15 @@ Column 1 receives $1+0+1$, so it also emits zero and carry one.
 The result is the two-bit word $00_2$ with carry one, representing $4$.
 
 ![Two-bit ripple adder. The first full adder uses the low input bits and feeds its carry into the second full adder. Each box also emits its own sum bit.](reader-figure:ripple-2)
+
+Trace the orange wire in the diagram to see the cost of this circuit.
+The cells in Russinoff's Figure 8.5 have the same local connections,
+so a longer word extends the same layout. A run of columns with exactly
+one input bit set passes the carry through every cell in order, giving
+a carry path that can grow linearly with width. `FormalArithmetic.Add.Circuit.ripple`
+builds that chain explicitly. `ripple_eval` links its evaluation to
+`addCarry`, whose invariant below explains why every bit has the
+correct weight.
 -/
 
 private def addPrefix {w : Nat} (x y : BitVec w) (cin : Bool) :

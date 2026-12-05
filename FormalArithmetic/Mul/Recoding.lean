@@ -48,6 +48,25 @@ The digit is
 $\psi_i=a_i+b_i+\gamma_i+\delta_i-4(\gamma_{i+1}+\delta_{i+1})$.
 The last term cancels the amount included in the next digit after that
 digit is multiplied by its weight.
+
+An upstream compressor can provide the multiplier in this redundant
+form. Its carry word must already be shifted to the correct weights
+when it is supplied as one of $a,b$. Section 9.3, Definition 9.2
+specifies `carrySaveDigit`. The output signals for the next group
+depend on the current operand bits and $\gamma_i$. Thus each row can
+be selected from a bounded window of the original pair.
+
+For low chunks `11` and `11` with no incoming carry, both outgoing
+signals are one. The recoder encodes the local total 6 as the digit
+$-2$ plus the boundary contribution $4(1+1)$. The identity applies
+at every boundary. After $k$ groups, the sum of the two low
+$2k$-bit slices is the weighted digit prefix plus
+$4^k(\gamma_k+\delta_k)$. An extra group beyond the input width
+collects the last boundary contribution into a nonnegative digit.
+`carrySaveDigit_bounds` checks the local digit range (Lemma 9.8),
+and `carrySave_digits_correct` and `carrySaveDigit_top_nonneg` prove
+the two array-level facts used by `correctedCarrySaveRows_correct`
+(Lemmas 9.7, 9.9, and 9.10).
 -/
 
 private def gamma {w : Nat} (a b : BitVec w) : Nat → Bool
@@ -157,6 +176,23 @@ The carry can be computed when preparing constants for a read-only
 table. To avoid a leftover high carry, require the multiplier to be no
 larger than the base-4 number with a 2 in every position. This is
 `staticLimit n` for $n$ digits.
+
+The encoder implements Definition 9.3 of §9.4. Read each two-bit
+chunk and add the incoming carry. For a total of 0, 1, or 2,
+store it and pass on zero. A total of 3 uses code `11` and passes
+on one, so the digit and next carry represent $-1+4=3$.
+A total of 4 uses code `00` and passes on one. Each code is
+therefore a row-select signal with a known value.
+
+For two digits the limit is $22_4=10$. The constant $23_4=11$
+would leave a carry beyond those two slots. Both slots would
+decode to $-1$, giving $-5$, which needs the missing $+16$ to
+recover 11. `staticCodeWord` prepares the stored word once.
+`staticCodeWord_slice` and `staticCodeWord_correct` show that
+reading the packed slices restores the signed digits and their
+weighted value under the limit from Lemmas 9.11–9.13. The data path
+in `multiplyStatic` reads each stored slice with `decodeStaticCode`
+and passes that selector to the row generator.
 -/
 
 private def staticCarry {w : Nat} (y : BitVec w) : Nat → Bool

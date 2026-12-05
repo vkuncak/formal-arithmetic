@@ -14,6 +14,23 @@ For denominators outside the last 1,027 grid points below 2, the rounded
 reciprocal error follows from the generic refinement bounds. The finite
 certificate covers those 1,027 points. The quotient has one initial
 multiplication and one residual update before the final rounding.
+
+## Read the 53-bit schedule from the shared seed
+
+A 53-bit format can carry more denominator bits than the 24-bit
+table accepts. The lookup uses the denominator truncated toward
+zero to 24 bits. After the lookup, every residual uses the original
+53-bit value. `refineReciprocal53` forms $y_1$ from the seed and
+first residual, $y_2$ from the first residual and $y_1$, and $y_3$
+from the new residual $1-by_1$ and $y_2$. The first quotient update
+uses $y_1$. The final operation needs the more accurate $y_3$.
+
+`divdp_reciprocal_bounds` tracks the reciprocal path through the
+proof. It includes the exceptional significands $2-k2^{-52}$ for
+$k$ from 1 through 1027, via `refineReciprocal53_nearTwo`.
+`divdp_firstQuotient_error` checks the quotient path and feeds
+the last correction theorem. For Russinoff §11.4, `divdp` is
+Definition 11.3 and `divdp_correct` is Theorem 11.2.
 -/
 
 namespace FormalArithmetic.Div

@@ -8,6 +8,24 @@ essential property is how it compares to candidates one bit less
 precise. Cross-multiplication cancels both the normalization and the
 grid denominator, exposing exactly the integer comparison made by the
 odd-root algorithm.
+
+## Use the root estimate as a comparator
+
+A next stage may need to know on which side of the root an
+exactly representable positive candidate $q$ lies. Asking the
+same question about $q^2$ and the radicand can require a wider
+datapath. The odd root gives a short comparison target after
+the root computation. For $x=2$ the approximation with $n=3$
+is $11/8$. The three-bit candidates $5/4$ and $3/2$ straddle
+it, and their squares $25/16$ and $9/4$ straddle 2. If $x=9/4$
+and $q=3/2$, both comparisons give equality.
+
+`rootApprox_compare_grid` handles the local grid. Lemma 7.18
+also covers candidates of the same significant precision whose
+exponents differ from the root exponent. The proof in
+`rootApprox_compare_exact` uses `rootApprox_range` to settle
+those cases at the power-of-two boundaries before invoking
+the grid comparison.
 -/
 
 namespace FormalArithmetic.Float

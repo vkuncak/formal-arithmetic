@@ -9,6 +9,29 @@ twice for adjacent bins, with four corrected cells, implements the compact table
 Figure 10.3. Each table proof checks both endpoints of every bin using integer or
 rational arithmetic reduced by the Lean kernel. The endpoint lemma then applies
 to all divisors inside the bin and all admissible estimates.
+
+## One shared row or one row per divisor range
+
+The prescaled radix-4 divider keeps the same four boundaries for all
+iterations and all divisors in its certified range. At each cycle the
+estimate is in eighths of the shifted residual. The four stored integers
+in `div4Threshold` separate five outputs, from $-2$ to $2$. For example,
+estimates $-13$ and $-12$ take opposite sides of the lowest boundary and
+select $-2$ and $-1$ respectively. The divisor multiples for this digit
+set use a zero, the divisor, or its double, with the selected sign.
+
+The radix-8 divider reads six divisor bits once to identify a bin. It
+compares the shifted residual on a sixty-fourth grid against eight
+thresholds from the corresponding row. `div8Threshold` implements the
+pair-of-bins sharing and the four exceptional entries in Figure 10.3
+(Russinoff §10.3). The bin width $1/128$ describes the divisor, while
+the estimate unit $1/64$ describes the shifted residual.
+
+`div4_table_certificate` and `div8_table_certificate` check both
+divisor endpoints for each applicable cell. The two allowed threshold
+edges are linear in the divisor, so `divBoundary_on_bin` extends those
+checks to every divisor in between. For the one-step circuit contracts
+see `div4_correct` and `div8_correct` (Lemmas 10.7 and 10.8).
 -/
 
 namespace FormalArithmetic.SRT

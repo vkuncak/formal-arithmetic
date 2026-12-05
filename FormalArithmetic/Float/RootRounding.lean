@@ -10,6 +10,34 @@ these comparisons when it carries at least two more bits than the final
 precision. A lower bound whose square fits cannot cross one of those
 cut points upward; an upper bound whose square covers the input cannot
 cross one downward.
+
+## What the final rounding stage needs from the root circuit
+
+If the target precision is $p$, nearest rounding compares against
+half-steps as well as the grid endpoints needed by directed modes.
+Both kinds of boundary can be represented with one extra bit.
+An odd-root approximation carrying a further bit preserves
+comparisons with them. This explains the two-bit margin in
+Lemma 7.17. In `rootApprox_round_bracket`, the parameter `k`
+gives internal precision `k+1` and must satisfy $k\ge p+1$.
+The result is a bracket in the **rounded** target grid proved
+by comparing two squares.
+
+For example, $(11/8)^2<2<(23/16)^2$. At target precision two
+both endpoints round to $3/2$ under nearest-even, so the
+rounded odd-root reference for 2 also gives $3/2$. If the
+rounded endpoints differ, the theorem gives their enclosing
+interval. This is a useful reference contract for Chapter 10,
+where the digit-recurrence implementations establish their
+own squared bounds in `FormalArithmetic.SRT.root4_squared_bounds`
+and `FormalArithmetic.SRT.root8_squared`.
+
+```lean
+import FormalArithmetic.Float.RootRounding
+open FormalArithmetic.Float
+
+#eval (roundPrecision .nearestEven 2 (rootApprox 2 3)).value
+```
 -/
 
 namespace FormalArithmetic.Float

@@ -12,6 +12,22 @@ will be below the final guard position. It contributes to the final sticky
 bit, exactly as the original discarded tail did. The retained word and
 guard bit are unchanged. Consequently both rounding paths use the same
 decision and report the same inexact flag.
+
+## Carrying evidence of a discarded tail
+
+Suppose a wide product passes through two datapaths. The first
+drops two bits and the second drops two more. With $M=81$,
+truncating the first stage gives 20 with discarded remainder 1.
+The odd step gives 21. At the second stage this changes the
+discarded slice from `00` to `01`. Both paths have retained index
+5 and guard zero. The odd path reports the inexact tail, as does
+direct rounding of 81 with a four-bit shift.
+
+The second stage needs at least two bits below its retained word
+so the odd marker lands below its guard. This is the word version
+of §6.5, Lemma 6.92. `roundFixed_odd_intermediate` proves equality
+of the complete `roundFixed` result, including the inexact flag,
+for any first shift and at least two further dropped bits.
 -/
 
 namespace FormalArithmetic.Float

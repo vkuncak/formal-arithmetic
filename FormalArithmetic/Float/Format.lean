@@ -7,6 +7,14 @@ import Init.Grind.Tactics
 /-!
 # Floating-point fields and encodings
 
+A floating-point datum starts as a pattern of wires in a register. Reading
+that pattern takes three steps. Slice it into fields, classify those fields,
+then interpret the resulting class. Keep the raw fields available so a
+decoder can preserve the sign of zero and an operation can carry forward the
+payload bits of a NaN.
+
+## From a word to its fields
+
 A format has a precision $p$ and an exponent width $q$. The stored
 significand contains $p$ bits in an explicit format and $p-1$ bits
 in an implicit format. The highest bit of the encoding is its sign.
@@ -18,6 +26,21 @@ range the leading significand bit is one, and the value is a
 multiple of $2^{E-B+1-p}$. The largest exponent field encodes
 infinities and NaNs. An explicit zero integer bit at a nonzero
 exponent is unsupported, including at the largest exponent field.
+
+In Russinoff §5.1, Definitions 5.1–5.4 and Figures 5.1–5.2 describe this
+layout. `Format` records the precision, exponent width, and choice of
+leading bit. `unpackFields` slices the sign from the top, the exponent from
+the middle, and the significand from the bottom. `packFields` concatenates
+the three in that order. The wiring is reversible on every word, as
+`pack_unpack` and `unpack_pack` show. The named layouts `halfFormat`,
+`singleFormat`, `doubleFormat`, and `extendedFormat` instantiate the same
+operations. The first three use an implicit leading bit. The extended
+format uses an explicit bit.
+
+For a compact example, take an implicit format with $p=4$ and $q=3$.
+In `0 011 101` the fields are sign zero, exponent three, and fraction five.
+Exponent three equals the bias, so the normal exponent is zero. The
+significand is $1.101$ in binary, giving the exact value $13/8$.
 -/
 
 namespace FormalArithmetic.Float
@@ -117,6 +140,32 @@ private def explicitBit {f : Format} (fields : Fields f) : Bool :=
 private def maxExponent (f : Format) : BitVec f.exponentWidth :=
   BitVec.allOnes f.exponentWidth
 
+/-!
+## The classification circuit
+
+`classify` mirrors the tests a hardware decoder can perform on the sliced
+fields. A reduction OR detects a nonzero exponent or fraction. A reduction
+AND detects the all-ones exponent. An explicit format also supplies a wire
+for the stored integer bit.
+
+| Exponent field | Further test | `EncodingClass` |
+| --- | --- | --- |
+| Zero | Explicit integer bit is one | Pseudo-denormal |
+| Zero | Integer bit absent or zero, fraction zero | Zero |
+| Zero | Integer bit absent or zero, fraction nonzero | Denormal (subnormal) |
+| Nonzero | Explicit integer bit is zero | Unsupported |
+| Between the extremes | Integer bit implicit or set | Normal |
+| All ones | Integer bit implicit or set, fraction zero | Infinity |
+| All ones | Integer bit implicit or set, fraction nonzero, quiet bit clear | Signaling NaN |
+| All ones | Integer bit implicit or set, quiet bit set | Quiet NaN |
+
+The rows come from Definitions 5.5, 5.6, 5.13, and 5.20. Test the explicit
+integer bit before interpreting the all-ones exponent. `classify_unsupported`
+pins down that priority: an explicit word with a nonzero exponent and a
+clear integer bit is unsupported even if its exponent is all ones. Copying
+the sign independently keeps a negative zero distinguishable downstream.
+-/
+
 /-- **Source:** Russinoff, §§5.2–5.4.
 **Definition:** Classify one encoding using its exponent, integer bit and mantissa.
 **Rationale:** First classify exponent-zero encodings and recognize unsupported explicit words. Then classify numeric normals and exponent-all-ones words.
@@ -165,6 +214,31 @@ private def subnormalValue {f : Format} (fields : Fields f) : Rat :=
   signedValue fields.negative ((fields.significand.toNat : Rat) *
     (2 : Rat) ^ ((2 : Int) - f.precision - f.bias))
 
+/-!
+## Two scaling paths and the normal boundary
+
+Given the sign $s$ and exponent field $E$, the normal decoder restores the
+leading bit to the fraction integer $F$. It scales this coefficient by the
+weight of the least significant bit. The zero-exponent decoder uses the
+stored significand integer $M$ directly and a fixed step. With bias $B$ from
+`FormalArithmetic.Float.Format.bias`, these two paths are
+
+$$
+\begin{aligned}
+\text{normal} &: (-1)^s(2^{p-1}+F)2^{E-B+1-p},\\
+\text{zero exponent} &: (-1)^s M2^{2-p-B}.
+\end{aligned}
+$$
+
+This is `decodeFinite`, corresponding to Definitions 5.8 and 5.15–5.16.
+Both paths use the same step at the normal boundary. In the implicit seven-bit example,
+the largest subnormal `0 000 111` is $7/32$ and the smallest normal
+`0 001 000` is $8/32=1/4$. Consecutive values still differ by $1/32$ at
+the transition. `zeroFields` supplies the two encodings at the bottom of
+this grid, and `decode_zero` proves that each carries its stored sign
+together with rational zero.
+-/
+
 /-- **Source:** Russinoff, §§5.2–5.3, Defs. 5.8, 5.15 and 5.16.
 **Definition:** Decode a supported finite value together with its sign.
 **Rationale:** Keeping the sign separately distinguishes negative zero when the exact rational value is zero.
@@ -189,6 +263,18 @@ def zeroFields (f : Format) (negative : Bool) : Fields f := ⟨negative, 0, 0⟩
 theorem decode_zero (f : Format) (negative : Bool) :
     decodeFinite (zeroFields f negative) = some (negative, 0) := by
   simp [decodeFinite, classify, zeroFields, explicitBit]
+
+/-!
+An explicit format can represent one value twice. For example, with the
+same precision and exponent widths but an explicit leading bit, the words
+`0 000 1011` and `0 001 1011` both decode to $11/32$. The first is a
+pseudo-denormal. The second uses the smallest normal exponent and the same
+integer significand. `canonicalize` selects the second encoding by changing
+only the exponent from zero to one, following the discussion after
+Definition 5.16. `decode_canonicalize` guarantees the signed value is
+preserved, and `canonicalize_idempotent` guarantees that another pass leaves
+the fields at this canonical encoding.
+-/
 
 /-- **Source:** Russinoff, §5.3, discussion after Def. 5.16.
 **Definition:** Convert a pseudo-denormal to the corresponding normal.
@@ -269,6 +355,24 @@ theorem canonicalize_idempotent {f : Format} (fields : Fields f) :
     exact ite_eq_right (by simp [hClass])
   · simp [canonicalize, hc]
 
+/-!
+## Infinity, NaNs, and the quiet-bit mask
+
+An all-ones exponent with a valid integer bit selects the special-value
+path in Russinoff §5.4. A zero fraction gives infinity. A nonzero fraction
+gives a NaN, whose highest fraction bit is reserved to distinguish signaling
+from quiet. `infinityFields` builds the infinity encoding of either sign
+(Definition 5.21). `indefiniteNaN` constructs the book's negative quiet NaN
+encoding (Definition 5.23).
+
+When a NaN needs quieting, `quietNaN` ORs the entire word with a one-bit
+mask at position $p-2$ (Definition 5.22). For the seven-bit example,
+the signaling NaN `0 111 001` becomes `0 111 101`. The low payload bits
+`01` survive, as do the sign and exponent. `quietNaN_bit` proves this
+per-wire contract for any input word. Use `classify` to select when this
+bit update should be applied as a NaN operation.
+-/
+
 /-- **Source:** Russinoff, §5.4, Def. 5.22.
 **Definition:** Set the quiet bit of an encoding.
 **Rationale:** A signaling NaN becomes a quiet NaN with the other payload bits intact.
@@ -341,6 +445,34 @@ private def finiteCandidate (f : Format) (negative : Bool) (x : Rat) : Fields f 
       let units := (x.abs / binaryScale (exponent + 1 - f.precision)).floor.toNat
       ⟨negative, BitVec.ofInt f.exponentWidth biased,
         BitVec.ofNat f.significandWidth units⟩
+
+/-!
+## Encoding by checking the inverse
+
+`encodeFinite` accepts exact finite rationals. Its candidate stage handles
+zero directly. For a nonzero magnitude, compute `binaryExponent` and add the
+bias. A positive biased exponent selects the normal grid computed from that
+exponent and the precision. Other exponents select the fixed subnormal grid.
+In both cases, take the integer part of the magnitude divided by the grid
+step. The low stored bits give the significand field. In an implicit
+normal, this drops the leading one, which the decoder restores.
+
+The candidate can lose bits when its fields are narrowed, or land on a grid
+point below the desired magnitude. Decode the candidate and accept it only
+when both the signed rational and the sign match. For the example with
+$p=4$ and $q=3$, $3/32$ is accepted as `0 000 011`. The value $3/64$ is
+between adjacent subnormals and fails the exact check. For an inexact
+input, Chapter 6 uses `roundPrecision` in the normal range and the fixed
+step of `roundDenormal` near zero. `encodeFinite` can then check whether
+the rounded result belongs to the target format.
+
+The grids follow Russinoff Definitions 5.10 and 5.18. `encodeFinite_sound`
+checks acceptance in the direction of Lemmas 5.3 and 5.9. The reverse
+direction is `encodeFinite_roundTrip`: decoding and re-encoding any
+supported finite word recovers its canonical fields, including the
+requested zero sign. `encode_normal_roundTrip` and `encode_denormal_roundTrip`
+give this contract for the two grids separately.
+-/
 
 /-- **Source:** Russinoff, §§5.2–5.3, Defs. 5.10, 5.14 and 5.18.
 **Definition:** Encode an exact finite rational, using a separate sign for either zero.
@@ -613,6 +745,23 @@ import FormalArithmetic.Float.Format
 open FormalArithmetic.Float
 #eval decodeFinite (unpackFields (f := halfFormat) 0x3c00)
 #eval decodeFinite (unpackFields (f := halfFormat) 0x8000)
+```
+
+The smaller implicit format from this chapter makes the normal boundary,
+quieting operation, and exact-encoding check easy to try directly.
+
+```lean
+import FormalArithmetic.Float.Format
+
+open FormalArithmetic.Float
+def tiny : Format := ⟨false, 4, 3, by decide, by decide⟩
+
+#eval decodeFinite (unpackFields (f := tiny) 0b0000111) -- some (false, 7/32)
+#eval decodeFinite (unpackFields (f := tiny) 0b0001000) -- some (false, 1/4)
+#eval classify (unpackFields (f := tiny) (quietNaN (f := tiny) 0b0111001))
+-- quietNaN
+#eval (encodeFinite tiny false (3/32)).map packFields -- some 0x3#7
+#eval (encodeFinite tiny false (3/64)).map packFields -- none
 ```
 -/
 
