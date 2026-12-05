@@ -11,12 +11,14 @@ pair. Reading both inputs from the previous level matters. Updating
 the columns in place would let a join consume another join at the
 same level, changing the dependency graph in Figure 8.10.
 
-The model is an example of Chapter 15's use of fixed-width registers,
-value parameters, and bounded computation. One stage is a pair of
-typed expressions. Its input environment holds the two old buses.
-Iterating through the requested number of levels implements the
-bounded stage schedule. The two expressions can also be lowered and
-evaluated independently.
+The model uses fixed-width words and a level parameter. One level is a
+pair of combinational expressions that share the previous two buses
+as inputs. Iterating in Lean constructs the chain of dependencies, so
+each level can evaluate its joins in parallel. The arrows in the
+four-bit example show where the wires come from. Each level reads the
+preceding row of the diagram.
+
+![Four-bit Kogge–Stone adder. The first join level uses distance one, and the second uses distance two.](reader-figure:kogge-stone-4)
 
 Two word shifts bring each lower block's pair into the position of
 the corresponding upper block. For the lowest columns, the absent

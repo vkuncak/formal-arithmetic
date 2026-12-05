@@ -333,3 +333,20 @@ external estimates satisfying the two directed comparison bounds of §10.5.
 - In the clock-to-digit proof, keep setup separate from the repeated schedule. The Chapter 18 and 21 observation indices become `1 + 2*c` and `1 + 3*c` after setup. Chapter 20 counts selector decisions from its own initialized root and clips the last pair to its digit budget. Reuse the recurrence theorem at that count.
 
 - The AArch32 source conventions are recorded alongside their implementations. Lean reads the FPSCR rounding field in hardware order, as in ACL2, and follows §14.3 for half-precision output flushing. The x87 model follows Table 13.1 for reserved precision control. Checking the NaN precedence exposed a Chapter 5 encoding error. The default NaN now starts with sign zero, as specified in Definition 5.23. The binary32 and extended-format bit patterns are regression cases.
+
+## Chapter 18 · Two estimate paths
+
+The radix-8 look-ahead path uses a 65-bit pair before shifting by three
+bits. Its congruence becomes a 68-bit congruence after the shift, which
+is the period discarded by the ten-bit estimate. Keep the wrap count
+as an integer witness. This makes the second estimate proof depend on
+the accuracy interval of the arithmetic intermediate result and the
+previous word rows, while each word shift and compressor retains its
+own bounded width.
+
+For the repeated feedback proof, keep the current 71-bit difference and
+the older 68-bit relation in one invariant. The first difference follows
+from modular compression. The older relation is the preceding word update
+viewed at the smaller modulus. The exact dividend equation is a separate
+invariant of the decoded arithmetic state and yields a quotient error
+bound at any observed clock.

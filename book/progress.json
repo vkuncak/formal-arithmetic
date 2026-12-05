@@ -668,14 +668,30 @@
             "FormalArithmetic.Datapath.Radix8.lookahead_error",
             "FormalArithmetic.Datapath.Radix8.lookahead_accurate"
           ]
+        },
+        {
+          "title": "One paired clock using the direct and look-ahead word estimates",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.predictionRows_sum",
+            "FormalArithmetic.Datapath.Radix8.predictedEstimate_accurate",
+            "FormalArithmetic.Datapath.Radix8.feedbackCycle_bound"
+          ]
+        },
+        {
+          "title": "Initialized word feedback and quotient bounds at every iterative clock",
+          "theorems": [
+            "FormalArithmetic.Datapath.Radix8.registersAt_represents",
+            "FormalArithmetic.Datapath.Radix8.arithmeticAt_represents",
+            "FormalArithmetic.Datapath.Radix8.arithmeticAt_error"
+          ]
         }
       ],
       "pending_items": [
-        "Connect both truncated estimate circuits and the RTL-specific upstream carry-save rows to one complete feedback machine. Their error bounds hold at their stated input interfaces; the runnable reference uses the Chapter 10 exact-floor estimator.",
+        "Connect the actually selected digits to stored on-the-fly quotient words and the guard, sticky, and rounding logic.",
         "Complete operand normalization and the power-of-two path, subnormal alignment, overflow and Arm special-case and flag writeback for the packed output of Theorem 18.1."
       ],
       "manifest": "book/chapter18.json",
-      "summary": "The normalized radix-8 division model proves the two-digit clock schedule and correct rounding of its signed significand at arbitrary precision. The direct 10-bit estimate and 71-bit redundant feedback have separate word-level proofs."
+      "summary": "The normalized radix-8 model verifies 71-bit residual feedback using both word estimate paths. From normalized fixed-point inputs, every iterative clock preserves the decoded recurrence and improves the quotient bound. A separate rounding theorem covers the exact-floor reference."
     },
     {
       "chapter": 19,
