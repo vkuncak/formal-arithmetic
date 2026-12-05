@@ -12,6 +12,32 @@ generate and kill words and leaves the prediction intact.
 For four-bit operands 12 and 6, the low sums are 2 and 3. For their
 complements 3 and 9, the complemented low sums are 3 and 2. Both
 computations give the same three-bit prediction word.
+
+## Work while the order is unknown
+
+The near path may need a shift before the sign of the difference
+is available. For a subtraction, write the two adder inputs as
+$a$ and the complement of $b$, both at width $n$. Set $M=2^n$.
+With carry-in one the low sum represents $a-b$ modulo $M$.
+If the unsigned sum of the two adder inputs is above $M$,
+the desired magnitudes come from the low sums. If it is below
+$M-2$, they come from the complements of the low sums. These
+are the two branches of `unorderedSumPredictor_correct`, with the
+high propagate bit set. In the equal-exponent case that bit is set
+when both original significands begin with one, because the second
+significand has been complemented at the adder input.
+
+In §8.3, Lemma 8.28 encodes both high-to-low cancellation patterns
+using windows of three adjacent columns. Each window's two tests
+look for a continuing run, once with generate and kill in one role
+and once with those roles exchanged. A set bit in
+`unorderedSumPredictor` marks a break in both patterns. This gives
+the position bound without choosing an operand order first.
+Treat the three boundary sums separately. For example, subtracting
+10 from 10 in four bits gives adder inputs 10 and 5, whose sum 15
+produces a zero mask. Changing the subtrahend to 9 or 11 gives
+adder input sums 16 or 14, each with mask one.
+`unorderedSumPredictor_cancellation` states these cases directly.
 -/
 
 namespace FormalArithmetic.Add

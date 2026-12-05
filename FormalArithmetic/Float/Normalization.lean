@@ -3,12 +3,47 @@ import FormalArithmetic.Float.ExactGrid
 /-!
 # Normalized binary significands
 
+Normalization puts the leading nonzero bit of a magnitude immediately before
+the binary point. The sign carries the direction and the exponent records how
+far the magnitude had to move. For example, $-13/8$ decomposes as
+$-1\cdot(13/8)\cdot 2^0$, and $13/32$ decomposes as
+$1\cdot(13/8)\cdot 2^{-2}$. Both have the same significant bits, $1.101$ in
+binary, even though their binary points start in different places.
+
+## Finding the leading bit
+
 Each nonzero rational magnitude is in exactly one interval $[2^e,2^{e+1})$.
 To find it, move the binary point to the right by the bit length of the
 denominator. The scaled magnitude is at least one. The leading bit of its
 integer part now gives the exponent, after subtracting the shift.
 The method uses integer logarithms, including for a non-dyadic input such as
 $1/3$ with exponent $-2$ and significand $4/3$.
+
+In the rational algorithm, a magnitude $a/b>0$ has integer numerator $a\ge 1$
+and denominator $b\ge 1$. Take $k$ to be the bit length of $b$, so $2^k>b$
+and $v=2^ka/b\ge 1$. If $j$ is the index of the leading one in
+$\lfloor v\rfloor$, then $2^j\le v<2^{j+1}$. Both endpoints are integers,
+so taking the floor leaves this power-of-two interval intact. Subtracting the
+initial shift gives $e=j-k$. For $1/3$, the shift is two places, $v=4/3$,
+and the leading-one index is zero. A binary datapath with the binary point
+already known can locate the same leading one by counting the zeros above it.
+
+Russinoff §4.1, Definition 4.1 specifies `binaryExponent`, `significand`, and
+`FormalArithmetic.Float.sign`. The theorem `binaryExponent_bounds` checks that
+the computed exponent identifies the correct interval. The converse theorem
+`exponent_of_interval` lets a circuit proof establish a proposed exponent by
+checking the two endpoint inequalities. `significand_bounds` gives the range
+$[1,2)$ for nonzero inputs, and `decompose` gives exact reconstruction, as in
+Lemma 4.1. Zero has its own all-zero decomposition in `decompose_zero`. Signed
+zero is an encoding concern and is handled separately by `decode_zero` in
+Chapter 5.
+
+```lean
+import FormalArithmetic.Float.Normalization
+open FormalArithmetic.Float
+
+#eval (binaryExponent (-1/3), significand (-1/3)) -- (-2, 4/3)
+```
 -/
 
 namespace FormalArithmetic.Float
@@ -175,11 +210,40 @@ private theorem exponent_mono {x y : Rat} (hx : 0 < x) (hxy : x ≤ y) :
 /-!
 ## Spacing and representable neighbors
 
+Fix a positive precision $p$ that counts the leading bit. The exponent
+interval $[2^e,2^{e+1})$, also called a binade, has grid spacing
+$u=2^{e+1-p}$. At this precision each positive point in that binade has the
+form $Iu$ with $2^{p-1}\le I\le 2^p-1$. The least significant retained bit
+has weight $u$. For example, at $p=3$ the value $3/2$ is $6\cdot 1/4$, while
+$13/8$ lies between indices six and seven. Adding a fourth significant bit
+halves the step, making $13/8$ exact as $13\cdot 1/8$.
+
+Russinoff §4.2, Definition 4.2 and Lemma 4.8(e) express the same condition as
+an integer test. `unitExponent` gives the exponent of the step, while
+`precisionExact_iff_grid` turns `precisionExact` into its signed integer
+witness. In the implementation, exactness is tested by seeing whether
+`gridTruncate` fixes the value. Widening preserves exactness because every
+coarser step is an integer number of finer steps. `precisionExact_mono`
+captures this fact for use in later arithmetic proofs.
+
 With three significant bits the positive exact values around one are
 $7/8$, $1$, and $5/4$. Below one the spacing is $1/8$, whereas above one
 it is $1/4$. The predecessor calculation uses the smaller step at this
 boundary. To prove adjacency we express two values on a common grid,
 where their ordered integer indices differ by at least one.
+
+For a positive exact input, `nextPositive` adds one step (Definition 4.3).
+The last three-bit index in $[1,2)$ gives $7/4$, and adding $1/4$ reaches
+$2$, the first point in the next binade. Going downward from a power of
+two, `previousPositive` instead subtracts the finer step of the binade
+being entered (Definition 4.4). Together, `nextPositive_exact` and
+`nextPositive_le` show that the computed successor is exact and every
+larger exact value is at least that far away. Likewise,
+`previousPositive_correct` verifies the predecessor and its return step,
+while `le_previousPositive` bounds all smaller positive exact values.
+These neighbor operations use unrestricted exponents. The fixed exponent
+range and bottom subnormal grid enter in `Format`, and `roundPrecision`
+uses the local spacing to decide between neighboring grid points in Chapter 6.
 
 ```lean
 import FormalArithmetic.Float.Normalization

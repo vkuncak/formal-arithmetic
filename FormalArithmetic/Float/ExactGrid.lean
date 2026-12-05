@@ -19,6 +19,47 @@ import FormalArithmetic.Float.ExactGrid
 #eval FormalArithmetic.Float.gridTruncate (-5 / 3) 2   -- -7/4
 #eval FormalArithmetic.Float.gridTruncate (-5 / 3) (-2) -- -4
 ```
+
+## Floor and ceiling choose integer endpoints
+
+Russinoff §1.1, Definitions 1.1 and 1.2, identifies an integer by the
+unit interval it bounds. For $-13/4$, the floor is $-4$ and the ceiling
+is $-3$. A signed arithmetic right shift uses the floor convention, so
+shifting the integer $-13$ right by two bits gives $-4$. Both endpoints
+equal the input when it is already an integer. Lean's `floor_ceil_bounds`
+records which end of each unit interval is strict.
+
+## Remainder measures the discarded part
+
+For positive divisor $d$, split the input as $x=qd+r$ with integer
+$q=\lfloor x/d\rfloor$. Then $qd$ is the last multiple of $d$ at or
+below $x$, and $r$ measures how far beyond it the input falls. For
+$x=-13$ and $d=4$, the split is $-13=(-4)\cdot 4+3$. The remainder
+is $3$, exactly the unsigned value of the low two two's-complement bits,
+`11`. Thus a power-of-two divisor separates a signed word into a
+shifted high part and a low slice. Russinoff §1.2, Definition 1.3
+supplies the split used in `floorRemainder`, and `floorRemainder_bounds`
+gives $0\le r<d$. Chapter 2 makes the slice connection precise in
+`FormalArithmetic.Word.intSlice_toNat`.
+
+## Scale, take a floor, and restore the binary point
+
+Suppose the input is the rational $a/b$ with $b>0$. The grid has spacing
+$2^{-k}$, so measuring the input in grid steps gives $2^k a/b$.
+For $k\ge 0$, shift the numerator by $k$ positions. For $k<0$, shift
+the positive denominator by $-k$ positions. In either case take the
+floor quotient and give it weight $2^{-k}$. For example, five thirds
+at two fractional bits becomes a quotient of $20$ by $3$. The floor
+is $6$, so the returned point is $6/4$. The gap to the input is $1/6$,
+smaller than one grid step.
+
+`gridTruncate_eq_floor` connects this calculation to Russinoff §1.3,
+Definition 1.5. By Lemma 1.22 the returned point and its immediate
+successor bracket the input, as stated by `gridTruncate_bounds`.
+`gridTruncate_greatest` lets a later proof test any grid point against
+the original input or the truncated result with the same answer. A
+fixed-point register can use that fact to discard bits while preserving
+comparisons against thresholds that lie on the retained grid.
 -/
 
 namespace FormalArithmetic.Float

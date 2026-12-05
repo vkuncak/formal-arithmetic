@@ -16,6 +16,31 @@ For $a/b=1/2$ and $n=4$, the prefix is $11$. Indeed,
 $11^2\cdot2=242\le256<288=12^2\cdot2$. Thus $11/16$ is precisely the
 four-place lower approximation. The bounding theorem also applies below
 one quarter.
+
+## How the next bit splits the interval
+
+After $n$ bits, the square of $t/2^n$ fits and the square of
+$(t+1)/2^n$ is too large. On the next grid the old interval
+has numerators from $2t$ through $2t+2$. Only the odd candidate
+$2t+1$ lies inside it. Accepting that candidate selects the
+upper half, and rejecting it selects the lower half. Doubling
+shifts the prefix left and opens the position for the next bit.
+
+For the normalized radicand $4/9$, whose positive root is $2/3$,
+start with prefix zero.
+
+| New grid denominator | Odd candidate | Retained prefix in binary |
+| --- | --- | --- |
+| 2 | $1/2$ | `1` |
+| 4 | $3/4$ | `10` |
+| 8 | $5/8$ | `101` |
+| 16 | $11/16$ | `1010` |
+
+The second and fourth candidates have squares above $4/9$.
+Each comparison can use integer products. `trialRoot`
+implements §7.1, Definition 7.1. `trialRoot_bracket` proves
+the two bounds of Lemma 7.4 for every bit count and every
+radicand $0\le a/b<1$.
 -/
 
 namespace FormalArithmetic.Float

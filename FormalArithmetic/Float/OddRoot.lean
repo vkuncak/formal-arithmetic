@@ -13,6 +13,22 @@ strictly smaller than $1/2$. The four-place odd root is therefore
 $11/16$. For $1/4$ the coarse root $4/8$ is exact, so the fine root
 is $8/16$. These two outcomes retain the information needed to compare
 the root with any number on the coarser grid.
+
+## Recording the final square comparison
+
+Setting the low bit records that the exact root lies above the
+coarse prefix. The resulting value lies between that prefix and
+the next coarse grid point. It can fall on either side of the
+exact root. For radicand $2/5$, the three-place coarse prefix is
+$5/8$ and its square is below $2/5$. The odd bit selects
+$11/16$, whose square is above $2/5$. Both approximations
+are below the next coarse point $3/4$.
+
+`oddRoot` computes the numerator in §7.2, Definition 7.2.
+`oddRoot_compare` proves the three-way comparison of Lemma 7.12.
+At a candidate equal to the coarse prefix, the extra bit
+distinguishes exact squares from inexact ones. The truncated
+bracket resolves candidates farther away.
 -/
 
 namespace FormalArithmetic.Float

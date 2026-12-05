@@ -9,6 +9,23 @@ sixty-fourth-grid index of the partial root after *two* iterations determines
 the row, with a separate endpoint row for $Q_2=1$. Subsequent changes in the low
 digits of the root leave the row unchanged. The finite checks below operate on
 integers in units of $1/128$, double the numerators in Figures 10.5–10.7.
+
+## Follow a nonsquare input into the fixed table
+
+Take $x=1/2$, so the initialized partial root is one and the scaled
+residual is $-1/2$. In the integer comparator units, the first estimate
+is $-512$. The fixed row selects digit $-2$, moving the partial root
+to $Q_1=3/4$ at place $1/8$. Its residual is again $-1/2$, so the next
+estimate is also $-512$. This time the second-stage row for $3/4$
+selects digit $-3$. The equal estimates give different digits because
+the square correction depends on the current partial root.
+
+Now $Q_2=45/64$. The stable row is
+$64(Q_2-1/2)=13$ and the circuit stores that row for the rest of the
+run. `root8Threshold` specifies the three lookup stages from
+Russinoff §10.6, Figures 10.5–10.7. See `root8Digit` for the comparator,
+`root8Bin` for the saved index, and `root8` for the complete cycle
+sequence.
 -/
 
 namespace FormalArithmetic.SRT

@@ -26,6 +26,35 @@ this value as $(93 / 4)\bmod 8$, with integer division.
 When placing one word above another, multiply the upper word's unsigned
 value by $2^n$, where $n$ is the lower word's width. This gives the
 upper word precisely enough space for the lower word.
+
+### Route a field and put it back
+
+A fixed slice in hardware is a choice of wires. Its output bit $i$ comes
+from input bit $s+i$. For a one-bit output, Russinoff §2.2, Definition 2.3
+specializes this wiring to a bit read. The theorem `bit_toNat_eq_slice`
+connects Lean's Boolean bit read to the one-bit word. At a variable offset,
+a shifter can bring the desired input wire to output bit zero. The
+implementation `intSlice` models that shift followed by a width cut.
+The book reduces modulo $2^{s+n}$ before dropping the low $s$ positions
+(§2.1, Definition 2.2). `intSlice_toNat_book` shows that this ordering
+and the shift-first ordering of `intSlice_toNat` give the same result.
+
+The input's interpretation matters at the top of a word. The bits of
+$-13$ have sign-extension ones above the four low bits `0011`.
+Starting at bit 2 and reading three bits gives `100`, with value $4$.
+Starting with the *unsigned* value of `0011` gives
+`000` for the same slice. `intSlice_unsigned` connects that unsigned
+case to Lean's zero-padded word slice.
+
+Concatenation routes two buses into disjoint high and low positions
+(§2.3, Definition 2.4). Joining three-bit `011` above four-bit `0010`
+gives seven-bit `0110010`, of unsigned value $3\cdot16+2=50$.
+`append_toNat` gives that arithmetic rule, with the weight determined
+by the full **width** of the low input. Reverse the routing by extracting
+four low and three high bits. `append_adjacent_slices` gives the reverse
+join for any two adjacent slices. The same wiring pattern builds the
+floating-point fields in `FormalArithmetic.Float.packFields` and
+reads them back in `FormalArithmetic.Float.unpackFields`.
 -/
 
 namespace FormalArithmetic.Word
@@ -125,6 +154,23 @@ $[-2^{w-1},2^{w-1})$ at positive width, decoding recovers the integer
 exactly. Outside this range the encoding wraps. Widening by repeating the
 sign bit keeps the signed value; widening with zeros keeps the unsigned
 value.
+
+### Choose a width before choosing a value
+
+Russinoff §2.4, Definitions 2.5 and 2.6, interprets the same wires as
+different integers. With the four-bit encoding `1101`, widen to six
+bits by copying the sign wire twice. The result `111101` has unsigned
+value $61$, and the signed correction in `signed_toInt` gives
+$61-64=-3$. The additional high ones contribute $64-16$ to the
+unsigned value, exactly the increase in the subtracted modulus.
+`signExtend_toInt` gives this invariant for arbitrary widening
+(Definition 2.7 and Lemma 2.36).
+
+At four bits the signed endpoints are $-8$ and $7$. Encoding $8$
+also produces `1000`, which decodes to $-8$. Use `signed_roundTrip`
+when the intended integer lies in range, and `unsigned_roundTrip`
+when interpreting the same encoding rule in the unsigned range
+$[0,16)$ at four bits. An empty word carries the single value zero.
 -/
 
 /-- **Source:** Russinoff, Chapter 2, Definitions 2.5 and 2.6.
@@ -181,6 +227,27 @@ To recover the word, divide the encoded value by the scale and retain
 the low bits of the resulting integer. The encoding operation below
 also accepts points off the grid by taking the floor of their grid
 coordinate. The round-trip laws concern exactly represented values.
+
+### Read the lowest wire as a place weight
+
+Russinoff §2.5, Definition 2.8, gives bit zero weight $2^{m-w}$.
+The point is a convention about weights, so reinterpreting an existing
+word with a different point position needs no extra gate. In a
+datapath, aligning two such words first puts their bit-zero weights on
+the same grid. For example, to add exact values with weights $1/4$
+and $1/8$, keep the second grid and shift the first underlying
+integer left one position, with enough width to keep its value.
+
+The decoder is `unsignedFixed` or `signedFixed` depending on the
+integer convention. The algorithm `encodeFixed` goes the other
+way. Encoding $-13/16$ into four bits with $m=2$ first measures the
+input in quarters, giving $-13/4$. The floor coordinate is $-4$,
+encoded in four bits as `1100`. Decoding gives $-1$, the grid point
+selected by the rule of `FormalArithmetic.Float.gridTruncate`.
+The width cut comes after the floor, so an out-of-range coordinate
+wraps as it does for an integer register. For an original word whose
+value lies exactly on its grid, `encode_unsignedFixed` and
+`encode_signedFixed` show how to recover all its bits.
 -/
 
 /-- **Source:** Russinoff, Chapter 2, §2.5, Definition 2.8(a).

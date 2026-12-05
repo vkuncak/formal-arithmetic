@@ -8,6 +8,25 @@ $2^{1-p}$. A faithful quotient can therefore approach a power-of-two
 boundary only from its proper side. This matters for the last correction,
 since the spacing of the quotient controls which integer grid contains the
 unrounded residual $a-bq$.
+
+## Why the sign of the quotient exponent matters
+
+When $a>b$, the quotient lies in $[1,2)$ and its last-bit spacing at
+precision $p$ is $2^{1-p}$. When $a<b$, the quotient lies in $[1/2,1)$,
+where the spacing is half as large. The boundary at 1 therefore
+cannot be treated as a point on a uniform grid with the same spacing
+on both sides. If $a=b$, the true quotient is 1 and the hypothesis
+forces the preliminary quotient to be 1 as well.
+
+At precision four, take $a=3/2$, $b=5/4$, and $q=9/8$. The quotient
+grid has spacing $1/8$, and $|6/5-9/8|=3/40$ is below that spacing.
+Although $bq=45/32$ needs more than four significant bits, the
+subtraction $a-bq=3/32$ has only two significant bits. Computing
+the subtraction in an FMA keeps this exact residual available.
+
+`correction_binades` locates the true and preliminary quotients.
+`correction_residual_exact` gives the representability result.
+Both support the hypotheses used in Russinoff §11.2, Lemma 11.3.
 -/
 
 namespace FormalArithmetic.Div

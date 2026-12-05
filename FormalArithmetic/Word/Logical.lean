@@ -9,6 +9,29 @@ either input bit is set. Exclusive OR sets it when exactly one is set.
 This lets us apply these operations to a field before or after extracting
 it. The result is the same bit by bit.
 
+## Gate a field or form a carry pair
+
+Russinoff §3.1, Definition 3.1 and Lemma 3.4 describe these operations
+as independent decisions at each bit position. A four-bit circuit has
+one copy of the selected gate per position. With argument words `1010`
+and `1100`, it computes the following outputs.
+
+| Gate | Output | Use in a datapath |
+| --- | --- | --- |
+| AND | `1000` | Keep the first word's bits under the ones of a mask. |
+| OR | `1110` | Set any position indicated by the second word. |
+| XOR | `0110` | Detect differing positions or flip under a mask. |
+
+In `and_bits`, `or_bits`, and `xor_bits` the bit equation is the
+first result, and the field equation is the second. Together they let
+one reason about a whole bus or just its active slice. For an
+addition column, AND says whether two ones already generate a carry.
+XOR says whether exactly one one is present and an incoming carry
+will propagate. Chapter 8 packages those two signals in
+`FormalArithmetic.Add.carryBit`.
+
+## Complement every position in the declared width
+
 On a word of width $w$, complement flips every one of its $w$ bits.
 Its unsigned value is $2^w-1-x$, where $x$ is the input's unsigned
 value. On an unbounded integer the same operation is $-x-1$. Retaining
@@ -17,6 +40,17 @@ for a negative input.
 
 For example, complementing the four-bit word `0011` gives `1100`
 of unsigned value $12$, because $15-3=12$.
+
+Think of the all-ones word as a row of unit bits at every available
+weight. Subtracting the input from that row flips each bit without
+borrowing. `not_toNat` gives this form of Russinoff §3.2, Lemma 3.18,
+and `ofInt_not` connects it to the unbounded operation of Definition 3.2.
+The position of a width cut matters for an overhanging slice.
+Taking two bits starting at position 3 *after* complementing `0011`
+gives `01`, since the extractor pads the high bit with zero.
+Taking the slice first gives `00`, and complementing that two-bit word
+gives `11`. The in-range condition of `extractLsb'_not` keeps both
+orders on the same set of wires.
 -/
 
 namespace FormalArithmetic.Word
@@ -110,6 +144,27 @@ operand $-n-1$ are the bits of $a$ that were absent from AND with $n$.
 The word-level theorems make this reasoning precise at every finite
 width. They connect the integer operators to the book's bit rules
 without using recursion on a pair of signed operands.
+
+### Recover the sign from the leading bits
+
+The natural operands stored in Lean's `Int.negSucc` constructor let
+the algorithm perform the bit computation on a finite pair and
+recover the sign from how the infinite leading bits combine.
+`intAnd` handles a mixed pair by clearing masked bits of the
+nonnegative operand. For two negative operands the high result bits
+are ones, and De Morgan's law computes the finite part by OR of the
+underlying natural operands. `intOr` uses that same law across
+complemented inputs. `intXor` uses XOR of the underlying naturals
+and complements the result exactly when one of the original
+operands is negative.
+
+For example, the complementary naturals of $-6$ and $-3$ are $5$
+and $2$. Their OR is $7$, whose complement is $-8$, the integer AND
+of $-6$ and $-3$. The integer XOR is $7$ because both input signs
+are negative and the leading ones cancel. In a four-bit register
+these give `1000` and `0111`. The width-general proofs
+`ofInt_and`, `ofInt_or`, and `ofInt_xor` give the same correspondence
+at every width, matching the low-word law of Lemma 3.4(a).
 -/
 
 /-- **Source:** Russinoff, Chapter 3, Definition 3.1(a).

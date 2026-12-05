@@ -12,6 +12,24 @@ from one gate and lets the netlist evaluator compute that gate once.
 The circuit equivalence theorems apply to the expression evaluator.
 The shared evaluator gives the same outputs by `sharedNetlist_eval`.
 
+## Read wires by their indices
+
+Russinoff's §8.2 describes the prefix network as an acyclic graph.
+`sharedNetlist` gives that graph representation at the level of
+individual Boolean gates. For a half adder whose output requests
+are the sum, carry, and sum again, the input nodes occupy indices 0
+and 1. The XOR of those indices is node 2 and their AND is node 3.
+The requests become the output list `[2, 3, 2]`, with both sum
+outputs pointing at the same gate.
+
+`Adder.netlist` requests the low-to-high sum wires before the
+final carry. `Compressor.netlist` requests the sum bus and then
+the unshifted carry bus, both low-to-high. `Netlist.eval` reads
+the nodes in order, and `sharedNetlist_eval` proves the result
+equals the original expression evaluation for every input
+assignment. This gives a principled way to inspect fan-out. Count
+the references to a node in the listing from `Netlist.toText`.
+
 Build a four-column Kogge–Stone circuit and print its shared wires.
 A gate line refers to earlier wire numbers. The output line lists
 the four sum wires in increasing bit order and then the carry-out.

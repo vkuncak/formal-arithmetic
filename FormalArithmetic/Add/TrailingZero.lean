@@ -12,6 +12,28 @@ prefixes, so their least set bit occurs at the same position, if any.
 For example, with four-bit inputs 3 and 5 and carry zero, the sum is 8
 and the predicted word is `6 ^^^ 14 = 8`. For inputs 2 and 3 and carry
 zero, the sum is 5 and the predictor is 7. Both now end in a set bit.
+
+## A fast test for discarded bits
+
+In floating-point rounding, an OR of the discarded low bits forms
+the sticky bit. To compute that flag for an addition, it is enough
+to know whether the low slice is zero. The predictor gives that
+answer without waiting for the carry chain. Test the predicted
+slice as a whole, or find the lowest set bit to answer all of the
+low-prefix queries at once.
+
+The algebra behind Russinoff's Lemma 8.3 uses
+`sum_add_xor`. Write $p=x\mathbin{\oplus}y$ and
+let $q=2(x\mathbin{\lor}y)+c_{\mathrm{in}}$. Then $q$ is the
+exact sum plus $p$. The low $k$ bits of $p\mathbin{\oplus}q$
+vanish when the low slices of $p$ and $q$ match, or equivalently
+when the sum is zero modulo $2^k$. This gives
+`trailingZeroPredictor_correct` for each available slice. With
+carry-in one, Lemma 8.5 gives an even simpler circuit.
+`trailingZeroPredictor_carryOne` uses just complemented XOR.
+For instance, `1010₂` and `0101₂` are complementary, so that
+predictor is zero across all four columns. The exact sum with
+carry-in one is 16, and all four retained bits are indeed zero.
 -/
 
 namespace FormalArithmetic.Add

@@ -14,6 +14,27 @@ For example, `00000101₂` has a zero upper nibble. The high count bit
 contributes four, and the lower nibble contributes one, for a total of five.
 The count field is meaningful on nonzero words. The flag detects an all-zero
 word even though its full width cannot be represented in the count field.
+
+## Turn a mask into a shift amount
+
+The anticipation circuits return a bit mask. A normalization
+shifter needs the index of its first one from the high end.
+`leadingZeroTree` implements the counter in Definition 8.9 of
+Russinoff. Each internal node uses an AND for the new zero flag
+and a multiplexer for the count from its children. Both children
+can compute in parallel, so a word of width $2^d$ gives $d$ levels
+of combining cells. If the high half is zero, the count has its
+new high bit set and the lower child supplies the remaining bits.
+`leadingZeroTree_correct` proves this count equals the number of
+positions above the highest one when the mask is nonzero.
+
+For a five-bit mask `00101₂`, append three zeros at the low
+end to get the eight-bit string `00101000₂`. The highest one
+moves from index 2 to index 5. Two zeros still precede it, because
+the width and the index have increased by the same amount.
+This is the padding rule proved by `leadingZeroTree_rightPad`,
+and the zero flag lets the caller handle a vanishing input before
+using the returned count.
 -/
 
 namespace FormalArithmetic.Add

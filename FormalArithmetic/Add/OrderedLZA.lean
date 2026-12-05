@@ -18,6 +18,27 @@ yields one bound for both choices of carry-in.
 For two three-bit inputs of value six, the propagate word is zero and
 the kill word is one. The predictor is five. The low sums are four and
 five, both of which have their highest set bit at index two.
+
+## Subtract through the adder
+
+For a $w$-bit subtraction with known operand order, the adder
+receives the minuend and the width-limited complement of the
+subtrahend. The $w$-bit result is the low part of their sum plus
+carry-in one. Lemma 8.27 in Russinoff treats sums at or above the
+carry threshold $2^w$ even before the incoming bit is added.
+Working from that threshold lets the same mask bound the
+leading one for either incoming bit.
+
+Consider the four-bit adder inputs `0100₂` and `1110₂`, for
+example when subtracting 1 from 4. Their propagate word is
+`1010₂`, and the kill word is `0001₂`. The complemented
+propagate `0101₂` and the shifted kill `0010₂` first differ at
+index 2, giving the mask `0111₂`. The low result is `0010₂`
+with carry-in zero or `0011₂` with carry-in one. Their leading
+one is at index 1, the allowed one-place correction. The contract
+`orderedSumPredictor_correct` gives this direction of error.
+When the two inputs sum to the threshold exactly, it reports the
+special mask of one. The two low results there are zero and one.
 -/
 
 namespace FormalArithmetic.Add

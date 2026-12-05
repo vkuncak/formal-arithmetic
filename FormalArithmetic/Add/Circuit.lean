@@ -14,6 +14,27 @@ identical wires can be displayed once with several outgoing edges.
 An adder circuit describes one sum wire per column and one outgoing
 carry. A carry-save circuit describes two full-width buses. In the
 carry-save interpretation the second bus has twice its usual weight.
+
+## From a wiring choice to arithmetic
+
+The Boolean expressions in `Gate` expose which wires feed each
+gate. A circuit equality proof then closes in two steps. First
+evaluate the gates for any assignment of inputs and show that the
+outputs equal the earlier arithmetic implementation. Then apply
+that implementation's weighted-sum theorem. For instance,
+`ripple_eval` connects the explicit chain in Figure 8.5 to
+`addCarry`, and `addCarry_correct` proves the exact total.
+`carrySave_eval` does the same for the two buses in Figure 8.4.
+The single-cell forms are covered by `halfAdder_eval` and
+`fullAdder_eval` for Figures 8.1 and 8.3.
+
+The four prefix circuits follow Figures 8.9 through 8.12 and use
+the same evaluation interface as the ripple chain. Their individual
+links are `ladnerFischer_eval`, `koggeStone_eval`,
+`brentKung_eval`, and `hanCarlson_eval`. The separate
+`lookahead_eval` theorem covers the expanded carry expressions.
+Together the proofs let you change the chosen wiring while retaining
+the same arithmetic interpretation of the sum and carry wires.
 -/
 
 namespace FormalArithmetic.Add.Circuit

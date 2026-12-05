@@ -13,6 +13,30 @@ negative integer digits. A selector can use an approximate remainder.
 For example, three radix-4 root steps with digits $-1,0,0$ on $9/16$
 give $Q=3/4$ and zero remainder. The digit interval theorem explains
 how to justify a selector independently of the number of steps.
+
+## Reading one cycle
+
+The state holds the values a digit-recurrence circuit carries from one
+cycle to the next. With radix $r=2^b$, the next digit place is $u'=u/r$.
+The circuit adds the selected signed digit $k$ at that place, giving
+$Q'=Q+ku'$. Radix 4 advances by two binary places per cycle and radix 8
+by three. A negative digit corrects an earlier partial result downwards.
+
+For division, `divInit` starts with $Q=0$, $u=r$, and $R=x/r$. Each
+cycle shifts $R$ by multiplying by $r$, selects a multiple $kd$ of the
+divisor, and subtracts it. The identity
+$d(Q+ku')+u'(rR-kd)=dQ+uR$ explains why the new state still represents
+the same dividend. For square root, `rootInit` starts with a trial
+value of one. Changing the partial root by $ku'$ changes its square by
+$u'k(2Q+ku')$, so the correction to the shifted residual depends on $Q$
+as well as $k$.
+
+Russinoff §§10.1 and 10.4, Lemmas 10.1 and 10.9, give these two updates.
+Read `divStep` and `rootStep` for the datapaths, then
+`divRun_represents` and `rootRun_represents` for their exact decoding
+invariants. Each decoding theorem accepts an arbitrary digit stream.
+Accuracy requires an additional contract on the choices
+(`DivAdmissible` or `RootAdmissible`), which the table proofs supply.
 -/
 
 namespace FormalArithmetic.SRT

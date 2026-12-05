@@ -7,6 +7,30 @@ The low digit is the default. Each successive threshold raises the candidate by 
 Selection checks the thresholds from high to low, so an estimate equal to a threshold
 selects its upper digit. For a grid estimate the integer gap at a failed comparison
 accounts for the one-unit uncertainty allowed in the scaled exact remainder.
+
+## Why a short estimate can choose the digit
+
+For a positive divisor $d$, a digit $k$ is safe when the shifted residual
+lies in $[(k-\rho)d,(k+\rho)d]$. Neighboring intervals overlap. For
+radix 4 with $d=1$ and $\rho=2/3$, the safe regions for digits zero and
+one overlap from $1/3$ to $2/3$. At shifted residual $1/2$ either
+digit works. The next residual is $1/2$ if the circuit selects zero
+and $-1/2$ if it selects one. Both remain inside the required interval
+$[-2/3,2/3]$.
+
+A table places each threshold in such an overlap and allows for the
+estimate's error. Write $W$ for the exact shifted residual in estimate
+units, $A$ for the integer estimate, and $m$ for a stored threshold. If
+$A$ reaches $m$, then $W\ge m-1$. If $A$ fails to reach $m$, then
+$A\le m-1$ and $W\le m$. This explains the extra unit on the lower edge
+in `DivBoundary`. For example, $m=4$ accepts $A=4$ even if $W=3$.
+That value must still be safe for the higher digit.
+
+The priority comparator `selectIndex` returns the highest accepted
+index. `estimate_comparisons` justifies its two branches and
+`div_select_admissible` converts those local checks into the selected
+digit's residual bound. These are the executable selector and the
+corresponding guarantees for Russinoff §10.1, Lemma 10.6.
 -/
 
 namespace FormalArithmetic.SRT

@@ -13,6 +13,34 @@ round that residual and add its product with a current reciprocal
 estimate. With exact arithmetic, using the same estimate twice would
 square the residual. The bounds below account for rounding the residual
 and the final update separately.
+
+## Two different residuals
+
+The quotient residual asks how far $bq$ is from the original
+dividend. In exact arithmetic, an update $q'=q+(a-bq)y$ changes the
+quotient error according to
+$$a/b-q'=(a/b-q)(1-by).$$
+A better reciprocal therefore shrinks the quotient error, provided
+the rounding of the two fused operations stays small. For instance,
+if the reciprocal product error is at most $1/16$, the exact-arithmetic
+update keeps at most $1/16$ of the old error. The actual bound also
+charges for one rounding of the residual and one rounding of the sum.
+
+The reciprocal residual instead asks how far $by$ is from 1.
+An update from $y_1$ using $y_2$ changes $1-by_1$ to
+$(1-by_1)(1-by_2)$ in exact arithmetic. Setting $y_2=y_1$ gives the
+squaring rule used by the first refinement. The double-precision
+schedule also uses mixed estimates, so the proof keeps both error
+bounds available separately.
+
+Use `initialQuotient_error` for the rounded product in §11.2,
+Lemma 11.2. `quotientRefinement_error` and
+`quotientRefinement_absolute` give the next quotient update in
+Lemma 11.4. The reciprocal counterpart in §11.3, Lemma 11.5 is
+`reciprocalRefinement_bounds`. `reciprocalRound_awayNearTwo`
+and `normalized_denominator_cases` implement the split used for
+Lemma 11.6. `truncatedReciprocal_error` is the interface to the
+truncated lookup for Lemma 11.8.
 -/
 
 namespace FormalArithmetic.Div

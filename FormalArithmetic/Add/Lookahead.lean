@@ -97,6 +97,18 @@ It contains the half-open interval $[\ell,\ell+n)$. This convention makes
 the split at $\ell+m$ describe two adjacent blocks of lengths $m$ and
 $n$ with no overlap. The two blocks can be joined to recover the pair
 for length $m+n$, as expressed by `carryBlock_append`.
+
+The pair $G,P$ is a description of a function on one input bit.
+For a single column, inputs `00` clear the carry, `01` and `10`
+pass it through, and `11` set it. In a two-column block with `11`
+below `01`, the low column sets the carry and the high column
+passes it through. A nonpropagating column can change this behavior.
+With `00` above the generating column the carry is cleared. With
+`00` below it the carry is set. Thus the order of adjacent blocks
+matters.
+`carryApply_compose` makes that order explicit, and
+`carryCompose_assoc` (Lemma 8.12) lets a circuit regroup the same
+ordered blocks into a tree.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definitions 8.1–8.3 and Lemma 8.13.
@@ -141,6 +153,16 @@ For three columns numbered from the low end, the carry out is
 $g_2 \lor p_2g_1 \lor p_2p_1g_0 \lor p_2p_1p_0c_{\mathrm{in}}$.
 Each product can be evaluated using the operand bits and carry-in
 directly. No term reads the computed carry-out of a lower prefix.
+
+Russinoff develops this expansion from Eq. (8.1) in §8.1.
+`carryLookahead` computes its block pair and `carryLookahead_eq`
+relates it to the ordered block specification. For a wide adder,
+forming a separate expansion for every prefix repeats many
+conjunctions. The networks in §8.2 arrange shared intermediate
+pairs so they can supply several outputs. Both approaches use
+`addFromPrefixes` to apply the original carry-in and compute the
+sum, and `addLookahead_correct` gives the same weighted contract
+as `addCarry_correct` without requiring a power-of-two width.
 -/
 
 private def lookPropagate (bits : Nat → CarryPair) : Nat → Nat → Bool

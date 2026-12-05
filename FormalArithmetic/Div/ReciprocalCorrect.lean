@@ -19,6 +19,22 @@ For example, the table begins a little below 1 at denominator 1.
 That exact polynomial is within half a step of 1 and the rounded seed
 is 1. At all other denominators the same argument uses the coefficient
 certificate for the selected interval.
+
+## Allow for the rounding at the end of the lookup
+
+A binade is the interval of values between one power of two and the
+next. Once the exact polynomial is known to lie between $1/2$ and 1,
+a 24-bit nearest-even round has a known absolute error budget. Its
+effect on $1-by$ is at most $b$ times that budget. The certificate
+reserves this much on both sides of the admissible relative error.
+A row therefore has to satisfy the bound with enough margin for its
+output to round either way.
+
+`nearestGrid_error_nonneg` establishes the half-step bound on an
+ordinary nonnegative grid. `rcp24_correct` applies the scaled
+certificate and this rounding argument for Russinoff Lemma 11.1. It
+provides both the range $1/2<y_0\leq1$ and the relative error
+bound $|1-by_0|<2^{-23}$ for an exact 24-bit denominator in $[1,2)$.
 -/
 
 /-- **Source:** Russinoff, Chapter 6, §6.3, nearest-even error on a positive grid.

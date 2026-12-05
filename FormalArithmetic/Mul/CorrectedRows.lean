@@ -13,6 +13,30 @@ The first row has a different correction field. Its three bits account
 for an extra $2^{w+1}$ that balances the sum of the correction fields
 in the remaining rows. With a nonnegative final digit, the sum of the
 rows exceeds the product by exactly one period of the output width.
+
+## Why the correction bits are placed there
+
+In the unsigned layouts of Figures 9.4 and 9.5, take $r$ to be the
+radix and $B$ to be the first place above the narrow payload.
+For digit $d_i$, let $\sigma_i$ be 1 when the digit is negative.
+If the selected magnitude is $X|d_i|$, its complemented payload for
+a negative digit is $B-1-X|d_i|$. A complete two's-complement negation
+would add one at the same weight $r^i$. The layout places that bit
+in the next row and adds a high field containing $B(1-\sigma_i)$.
+Together with the payload, this field gives $Xd_i+B-\sigma_i$
+before shifting, so the completion bit exactly cancels the residual
+$-\sigma_i$.
+
+The rest of the high field makes the bias independent of the digit.
+For $m$ rows the first row has fixed bias $Br$ and later rows have
+bias $B(r-1)r^i$. They sum to $Br^m$, which is one period of the
+array width. The top digit condition ensures that there is no pending
+completion bit above the last row. This is the invariant behind
+`correctedUnsignedRows_correct` (Lemma 9.5) and
+`correctedRadix8Rows_correct` (Lemma 9.16). The two radix-4
+instantiations `correctedCarrySaveRows_correct` and
+`correctedStaticRows_correct` use the same invariant with the
+recoders of §9.3 and §9.4.
 -/
 
 namespace FormalArithmetic.Mul

@@ -51,6 +51,30 @@ open FormalArithmetic.Div
 #eval divsp (3/2) (5/4) .nearestEven
 #eval divdp (3/2) (5/4) .nearestEven
 ```
+
+## Follow the wires through one example
+
+Take the single-precision calculation for $a=3/2$ and $b=5/4$ again.
+The table produces $y_0=13421773/16777216$. Multiplying by $a$ and
+rounding gives $q_0=5033165/4194304$, slightly above $6/5$. The
+first residual is $-1/16777216$. It has a sign because the preliminary
+quotient is too high, and its scale is many orders smaller than $a$.
+Computing $a-bq_0$ with one fused operation preserves this difference.
+
+In this example, the intermediate rounded updates leave the reciprocal
+and preliminary quotient at their original values. The final residual
+still tells the last FMA which side of the quotient candidate to use.
+Nearest-even returns that candidate. Toward zero returns the adjacent
+value below it. This is why the final operation takes the caller's
+rounding mode even when the previous operation already produced a number
+at the target precision.
+
+The schedules are Russinoff §11.4, Definitions 11.2 and 11.3. The
+executable entry points are `divsp` and `divdp`. For the reciprocal
+side of the data flow see `refineReciprocal24` and
+`refineReciprocal53`. The residual and its update both use
+`fusedMulAdd`. The end-to-end statements are `divsp_correct` and
+`divdp_correct`.
 -/
 
 namespace FormalArithmetic.Div

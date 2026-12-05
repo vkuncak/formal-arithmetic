@@ -8,6 +8,27 @@ For normalized operands, an approximation within one quotient place yields an
 exactly representable subtraction residual. One final fused multiply-add using a
 reciprocal accurate to within half the normalized operand grid then produces the
 same value as rounding the mathematical quotient.
+
+## The two fused operations and their contract
+
+First compute `fusedMulAdd` in nearest-even mode with operands
+$-b,q,a$. Its output is the exact subtraction residual because the
+preliminary quotient lies within one last-place step and all three
+values have the required precision. Then compute the fused sum of
+that residual times $y$ with the old $q$. This second rounding is
+the only one that uses the caller's requested mode.
+
+The two prerequisites play different roles. The distance from $q$
+to the quotient controls the residual and its representability.
+The bound on $|1-by|$ controls how much the second operation can
+move the value across a rounding threshold. When $a=b$, the
+residual is zero and the value is 1.
+
+The theorem `finalCorrection` is Russinoff §11.2, Lemma 11.3
+applied to the actual fused operations. The supporting checks are
+`correction_residual_exact` and `finalCorrection_same_binade`.
+`divsp_correct` and `divdp_correct` establish the prerequisites
+from their respective schedules.
 -/
 
 namespace FormalArithmetic.Div

@@ -8,6 +8,24 @@ root and its place. After the second digit the root can drift from the anchor by
 at most $(4/7)(1/64-u)$ where $u$ is the current place. Retaining the term in $u$
 also covers the exceptional lower edge in row one. The four corners of this strip
 suffice for each threshold calculation.
+
+## Check the range described by a saved row
+
+A saved row describes the anchor $Q_2$ and the partial roots that a
+tail of signed digits can reach from it. At the next cycle the place
+is $1/512$, so the biggest permitted change from the anchor is
+$4/512=1/128$. The drift formula above gives exactly that amount
+at $u=1/512$. The range also respects the endpoints $1/2$ and $1$.
+The shrinking place and bounded drift constrain the admissible table
+inputs together.
+
+The first row is checked at the initialized $Q=1$ and $u=1$ with an
+exact comparison. The second uses the possible values after one digit
+at $u=1/8$. The first use of the stable table is checked at its anchor
+with $u=1/64$. See `root8_initial_bound`, `root8_second_bound`, and
+`root8_third_bound` for these stages of Lemma 10.16. For later cycles,
+`root8_stable_bound` checks the range around each saved row and accepts
+estimates within one integer unit on the scale-128 grid.
 -/
 
 namespace FormalArithmetic.SRT

@@ -14,6 +14,30 @@ grid index is even.
 These tests need only the input magnitude. In the top binade below the
 smallest normal, using the denormal grid gives the denormal result's test.
 Using the finer unrestricted-precision grid gives the after-rounding test.
+
+## Comparing with the previous point or midpoint
+
+Write $B$ for the smallest normal magnitude and $u$ for the grid
+step. The previous point is $B-u$. Outward rounding reaches $B$
+just above that point. Nearest rounding reaches it at or above
+$B-u/2$ when the normal boundary has an even index. Inward and odd
+rounding of inputs below an even boundary leave the result below it.
+
+For $p=4$ and $B=1/4$, nearest rounding has two thresholds.
+
+| Quantity whose tininess is tested | Step near $B$ | First magnitude rounded to $B$ |
+| --- | --- | --- |
+| Denormal-rounded result | $1/32$ | $15/64$ |
+| Unrestricted precision-four result | $1/64$ | $31/128$ |
+
+At $15/64$, the denormal result reaches the boundary and the
+after-rounding flag is still tiny. At $31/128$, the after-rounding
+test becomes false. These cut points come from §6.7, Lemma 6.108.
+`tinyBelowGridBoundary_correct` verifies the comparator against
+`roundGrid` under its even-boundary hypothesis.
+`afterTinyFromMagnitude_correct` covers all inputs below the
+smallest normal, including values too far below it to reach it
+with a single rounding increment.
 -/
 
 namespace FormalArithmetic.Float

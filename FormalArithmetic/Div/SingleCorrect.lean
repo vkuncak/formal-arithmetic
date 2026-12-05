@@ -11,6 +11,23 @@ corrections. For most denominators, rounding the reciprocal still leaves error
 strictly below $2^{-24}$. The seven significands immediately below two are checked
 individually. A faithful preliminary quotient then meets Markstein's exact-residual
 criterion, giving the requested final rounding on all normalized inputs.
+
+## Read the 24-bit schedule from its two paths
+
+The reciprocal path starts with `rcp24` and uses
+`refineReciprocal24` to correct the table result once. The quotient
+path starts by multiplying $a$ by the table result. It then uses
+the refined reciprocal once to obtain a faithful quotient and again
+to round the final correction. On normalized, exact 24-bit inputs,
+the first path supplies the error bound on $y$ and the second
+supplies the distance bound on $q$ expected by `finalCorrection`.
+
+The seven exceptional denominators are $2-k2^{-23}$ for $k$ from
+1 through 7. `refineReciprocal24_nearTwo` covers them individually.
+Together with the analytic error bound for the other inputs, this
+makes the proof cover the entire denominator range. The interface for
+Russinoff §11.4 is `divsp` (Definition 11.2), checked by
+`divsp_correct` (Theorem 11.1).
 -/
 
 namespace FormalArithmetic.Div

@@ -9,6 +9,28 @@ true quotient index is $Q+E/B$ for an integer $E$ with $|E|<B$. Replacing $1/b$
 by a reciprocal with relative error less than $2^{-p}$ replaces $E$ by $Ef$,
 where $|f-1|<2^{-p}$. Integer separation from the next endpoint, and from the
 half point, certifies that the exact and corrected values round identically.
+
+## A rounding threshold is easier to protect than a value
+
+For a quotient written in units of its last place, an integer cut
+separates adjacent directed-rounding choices and a half-integer cut
+separates nearest-rounding choices. The corrected quotient may be
+slightly different from the ideal quotient. A shared set of threshold
+comparisons is enough to choose the same rounded value.
+
+For the four-bit example with $a=3/2$, $b=5/4$, and $q=9/8$, the
+quotient index is $9+6/10$ and the nearest cut is $9+1/2$. Taking
+$y=13/16$ perturbs the fractional offset by a factor of $by=65/64$,
+so it becomes $39/64$. Both offsets remain above the half-way cut
+and below the next integer. Either value rounds to $10/8$ under
+nearest-even, and either value rounds to $9/8$ toward zero. The
+proof uses integer separation to certify this kind of comparison
+for any eligible denominator and faithful preliminary quotient.
+
+`correction_preserves_cuts` is the local transfer argument.
+`correction_on_grid` applies it to the rounding rules, and
+`finalCorrection_same_binade` accounts for the binade boundaries
+when applying Russinoff §11.2, Lemma 11.3.
 -/
 
 namespace FormalArithmetic.Div

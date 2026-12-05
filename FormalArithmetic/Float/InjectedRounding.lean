@@ -14,6 +14,21 @@ choosing one of two constants before the addition. The discarded bits
 of the injected word also determine exactness. Since the constant is
 smaller than the grid step, this residue equals the injected constant
 precisely when the original word was on the grid.
+
+## Letting the adder produce the increment
+
+If the shift divisor is $D=2h$ and the discarded part is $t$,
+adding a bias $C$ to the low slice produces a carry precisely
+when $t+C\ge D$. Thus $C=h$ detects the half-step for nearest-away,
+and $C=D-1$ detects any nonzero tail for outward rounding. With
+an even retained index, moving the threshold from $h$ to $h+1$
+keeps the current index at a nearest-even tie.
+
+`roundFixedInjected` models this version with access to the
+original retained parity. `roundFixedInjected_eq_roundFixed`
+checks it against the guard-and-sticky algorithm from Lemma 6.95.
+The equality also covers the residue test for the inexact flag
+from Corollary 6.96.
 -/
 
 namespace FormalArithmetic.Float
@@ -142,6 +157,17 @@ When an adder already produces a sum with a fixed nearest bias, that original
 bit need not be available. The injected remainder is zero precisely at a
 midpoint. At that midpoint, clearing the low bit of the injected quotient
 selects the even endpoint.
+
+For a four-unit grid under nearest-even, 10 and 14 are
+midpoints and the fixed bias is 2. The injected sums 12 and 16
+leave zero residue and give shifted quotients 3 and 4.
+`roundFromInjected` clears the low bit at each midpoint and
+returns 2 and 4. An input on the grid, such as 12, leaves
+residue 2 after injection and reports an exact result.
+
+`bookInjectionBias` and `roundFromInjected_correct` specify
+this fixed-bias path of Corollary 6.96 and Lemma 6.110.
+The later tininess detector can share this injected word.
 -/
 
 /-- **Source:** Russinoff, Chapter 6, §6.5, Corollary 6.96 and §6.7, Lemma 6.110.

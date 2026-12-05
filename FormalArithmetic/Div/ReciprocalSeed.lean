@@ -17,6 +17,27 @@ $C_1=-v/2^{17}$, and $C_2=w/2^{12}$.
 For $b=1$, the table starts with $u=\mathtt{7FFFFFD}_{16}=2^{27}-3$.
 The offset vanishes, and rounding the polynomial once to 24 significant
 bits gives a seed of 1.
+
+## From denominator bits to a table address
+
+Start with a significand in $[1,2)$, so its leading bit is known to be 1.
+The next seven bits select a table row and the rest locate the argument
+inside that row's interval. This lets the approximation use a quadratic
+fitted to a short interval. A single polynomial over $[1,2)$ would have
+to approximate a much larger change in slope.
+
+For example, $b=5/4+2^{-23}$ selects row 32. Its interval begins at $5/4$,
+so only one denominator grid step, $2^{-23}$, enters the polynomial as
+the offset. The negative linear coefficient accounts for the reciprocal
+decreasing with $b$. The quadratic term captures the change in slope.
+At the next interval boundary, the index advances and the offset starts
+at zero again.
+
+For Russinoff §11.1, Definition 11.1 and Figures 11.1–11.3, follow
+`reciprocalIndex` to the row, `reciprocalCoefficients` to its three stored
+numbers, and `reciprocalPolynomial` to the arithmetic. The resulting
+`reciprocalSeedExact` still has the full rational value. The nearest-even
+rounding step is `rcp24` and its error bound is `rcp24_correct`.
 -/
 
 namespace FormalArithmetic.Div

@@ -14,6 +14,22 @@ For $x=2$, the exponent shift is one. The normalized input is $1/2$,
 and the four-place odd root $11/16$ represents $11/8$ in the original
 units. For $x=1/8$ the shift is negative; the normalized input is also
 $1/2$, and the same four-place numerator represents $11/32$.
+
+## Why normalization uses pairs of exponent bits
+
+Scaling a radicand by a power of four scales its root by a
+power of two, a change of bit weights. Write the input exponent
+as either $2j$ or $2j+1$, where $j$ is the floor of half the
+exponent. Subtracting twice the shift $j+1$ produces exponent
+$-2$ or $-1$. The same root circuit handles both parities on
+$[1/4,1)$. At the lower endpoint its exact result is $1/2$.
+
+`rootShift` computes the shift and `rootNormalized_bounds`
+certifies the interval of Lemma 7.13. `rootApprox` follows
+Definition 7.3 and passes the normalized numerator and denominator
+to `oddRoot`. Its argument `n` counts the bits before the odd
+marker. The final approximation carries `n+1` bits with low-bit
+weight $2^{e-n-1}$ in original units for shift $e$.
 -/
 
 namespace FormalArithmetic.Float

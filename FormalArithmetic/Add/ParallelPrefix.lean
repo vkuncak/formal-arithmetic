@@ -27,6 +27,18 @@ All four constructions prove the same interval contract. The diagrams
 show the work required to establish those intervals. A join computes
 the same two Boolean formulas at any stage, so different schedules can
 share subexpressions and have different wiring without changing the sum.
+
+## What the wiring costs
+
+Russinoff's Figure 8.7 compares depth, area, and fan-out of the
+prefix graphs. Count filled nodes on the longest dependency path to
+measure depth, count all joins as a proxy for area, and count how
+many consumers read a shared pair to measure its fan-out. These
+counts concern the carry network. A gate-level implementation also
+computes the input pairs and uses the final carry wires to form the
+sum. A join can at most double the maximum span available from the
+previous level, so the prefix covering $2^d$ columns needs at least
+$d$ levels. The examples below show the design choices at that scale.
 -/
 
 namespace FormalArithmetic.Add
@@ -55,6 +67,15 @@ At width four, columns 2 and 3 both use the pair at column 1 from
 the previous stage.
 
 ![Four-bit Ladner–Fischer diagram. Stage one joins adjacent pairs. In stage two the prefix ending at column 1 feeds both upper columns.](reader-figure:ladner-fischer-4)
+
+In an eight-column version, the pair for columns 0 through 3
+feeds each of the four joins in the upper half at the last level.
+The shared boundary keeps the network at minimum depth, but the
+signal has many destinations. That fan-out becomes important on
+larger words. Follow Definition 8.5 and Figure 8.9 through
+`FormalArithmetic.Add.ladnerFischer`. Its interval in `ladnerFischer_eq` starts at
+the nearest aligned block boundary. At the final level the boundary
+is column 0, giving `addLadnerFischer_correct`.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.5 and Figure 8.9.
@@ -145,6 +166,16 @@ At width four, the first stage joins at columns 1, 2, and 3. In the
 second stage columns 2 and 3 reach back by two columns.
 
 ![Four-bit Kogge–Stone diagram. Arrows join adjacent columns in the first stage and columns two apart in the second stage.](reader-figure:kogge-stone-4)
+
+At four columns, notice the first-level join in column 2. It forms
+the window covering columns 1 and 2. The next level joins this
+window with column 0, while the join in column 3 reads the pair for
+columns 0 and 1. This staggered reuse spreads the reads across the
+previous level. It also creates more prefix nodes and wiring.
+`FormalArithmetic.Add.koggeStone` follows Definition 8.6 and Figure 8.10.
+`koggeStone_eq` proves that the sliding window stretches back
+by the stage's span, stopping at column 0. This yields
+`addKoggeStone_correct` at full depth.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.6 and Figure 8.10.
@@ -225,6 +256,16 @@ An aligned block of size $2^d$ ends at column $i$ exactly when $2^d$
 divides $i+1$. We use this divisibility test directly. For columns in
 the network, the largest aligned block can be capped at the maximum
 stage depth because $i+1$ cannot exceed the word width.
+
+At eight columns the aligned block ending at column 5 contains
+columns 4 and 5, since $6$ is divisible by 2 and its largest
+power-of-two divisor is 2. This block joins the prefix at column 3
+to finish column 5. The distribution phase may add dependencies
+after reduction, but reusing aligned blocks this way saves joins
+in the graph. In Definition 8.7 and Figure 8.11, `alignedSpan`
+gives the block width, `brentKungReduce` builds the blocks, and
+`FormalArithmetic.Add.brentKung` distributes the completed prefixes.
+`addBrentKung_correct` connects that schedule to the sum.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.7.
@@ -378,6 +419,16 @@ at columns 2, 4, and 6. At width four this choice of $k$ would give
 the same joins as Brent–Kung. Width eight shows the difference.
 
 ![Eight-bit Han–Carlson diagram with one reduction level. Odd columns receive the reduction and sliding-window joins. The final row distributes to columns 2, 4, and 6.](reader-figure:han-carlson-8)
+
+At eight columns with $k=1$, the sliding-window part has four
+active endpoints, the odds 1, 3, 5, and 7. Once the prefix at 5
+is available, column 6 only needs to extend it by its own pair.
+The extra distribution work buys fewer active columns in the
+dense middle of the network. Definition 8.8 and Figure 8.12 specify
+the parameterized schedule. `hanCarlsonReduce` covers the
+reduction and window phases, and `FormalArithmetic.Add.hanCarlson` fills in the
+intervening columns. `addHanCarlson_correct` proves the whole
+sum under the stage bound $k\le d$.
 -/
 
 /-- **Source:** Russinoff, Chapter 8, Definition 8.8 and Figure 8.12.

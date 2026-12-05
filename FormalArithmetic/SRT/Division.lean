@@ -11,6 +11,22 @@ same six-bit divisor bin on every iteration of the radix-8 driver.
 For example, after six radix-8 digits with dividend $7/8$ and divisor $3/4$,
 the output place is $8^{-5}$ and the exact quotient $7/6$ lies within four
 sevenths of that place of the partial quotient.
+
+## Follow the first radix-8 digit
+
+For that dividend and divisor, the bin is
+$\lfloor 128(3/4-1/2)\rfloor=32$. The initial state has $Q_0=0$,
+$u_0=8$, and $R_0=7/64$. The first scaled estimate is
+$64\cdot 8R_0=56$. Row 32 selects digit one, so $Q_1=1$ and
+$R_1=7/8-3/4=1/8$. These values still decode to $7/8$ because the new
+place is one. The next cycle reuses the same row with a new estimate.
+
+To run this datapath, see `div8` and `div8Bin` (§10.3, Eq. (10.12)).
+To run the single-row radix-4 loop after scaling the operands, see
+`div4` (§10.2, Lemma 10.7). The exact decoding equation translates
+a residual bound into a quotient bound, since $x/d-Q=uR/d$.
+`div8_error` and `div4_error` give the resulting brackets after
+any requested number of cycles (Eq. (10.7)).
 -/
 
 namespace FormalArithmetic.SRT

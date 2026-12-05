@@ -9,6 +9,24 @@ strict comparison and equality with every even fine grid point. A
 coarse grid spaced at four or more power-of-two multiples of the fine
 step has both its grid points and its midpoints at even fine indices.
 Those comparisons determine the final rounded value.
+
+## Why midpoint information survives
+
+Take fine steps of $1/8$ and coarse steps of $1/2$. Near the coarse
+midpoint $5/4$ the fine grid has indices 9, 10 and 11. The point
+$39/32$ lies between 9 and 10 fine steps, so odd rounding chooses
+$9/8$. The point $41/32$ lies between 10 and 11 and chooses $11/8$.
+An input exactly at $5/4$ stays there. The three cases preserve
+the comparisons to index 10, which is even. A later nearest-even
+rounder still distinguishes a true tie from either side of it.
+
+`roundGrid_odd_preserves_even` gives this property for any positive
+fine spacing. `roundGrid_odd_intermediate` uses it at coarse
+endpoints and midpoints, following Lemma 6.92. When the coarse
+spacing is $4m$ fine steps for a positive integer $m$, coarse
+endpoints have indices divisible by $4m$ and the midpoint offset
+is $2m$. Both indices are even. The argument uses exact order and
+equality, including for rationals with infinite binary expansions.
 -/
 
 namespace FormalArithmetic.Float

@@ -20,6 +20,42 @@ For example, with $u=1/2$, the value $5/4$ is a midpoint. Its lower grid
 index is $2$, so nearest-even gives $1$ while nearest-away gives $3/2$.
 For input $-5/4$, upward rounding gives $-1$ and downward rounding gives
 $-3/2$. In either case the inexact flag is set.
+
+## What the rounder has to remember
+
+A datapath can send just three bits from the magnitude to its rounding
+decision, namely the low bit of the retained index, the guard bit, and
+the sticky bit. The sign is a separate input. Every rational tail in
+the same row of this table has the same effect on the supported modes.
+
+| Guard | Sticky | Fraction of a grid step discarded | Inexact |
+| --- | --- | --- | --- |
+| 0 | 0 | Zero | No |
+| 0 | 1 | Above zero and below one half | Yes |
+| 1 | 0 | Exactly one half | Yes |
+| 1 | 1 | Above one half | Yes |
+
+The increment acts on the **magnitude**. Toward positive infinity,
+increment only a positive inexact input. Toward negative infinity,
+increment only a negative inexact input. Odd rounding uses the inexact
+column to set the retained low bit and can move an input toward either
+adjacent endpoint. An even grid index has last retained bit zero
+even when the step is a fraction.
+
+Read §§6.1–6.5, Definitions 6.2–6.7, for the individual modes.
+`roundGrid` supplies the exact rational reference and `roundIncrement`
+is the Boolean decision. `roundIncrement_exact` proves that the bit
+rule implements the rational comparisons.
+`roundGrid_inexact_eq_valueChange` relates the discarded bits to
+the returned value.
+
+```lean
+import FormalArithmetic.Float.Rounding
+open FormalArithmetic.Float
+
+#eval roundGrid .nearestEven (1 / 2) (5 / 4)
+#eval roundGrid .towardNegative (1 / 2) (-5 / 4)
+```
 -/
 
 namespace FormalArithmetic.Float
