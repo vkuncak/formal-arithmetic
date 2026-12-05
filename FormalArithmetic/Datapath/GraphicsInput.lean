@@ -183,6 +183,49 @@ theorem graphicsScaleControl_unsaturated (enabled : Bool) (requested : Int)
     simp only [ite_true, ite_eq_right (show ¬511 < requested by omega)]
     cases chooseLift a b c requested <;> simp <;> omega
 
+/-- **Source:** Russinoff, §22.3, the normalization guard in `scale128`.
+**Statement:** A normal addend disables the common 128-position lift.
+**Proof:** A normal encoding has a nonzero exponent, while the lift requires zero.
+**Formalization:** This applies to either state of the scale enable. -/
+theorem graphicsScaleControl_normal_addend (enabled : Bool) (requested : Int)
+    (a b c : Fields singleFormat) (normal : classify c = .normal) :
+    (graphicsScaleControl enabled requested a b c).lift = false := by
+  have nonzero : c.exponent ≠ 0#singleFormat.exponentWidth := by
+    intro hz
+    have he : c.exponent = 0 := hz
+    simp only [classify, he, ite_true, show singleFormat.explicit = false by rfl,
+      Bool.false_and, Bool.false_eq_true, ite_false] at normal
+    split at normal <;> contradiction
+  have noLift : chooseLift a b c requested = false := by
+    simp [chooseLift, nonzero]
+  cases enabled
+  · rfl
+  · simp only [graphicsScaleControl, ite_true, noLift]
+
+/-- **Source:** Russinoff, §22.3, Lemma 22.4(a) and the companion `scale128`.
+**Statement:** A saturated positive request retains an effective scale of at least 511.
+**Proof:** The transmitted shift saturates to 511 whether or not the operand lift is selected.
+**Formalization:** The effective scale includes the common lift. -/
+theorem graphicsScaleControl_above (requested : Int) (a b c : Fields singleFormat)
+    (above : 511 < requested) :
+    511 ≤ (graphicsScaleControl true requested a b c).effective := by
+  unfold graphicsScaleControl GraphicsScale.effective
+  simp only [ite_true, above]
+  split <;> omega
+
+/-- **Source:** Russinoff, §22.3, Lemma 22.4(b) and the companion `scale128`.
+**Statement:** A saturated negative request gives effective scale −512.
+**Proof:** A negative shift cannot satisfy the lift threshold of 16.
+**Formalization:** Both the transmitted and effective shift therefore agree. -/
+theorem graphicsScaleControl_below (requested : Int) (a b c : Fields singleFormat)
+    (below : requested < -512) :
+    (graphicsScaleControl true requested a b c).effective = -512 := by
+  have disabled : chooseLift a b c requested = false := by
+    simp [chooseLift, show ¬16 ≤ requested by omega]
+  unfold graphicsScaleControl GraphicsScale.effective
+  simp only [ite_true, show ¬511 < requested by omega, ite_false, disabled, Bool.false_eq_true]
+  omega
+
 /-- **Source:** Russinoff, §§22.1–22.3, the finite path of `fma32`.
 **Definition:** Decode the encoded operands, apply the scale controls, and run the graphics FMA.
 **Rationale:** The bit-level scale mux and exact fused sum use the same lift choice.
@@ -249,9 +292,10 @@ def graphicsExampleTiny := unpackFields (f := singleFormat) (1 : BitVec 32)
 #eval graphicsFMAWords ⟨3, by decide⟩ true 0x20000000 0x20000000 1 128
 ```
 
-The encoded-input theorem covers enabled requests from −512 to 511
-and all disabled requests. The ten-bit shift bound also covers both
-saturation branches.
+The encoded-input theorem here uses equality of the exact scaled
+values for enabled requests from −512 to 511 and all disabled
+requests. The saturation proof in the companion module uses equality
+of the rounded encodings when those exact values differ.
 -/
 
 end FormalArithmetic.Datapath

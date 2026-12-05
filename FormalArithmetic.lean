@@ -68,6 +68,7 @@ import FormalArithmetic.Datapath.Radix2Instruction
 import FormalArithmetic.Datapath.GraphicsFMA
 import FormalArithmetic.Datapath.Scale64
 import FormalArithmetic.Datapath.GraphicsInput
+import FormalArithmetic.Datapath.GraphicsNormal
 import FormalArithmetic.Datapath.Radix8Estimate
 import FormalArithmetic.Datapath.Radix8Feedback
 import FormalArithmetic.Datapath.Radix8Clock

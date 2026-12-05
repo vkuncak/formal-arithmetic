@@ -488,3 +488,63 @@ effective word and updated FPSCR together while classifying each operand.
 - Keep the quotient proof in a growing integer grid until final truncation. The word invariant stores that coefficient and its predecessor modulo (2^{55}). The selected floor is guaranteed to fit in 55 bits by the normalized ratio and clock count, even if the uncorrected coefficient reaches the modular boundary. Either remainder endpoint (0) or (-D) gives an exact corrected prefix.
 - Normalize the operands by shifting the leading one to bit 55, and keep the shift in the operand exponent. The actual quotient binade uses one additional comparison of the aligned words. Select the normal or subnormal rounding grid before using the certified guard and sticky bits. The Chapter 18 dispatch and encoding helpers carry the same cumulative FPSCR convention through both divider implementations.
 - Scalar double precision and scalar or packed half and single precision share the encoded dispatcher. The word setup uses the signed pair ((X,-D)), and the quotient prefixes use integer units of the current place. The top-level equality compares data and the cumulative FPSCR to the Lean Arm architectural reference. The exact RAC initialization and individual RTL signal traces are separate comparison targets.
+
+## Chapter 22 · Alignment, normalization, and scale
+
+- The companion RAC `computeAddends` uses a 113-bit register and different initial positions when c is selected. Lemma 22.8 exposes its arithmetic content as the quotient and remainder of the smaller-exponent coefficient extended by two bits. The Lean code takes the already-selected operands and exponent difference, computes the quotient and sticky, and inserts the bias and conditional complement.
+- Severe cancellation with a nonzero discarded tail is a separate output path. For equal retained terms the pre-increment sum is `2^52 - 1`. A sticky-enabled increment wraps the low 51 bits to zero before complementing them, so the raw magnitude is all ones. Its floor as an exact magnitude is zero. Never use the raw field for this case. The alignment theorem encodes the bypass explicitly and proves sign, floor and exactness on the fine integer grid.
+- Use `Nat.mod_add_div` with an explicit quotient and remainder to separate alignment arithmetic from wide word arithmetic. For the subtraction case with a positive tail, the predecessor contributes one full unit and the strict remainder inequality supplies both rounding bounds. `graphicsAlignment_value` recovers the signed rational result from the same fine-grid numerator.
+- `LZA52` retains the adjacent-window mask of §8.3 at bits 50 through 1. Its raw mask is precisely the existing 51-bit Chapter 8 prediction sliced with `extractLsb' 1 50`. Prove the shift error using the Chapter 8 high-propagate theorem on subtraction, but use a separate per-bit proof for same-sign addition, whose high column generates. The highest occupied coefficient bit breaks the continuation pattern and the sum can rise by at most one bit.
+- Treat marker insertion independently of anticipation. An OR with a single bit raises the mask's leading index to the maximum of its old index and that bit position. The CLZ tree computes the count on the padded mask. Bit 77 of the widened result detects exactly a leading index of 77, and correction returns the minimum of the exponent clamp and exact leading shift. The generic subtraction theorem uses a marker premise when the retained magnitude is one. For normal inputs the near and far bounds eliminate that case.
+- The exponent-field wrap is avoided in the saturation proof by comparing rational values at their true signed scale. A finite binary32 input is a multiple of `2^-149`; its product plus addend lies on `2^-298`. The coarse bound `2^260` is enough for the negative clamp, so no exact extremal representable value calculation is needed there. Use `roundPrecision_abs_base` for positive saturation and classify the rounded subnormal tail explicitly for negative saturation. This also handles to-odd.
+- Rewriting conditionals over `Option (BitVec singleFormat.width)` with `rw` can fail even when the printed patterns match, since the result is stated as `Option (BitVec 32)`. `erw` resolves the width aliases and then `rfl` closes the residual equality. Use `decide +kernel` for closed rational inequalities and constants. This avoids native evaluation axioms.
+- The scale-saturation and totality theorems use the exact arithmetic reference for every numerical input. The structural path composes the alignment, predictor, rounding and output mux for normal encoded operands. The prepared interface makes its marker and inexact-shift conditions explicit.
+
+## Prepared adder to packing
+
+- Keep the raw 78-bit shift and correction bit together. If we denote the corrected shift by $q$ and the over-shift flag by $b$, the raw word has value $m2^{q+b}$. The source slices at $52+b$ and divide out this extra factor on both the quotient and remainder.
+- Prove the half-grid quotient and exactness once. For an exact alignment, the original coefficient is already exact; for an inexact alignment with $q\le52$, the guard grid is at least as coarse as the original coefficient grid. In the latter case, $2^q$ divides $2^{52}$, and the half-grid interval containing the retained coefficient also contains the open unit interval following it. This makes the aligner sticky flag sufficient. Reuse `Radix8.roundGuarded_correct` for the parity, midpoint and directed-rounding cases.
+- The largest subnormal reaches the smallest normal through a carry from just the fraction field. A normal binade carry doubles the effective step, so the restored coefficient is halved. Prove the actual packed word by pulling out the carry with `Nat.mod_add_div`, then show its fields decode to the exact rounded value. `encodeFinite_roundTrip` recovers the same implicit-format fields.
+- Nat and Int guard/parity comparisons are not definitionally equal even after pushing casts through division and modulus. An explicit lemma equating their `decide` Booleans avoids relying on broad simplification. For rational scale comparison, local multiplication associativity/commutativity instances support an `ac_rfl` rearrangement around two scale inverses.
+- The prepared example for $1+1$ yields `0x40000000`. A carry at the subnormal boundary yields `0x00800000`. Carry at the overflow boundary reaches infinity in nearest-even mode and the largest finite word in toward-zero mode.
+
+## Chapter 22 · Graphics output selection
+
+Treat the 25-bit retained value as a half-unit coefficient. The two interval
+inequalities determine the binary32 rounding grid without evaluating a
+logarithm on every significand. Below bit 24, the predictor's exponent
+clamp fixes the half-unit weight at `2^-150`. Above it, the exact magnitude
+sits inside the binade given by that bit. This makes the rounded value
+and inexact flag agree with the reference before ordinary packing.
+
+Use a 25-bit coefficient and an unbounded exponent in the packing
+invariant. The final increment can create exponent 255 even if the
+input exponent was 254. The overflow proof separates the carry case
+from an already large exponent, then compares both endpoints with
+`2^128`. The finite proof uses encoder soundness and the maximum
+magnitude of a finite decode. It does not need to reprove bounds on
+the rounded rational from the guard and sticky cuts.
+
+A difference at an exponent gap of zero or one has no alignment tail
+because both significands have two low zero bits. A nonzero near
+difference is therefore at least two alignment units. A gap of two
+can still cancel 24 leading positions for normal binary32 operands.
+Keep the upper bound `2^48 - 2^24` on physical input coefficients so
+that the retained magnitude is at least `2^24` and the normalizing
+shift does not exceed 52. The chapter includes a checked example at
+that bound.
+
+### Chapter 22 subtraction and alignment
+
+- At exponent gap two, a large exponent does not imply that the result is far from cancellation. Use the source width bound on the *other* coefficient as well. Both its possible constructions are at most `2^48 - 2^24`: a restored 24-bit significand times another 24-bit significand, or a restored significand shifted left by 24. Together with `large ≥ 2^46`, this leaves at least `2^24` grid units. The checked extremal example requires a physical normalization shift of exactly 52.
+- For gaps zero and one, retain the two low zeros from preprocessing: the alignment dividend is `4*small`, which has no discarded remainder. With unequal inputs the exact retained difference is at least two, including when the exponent-selected first operand has the smaller magnitude. This eliminates the LZA unit-marker premise even for severe near cancellation.
+- In an exact near subtraction the all-propagate flag is stronger than a bound on the numerical packet. For operands `x` and `~~~y`, rewrite the all-propagate equation using `BitVec.not_xor_right` and `BitVec.xor_eq_zero_iff`; the biased words compare equal precisely when `large*2^distance = small`. Apply the positive binary scale from `graphicsAlignment_value` to transfer this condition and the arithmetic sign to the original value.
+
+## Chapter 22 · Encoded normal operands
+
+- Restore the 24-bit significand from each normal encoding and preserve the source exponents: the product exponent is the sum of the stored exponents plus two, and the addend exponent is its stored exponent plus 128. The selected sign comes from the term with the larger exponent, with ties selecting the addend. The subtraction control is the XOR of the two term signs.
+- The normal-input constructor proves the ordering and the coefficient bounds $2^{46}\le m\le 2^{48}-2^{24}$ for both prepared terms. The upper bound is stronger than simply fitting in 48 bits and is needed at subtraction gap two. The aligned difference is then at least $2^{24}$, so an inexact alignment cannot shift a discarded bit through the guard. Same-sign addition needs at most 28 shifts. A gap of zero or one makes two-extra-position alignment exact, gives the hardware severe flag exactly at cancellation, and leaves magnitude at least two otherwise. Thus the rare unit-magnitude normalization marker premise is discharged for every normal operand triple.
+- For the early tiny test, bound the absolute value of either signed combination by the sum of the positive prepared terms, and bound each by $2^{48}$ times the selected exponent scale. Use the hardware sign and severe flags even before normalization, since near subtraction can reverse the selected sign. `graphicsTinyWord` is the low one-bit increment of the signed zero word, and its four increment/sign instances agree with the verified tiny reference.
+- `graphicsNormalWords_correct` composes exact normal decoding, one round, sign and cancellation, early tiny, normal/subnormal packing, overflow, and scale saturation for three normal binary32 encodings. It covers all signs, exponents, rounding modes and scales without additional premises. The independent `graphicsFMAWords_scale_correct` proves exact-reference agreement for all numerical encodings. Source-shaped admission of zero and subnormal operands remains separate from the proved all-normal structural path.
+- Width aliases can make printed `ite` equations appear identical while `rw` cannot instantiate the width under implicit transparency. `erw` followed by `rfl` closes this pattern. Isolate Boolean identities such as the cancellation sign in a small lemma with free Boolean variables. Splitting dependent field projections inside the entire raw proof caused unnecessary elaboration work, while the standalone lemma lets the final theorem compile using the default heartbeat limit.
+- The pinned Lean build and `#print axioms` passed. The executable probe covered $1\cdot1+1$, exact and negative near cancellation, far subtraction, a subnormal result, early tiny rounding in both directions, both signed scale clamps, and the late carry into infinity. The tested words included `0x40000000`, `0x80000000`, `0xb4000000`, `0x41700000`, `0x00000002`, `0x00000001`, `0x80000001`, `0x7f800000`, and `0x7f7fffff`.

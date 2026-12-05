@@ -10,7 +10,7 @@
 <main><h1>Lemma index</h1><p>Browse the English and Lean statements by chapter. Select a Lean name to open the checked declaration.</p>
 <div class="filters"><label>Filter by Lean name <input id="lemma-filter" type="search" autocomplete="off"></label>
 <label>Chapter <select id="lemma-chapter"><option value="">All chapters</option><option value="Chapter01.html">1. Basic Arithmetic Functions</option><option value="Chapter02.html">2. Bit Vectors</option><option value="Chapter03.html">3. Logical Operations</option><option value="Chapter04.html">4. Floating-Point Numbers</option><option value="Chapter05.html">5. Floating-Point Formats</option><option value="Chapter06.html">6. Rounding</option><option value="Chapter07.html">7. IEEE-Compliant Square Root</option><option value="Chapter08.html">8. Addition</option><option value="Chapter09.html">9. Multiplication</option><option value="Chapter10.html">10. SRT Division and Square Root</option><option value="Chapter11.html">11. Division Based on Fused Multiply-Add</option><option value="Chapter12.html">12. SSE Floating-Point Instructions</option><option value="Chapter13.html">13. x87 Instructions</option><option value="Chapter14.html">14. Arm Floating-Point Instructions</option><option value="Chapter15.html">15. The RAC Modeling Language</option><option value="Chapter16.html">16. Double-Precision Multiplication and Scaling</option><option value="Chapter17.html">17. Double-Precision Addition and Fused Multiply-Add</option><option value="Chapter18.html">18. Multi-precision Radix-8 SRT Division</option><option value="Chapter19.html">19. 64-bit Integer Division</option><option value="Chapter20.html">20. Multi-precision Radix-4 SRT Square Root</option><option value="Chapter21.html">21. Multi-precision Radix-2 SRT Division</option><option value="Chapter22.html">22. Fused Multiply-Add of a Graphics Processor</option></select></label></div>
-<p id="lemma-count" role="status">563 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
+<p id="lemma-count" role="status">612 statements</p><details class="lemma-chapter" data-chapter="Chapter01.html"><summary>1. Basic Arithmetic Functions <span>(7)</span></summary><article id="decl-FormalArithmetic.Float.binaryScale_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_add">FormalArithmetic.Float.binaryScale_add</a></h3><div class="english-statement"><p>Consecutive scalings add their exponents.</p></div><pre><code>theorem binaryScale_add (a b : Int) :
     binaryScale (a + b) = binaryScale a * binaryScale b</code></pre></article>
 <article id="decl-FormalArithmetic.Float.binaryScale_pos" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.binaryScale_pos">FormalArithmetic.Float.binaryScale_pos</a></h3><div class="english-statement"><p>Every binary grid has positive spacing.</p></div><pre><code>theorem binaryScale_pos (e : Int) : 0 &lt; binaryScale e</code></pre></article>
 <article id="decl-FormalArithmetic.Float.floor_ceil_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter01.html#decl-FormalArithmetic.Float.floor_ceil_bounds">FormalArithmetic.Float.floor_ceil_bounds</a></h3><div class="english-statement"><p>Floor and ceiling bracket the input and each miss it by less than one.</p></div><pre><code>theorem floor_ceil_bounds (x : Rat) :
@@ -106,7 +106,7 @@ bits, and extracting a slice commutes with it.</p></div><pre><code>theorem xor_b
     0 &lt; previousPositive x p ∧ precisionExact (previousPositive x p) p ∧
       nextPositive (previousPositive x p) p = x</code></pre></article>
 <article id="decl-FormalArithmetic.Float.significand_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter04.html#decl-FormalArithmetic.Float.significand_bounds">FormalArithmetic.Float.significand_bounds</a></h3><div class="english-statement"><p>The significand of every nonzero rational lies between one (inclusive) and two.</p></div><pre><code>theorem significand_bounds (x : Rat) (hx : x ≠ 0) :
-    1 ≤ significand x ∧ significand x &lt; 2</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter05.html"><summary>5. Floating-Point Formats <span>(17)</span></summary><article id="decl-FormalArithmetic.Float.canonicalize_idempotent" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.canonicalize_idempotent">FormalArithmetic.Float.canonicalize_idempotent</a></h3><div class="english-statement"><p>The canonical encoding has no pseudo-denormal alias, and a second pass leaves it unchanged.</p></div><pre><code>theorem canonicalize_idempotent {f : Format} (fields : Fields f) :
+    1 ≤ significand x ∧ significand x &lt; 2</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter05.html"><summary>5. Floating-Point Formats <span>(18)</span></summary><article id="decl-FormalArithmetic.Float.canonicalize_idempotent" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.canonicalize_idempotent">FormalArithmetic.Float.canonicalize_idempotent</a></h3><div class="english-statement"><p>The canonical encoding has no pseudo-denormal alias, and a second pass leaves it unchanged.</p></div><pre><code>theorem canonicalize_idempotent {f : Format} (fields : Fields f) :
     canonicalize (canonicalize fields) = canonicalize fields</code></pre></article>
 <article id="decl-FormalArithmetic.Float.classify_ne_pseudo_of_implicit" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.classify_ne_pseudo_of_implicit">FormalArithmetic.Float.classify_ne_pseudo_of_implicit</a></h3><div class="english-statement"><p>An implicit format cannot have a pseudo-denormal word.</p></div><pre><code>theorem classify_ne_pseudo_of_implicit {f : Format} (fields : Fields f) (h : f.explicit = false) :
     classify fields ≠ .pseudoDenormal</code></pre></article>
@@ -122,6 +122,9 @@ of the subnormal grid and strictly below the binade past the largest exponent.</
     (hx : decodeFinite fields = some (s,x)) (nz : x≠0) :
     binaryScale (2-(f.precision : Int)-f.bias) ≤ x.abs ∧
       x.abs &lt; binaryScale ((f.bias : Int)+1)</code></pre></article>
+<article id="decl-FormalArithmetic.Float.decodeFinite_magnitude_le_max" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.decodeFinite_magnitude_le_max">FormalArithmetic.Float.decodeFinite_magnitude_le_max</a></h3><div class="english-statement"><p>A decoded finite magnitude is at most the maximum normal magnitude.</p></div><pre><code>theorem decodeFinite_magnitude_le_max {f : Format} (fields : Fields f) (s : Bool) (x : Rat)
+    (hx : decodeFinite fields = some (s,x)) :
+    x.abs ≤ ((2^f.precision-1 : Nat) : Rat)*binaryScale ((f.bias : Int)+1-f.precision)</code></pre></article>
 <article id="decl-FormalArithmetic.Float.encode_denormal_roundTrip" class="lemma-entry"><h3><a class="lemma-name" href="Chapter05.html#decl-FormalArithmetic.Float.encode_denormal_roundTrip">FormalArithmetic.Float.encode_denormal_roundTrip</a></h3><div class="english-statement"><p>Encoding the decoded value of any denormal word restores its fields.</p></div><pre><code>theorem encode_denormal_roundTrip {f : Format} (fields : Fields f)
     (hn : classify fields = .denormal) (negativeZero : Bool) :
     encodeFinite f negativeZero (subnormalValue fields) = some fields</code></pre></article>
@@ -2224,7 +2227,7 @@ quotient on its final digit grid.</p></div><pre><code>theorem wordTruncated_corr
 has a zero most significant bit.</p></div><pre><code>theorem zeroDigitCarryFits (s c : BitVec 57)
     (zero : selector.lower.eval (Env.push s (Env.push c Env.empty)) = 0) :
     let carry := ((s.signExtend 58 &lt;&lt;&lt; 1) &amp;&amp;&amp; (c.signExtend 58 &lt;&lt;&lt; 1)) &lt;&lt;&lt; 1
-    (carry.setWidth 57).zeroExtend 58 = carry</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter22.html"><summary>22. Fused Multiply-Add of a Graphics Processor <span>(12)</span></summary><article id="decl-FormalArithmetic.Datapath.decodeGraphicsInput_agrees" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.decodeGraphicsInput_agrees">FormalArithmetic.Datapath.decodeGraphicsInput_agrees</a></h3><div class="english-statement"><p>The graphics coefficient decode agrees with the Chapter 5 finite decode.</p></div><pre><code>theorem decodeGraphicsInput_agrees (fields : Fields singleFormat) :
+    (carry.setWidth 57).zeroExtend 58 = carry</code></pre></article></details><details class="lemma-chapter" data-chapter="Chapter22.html"><summary>22. Fused Multiply-Add of a Graphics Processor <span>(60)</span></summary><article id="decl-FormalArithmetic.Datapath.decodeGraphicsInput_agrees" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.decodeGraphicsInput_agrees">FormalArithmetic.Datapath.decodeGraphicsInput_agrees</a></h3><div class="english-statement"><p>The graphics coefficient decode agrees with the Chapter 5 finite decode.</p></div><pre><code>theorem decodeGraphicsInput_agrees (fields : Fields singleFormat) :
     decodeFinite fields = (decodeGraphicsInput fields).map (fun x =&gt; (x.negative, x.value))</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.graphicsAdd52_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsAdd52_correct">FormalArithmetic.Datapath.graphicsAdd52_correct</a></h3><div class="english-statement"><p>The twelve propagation columns preserve the result of 52-bit addition.</p></div><pre><code>theorem graphicsAdd52_correct (x y : BitVec 52) (cin : Bool) :
     x.toNat + y.toNat + cin.toNat =
@@ -2232,6 +2235,77 @@ has a zero most significant bit.</p></div><pre><code>theorem zeroDigitCarryFits 
 <article id="decl-FormalArithmetic.Datapath.graphicsAdd_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsAdd_correct">FormalArithmetic.Datapath.graphicsAdd_correct</a></h3><div class="english-statement"><p>The 64-bit prefix implementation retains the sum and outgoing carry.</p></div><pre><code>theorem graphicsAdd_correct (x y : BitVec 64) (cin : Bool) :
     x.toNat + y.toNat + cin.toNat =
       (graphicsAdd x y cin).1.toNat + 2 ^ 64 * (graphicsAdd x y cin).2.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsAlignedMagnitude_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsAlignedMagnitude_add">FormalArithmetic.Datapath.graphicsAlignedMagnitude_add</a></h3><div class="english-statement"><p>Same-sign addition retains the sum of the extended coefficients
+after shifting the smaller-exponent operand. Its sign is the common sign and
+the severe-cancellation flag is clear.</p></div><pre><code>theorem graphicsAlignedMagnitude_add (large small : BitVec 48) (distance : Nat)
+    (negative : Bool) :
+    let inputs := graphicsAlignedAddends large small distance false
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 false negative inputs.2.2
+    result.1.toNat = 4 * large.toNat + 4 * small.toNat / 2^distance ∧
+      result.2.1 = negative ∧ result.2.2 = false</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsAlignedMagnitude_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsAlignedMagnitude_correct">FormalArithmetic.Datapath.graphicsAlignedMagnitude_correct</a></h3><div class="english-statement"><p>The aligned sum magnitude is the floor of the exact magnitude on
+the adder grid, with the correct sign when the sum is nonzero. The sticky flag
+is clear exactly when the magnitude is integral.</p></div><pre><code>theorem graphicsAlignedMagnitude_correct (large small : BitVec 48) (distance : Nat)
+    (sub largeNegative : Bool) :
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let magnitude := if result.2.2 then 0 else result.1.toNat
+    let weight := 2^distance
+    let largeAligned := 4 * large.toNat * weight
+    let smallAligned := 4 * small.toNat
+    let exact : Int := if sub then (largeAligned : Int) - smallAligned
+      else ((largeAligned + smallAligned : Nat) : Int)
+    magnitude * weight ≤ exact.natAbs ∧ exact.natAbs &lt; (magnitude + 1) * weight ∧
+      (magnitude * weight = exact.natAbs ↔ inputs.2.2 = false) ∧
+      (exact ≠ 0 → result.2.1 = (largeNegative ^^ decide (exact &lt; 0)))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsAlignment_value" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsAlignment_value">FormalArithmetic.Datapath.graphicsAlignment_value</a></h3><div class="english-statement"><p>The signed fine-grid integer in the alignment proof decodes to the
+scaled fused terms at their respective exponent weights.</p></div><pre><code>theorem graphicsAlignment_value (large small : BitVec 48) (sub largeNegative : Bool)
+    (largeExponent smallExponent scale : Int) (ordered : smallExponent ≤ largeExponent) :
+    let distance := (largeExponent - smallExponent).toNat
+    let largeAligned := 4 * large.toNat * 2^distance
+    let smallAligned := 4 * small.toNat
+    let exact : Int := if sub then (largeAligned : Int) - smallAligned
+      else ((largeAligned + smallAligned : Nat) : Int)
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let c := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    (if largeNegative then -(exact : Rat) else (exact : Rat)) *
+      binaryScale (scale + smallExponent - 304) =
+        if largeNegative then -(if sub then p - c else p + c)
+        else (if sub then p - c else p + c)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsFarSubtract_finish" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsFarSubtract_finish">FormalArithmetic.Datapath.graphicsFarSubtract_finish</a></h3><div class="english-statement"><p>The structural result mux for opposite signs at a gap of at least two returns the graphics reference, including selection of the overflow endpoint.</p></div><pre><code>theorem graphicsFarSubtract_finish (mode : RoundingMode) (zeroSign : Bool) (large small : BitVec 48)
+    (le se scale : Int) (negative : Bool) (sumExp : Nat) (far : se+2≤le)
+    (rebase : (sumExp : Int)=scale+le+794) (inRange : 896≤sumExp)
+    (largeNormal : 2^46≤large.toNat) (smallUpper : small.toNat≤2^48-2^24) :
+    graphicsFinishPacket mode sumExp (graphicsRoundPacket large small (le-se).toNat sumExp true negative) =
+      graphicsRound mode zeroSign (graphicsSubtractValue large small le se scale negative)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsFarSubtract_pack" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsFarSubtract_pack">FormalArithmetic.Datapath.graphicsFarSubtract_pack</a></h3><div class="english-statement"><p>The physical packer produces the binary32 rounding of the exact signed difference, for a source exponent gap of at least two and a finite selected output.</p></div><pre><code>theorem graphicsFarSubtract_pack (mode : RoundingMode) (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (negative : Bool) (sumExp : Nat)
+    (far : smallExponent + 2 ≤ largeExponent)
+    (rebased : (sumExp : Int) = scale + largeExponent + 794) (inRange : 896 ≤ sumExp)
+    (largeNormal : 2^46 ≤ large.toNat) (smallUpper : small.toNat ≤ 2^48-2^24) :
+    let distance := (largeExponent-smallExponent).toNat
+    let packet := graphicsRoundPacket large small distance sumExp true negative
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let c := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    let x := if negative then -(p-c) else p-c
+    let k := Arm.minNormalExponent singleFormat
+    graphicsPacketExponent sumExp packet +
+        (packet.halfUnits.toNat / 2 % 2^23 + (graphicsPacketIncrement mode packet).toNat) / 2^23 &lt; 255 →
+    some (graphicsPack mode sumExp packet) = (encodeFinite singleFormat negative
+      (if x.abs &lt; binaryScale k then roundDenormal mode singleFormat.precision k x
+        else roundPrecision mode singleFormat.precision x).value).map packFields</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsFinishPacket_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsFinishPacket_correct">FormalArithmetic.Datapath.graphicsFinishPacket_correct</a></h3><div class="english-statement"><p>A nonzero exact sum satisfying the packet interval, sign and rounding
+contracts gives the reference word through the structural output mux.</p></div><pre><code>theorem graphicsFinishPacket_correct (mode : RoundingMode) (z : Bool) (sumExp : Nat)
+    (p : GraphicsRoundPacket) (x : Rat) (nz : x ≠ 0)
+    (bounds : let u := (sumExp : Int)-1046-p.shift
+      (p.halfUnits.toNat : Rat)*binaryScale u ≤ x.abs ∧
+      x.abs &lt; ((p.halfUnits.toNat : Rat)+1)*binaryScale u)
+    (floorExp : 896 ≤ sumExp - p.shift)
+    (clamp : p.halfUnits.toNat &lt; 2^24 → sumExp - p.shift = 896)
+    (rounds : graphicsRoundPacketValue mode sumExp p =
+      roundGrid mode (binaryScale ((sumExp : Int)-1045-p.shift)) x)
+    (sign : p.negative = decide (x &lt; 0)) :
+    graphicsFinishPacket mode sumExp p = graphicsRound mode z x</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.graphicsFMA_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsFMA_correct">FormalArithmetic.Datapath.graphicsFMA_correct</a></h3><div class="english-statement"><p>The product, alignment, and compensating shift give the exact input to
 one rounding, whichever path the rescaling mux selects.</p></div><pre><code>theorem graphicsFMA_correct (mode : Fin 6) (a b c : BitVec 24) (sa sb sc : Bool)
     (ea eb ec scale : Int) (lift : Bool) :
@@ -2250,14 +2324,393 @@ enabled shift is in range.</p></div><pre><code>theorem graphicsFMAWords_correct 
       let r := graphicsRoundingMode mode
       let negativeZero := if (sa ^^ sb) == sc then sc else r == .towardNegative
       graphicsRound r negativeZero ((av * bv + cv) * binaryScale (if enabled then d.toInt else 0)))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsFMAWords_scale_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsFMAWords_scale_correct">FormalArithmetic.Datapath.graphicsFMAWords_scale_correct</a></h3><div class="english-statement"><p>The encoded graphics FMA agrees with rounding the exact binary32 input
+expression at the full requested signed scale, including both saturation branches.</p></div><pre><code>theorem graphicsFMAWords_scale_correct (mode : Fin 6) (enabled : Bool) (a b c d : BitVec 32) :
+    graphicsFMAWords mode enabled a b c d = (do
+      let (sa, av) ← decodeFinite (unpackFields (f := singleFormat) a)
+      let (sb, bv) ← decodeFinite (unpackFields (f := singleFormat) b)
+      let (sc, cv) ← decodeFinite (unpackFields (f := singleFormat) c)
+      let r := graphicsRoundingMode mode
+      let negativeZero := if (sa ^^ sb) == sc then sc else r == .towardNegative
+      graphicsRound r negativeZero ((av * bv + cv) * binaryScale (if enabled then d.toInt else 0)))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsFMAWords_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsFMAWords_total">FormalArithmetic.Datapath.graphicsFMAWords_total</a></h3><div class="english-statement"><p>For any three numerical binary32 encodings and any signed scale,
+the graphics FMA returns an output word.</p></div><pre><code>theorem graphicsFMAWords_total (mode : Fin 6) (enabled : Bool) (a b c d : BitVec 32)
+    (sa sb sc : Bool) (x y z : Rat)
+    (ha : decodeFinite (unpackFields (f := singleFormat) a) = some (sa,x))
+    (hb : decodeFinite (unpackFields (f := singleFormat) b) = some (sb,y))
+    (hc : decodeFinite (unpackFields (f := singleFormat) c) = some (sc,z)) :
+    ∃ w, graphicsFMAWords mode enabled a b c d = some w</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsLZAMask_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsLZAMask_add">FormalArithmetic.Datapath.graphicsLZAMask_add</a></h3><div class="english-statement"><p>For a nonzero aligned same-sign sum, the unknown-order source mask
+is nonzero. Its highest set bit is the greater leading index of the two retained
+coefficients and is at most one place below the sum's highest set bit.</p></div><pre><code>theorem graphicsLZAMask_add (large small : BitVec 48) (distance : Nat) (largeNegative : Bool) :
+    let inputs := graphicsAlignedAddends large small distance false
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 false largeNegative inputs.2.2
+    let mask := (graphicsLZAMask inputs.1 inputs.2.1).toNat
+    result.1.toNat ≠ 0 →
+      mask ≠ 0 ∧ mask.log2 ≤ result.1.toNat.log2 ∧ result.1.toNat.log2 ≤ mask.log2 + 1</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsLZAMask_subtract" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsLZAMask_subtract">FormalArithmetic.Datapath.graphicsLZAMask_subtract</a></h3><div class="english-statement"><p>In a nonsevere subtraction with nonzero integer magnitude, a zero
+graphics mask means that the magnitude is one. Otherwise the leading bit of
+the mask is either the magnitude's leading bit or one below it.</p></div><pre><code>theorem graphicsLZAMask_subtract (large small : BitVec 48) (distance : Nat) (largeNegative : Bool) :
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true largeNegative inputs.2.2
+    let mask := (graphicsLZAMask inputs.1 inputs.2.1).toNat
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (mask = 0 ∧ result.1.toNat = 1) ∨
+        (mask ≠ 0 ∧ mask.log2 ≤ result.1.toNat.log2 ∧ result.1.toNat.log2 ≤ mask.log2 + 1)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNearSubtract_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNearSubtract_bounds">FormalArithmetic.Datapath.graphicsNearSubtract_bounds</a></h3><div class="english-statement"><p>Near subtraction has clear alignment sticky. The all-propagate wire detects exact equality, and unequal inputs give a retained magnitude of at least two units.</p></div><pre><code>theorem graphicsNearSubtract_bounds (large small : BitVec 48) (distance : Nat)
+    (negative : Bool) (near : distance ≤ 1) :
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true negative inputs.2.2
+    inputs.2.2 = false ∧
+      (result.2.2 = true ↔ large.toNat*2^distance = small.toNat) ∧
+      (large.toNat*2^distance ≠ small.toNat → 2 ≤ result.1.toNat)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNearSubtract_finish" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNearSubtract_finish">FormalArithmetic.Datapath.graphicsNearSubtract_finish</a></h3><div class="english-statement"><p>The complete output mux rounds the exact difference of unequal near terms.</p></div><pre><code>theorem graphicsNearSubtract_finish (mode : RoundingMode) (zeroSign : Bool) (large small : BitVec 48)
+    (le se scale : Int) (negative : Bool) (sumExp : Nat) (order : se≤le)
+    (near : le≤se+1) (rebase : (sumExp : Int)=scale+le+794) (inRange : 896≤sumExp)
+    (unequal : large.toNat*2^(le-se).toNat ≠ small.toNat) :
+    graphicsFinishPacket mode sumExp (graphicsRoundPacket large small (le-se).toNat sumExp true negative) =
+      graphicsRound mode zeroSign (graphicsSubtractValue large small le se scale negative)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNearSubtract_sign" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNearSubtract_sign">FormalArithmetic.Datapath.graphicsNearSubtract_sign</a></h3><div class="english-statement"><p>The signed result wire matches the sign of the exact scaled difference when the all-propagate output is clear.</p></div><pre><code>theorem graphicsNearSubtract_sign (large small : BitVec 48) (le se scale : Int) (negative : Bool)
+    (order : se≤le) (near : le≤se+1) :
+    let distance := (le-se).toNat
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true negative inputs.2.2
+    result.2.2=false → result.2.1=decide (graphicsSubtractValue large small le se scale negative&lt;0)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNearSubtract_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNearSubtract_zero">FormalArithmetic.Datapath.graphicsNearSubtract_zero</a></h3><div class="english-statement"><p>On a near subtraction the circuit's all-propagate output is true exactly when the signed scaled input sum is zero.</p></div><pre><code>theorem graphicsNearSubtract_zero (large small : BitVec 48) (le se scale : Int) (negative : Bool)
+    (order : se≤le) (near : le≤se+1) :
+    let distance := (le-se).toNat
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true negative inputs.2.2
+    result.2.2=true ↔ graphicsSubtractValue large small le se scale negative=0</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalize_add" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalize_add">FormalArithmetic.Datapath.graphicsNormalize_add</a></h3><div class="english-statement"><p>The source mask computes the exponent-limited shift for any nonzero
+integer magnitude produced by same-sign addition.</p></div><pre><code>theorem graphicsNormalize_add (large small : BitVec 48) (distance sumExp : Nat)
+    (largeNegative : Bool) (inRange : 896 ≤ sumExp) :
+    let inputs := graphicsAlignedAddends large small distance false
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 false largeNegative inputs.2.2
+    let mask := graphicsLZAMask inputs.1 inputs.2.1
+    result.1.toNat ≠ 0 →
+      (graphicsNormalize result.1 mask sumExp).2.2 =
+        min (sumExp - 896) (76 - result.1.toNat.log2)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalize_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalize_correct">FormalArithmetic.Datapath.graphicsNormalize_correct</a></h3><div class="english-statement"><p>If the magnitude is nonzero and the raw mask anticipates its leading
+one within one place, the corrected hardware shift normalizes to position 76
+or stops exactly at the exponent clamp.</p></div><pre><code>theorem graphicsNormalize_correct (magnitude : BitVec 51) (mask : BitVec 50) (sumExp : Nat)
+    (nonzero : magnitude.toNat ≠ 0) (inRange : 896 ≤ sumExp)
+    (markerOrMask : sumExp ≤ 971 ∨ mask.toNat ≠ 0)
+    (bounds : mask.toNat.log2 ≤ magnitude.toNat.log2 ∧
+      magnitude.toNat.log2 ≤ mask.toNat.log2 + 1) :
+    (graphicsNormalize magnitude mask sumExp).2.2 =
+      min (sumExp - 896) (76 - magnitude.toNat.log2)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalize_subtract" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalize_subtract">FormalArithmetic.Datapath.graphicsNormalize_subtract</a></h3><div class="english-statement"><p>The actual two-order mask of the subtraction operands gives the
+proper exponent-limited normalization shift.</p></div><pre><code>theorem graphicsNormalize_subtract (large small : BitVec 48) (distance sumExp : Nat)
+    (largeNegative : Bool) (inRange : 896 ≤ sumExp) :
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true largeNegative inputs.2.2
+    let mask := graphicsLZAMask inputs.1 inputs.2.1
+    result.2.2 = false → result.1.toNat ≠ 0 → (result.1.toNat = 1 → sumExp ≤ 971) →
+      (graphicsNormalize result.1 mask sumExp).2.2 =
+        min (sumExp - 896) (76 - result.1.toNat.log2)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalize_word" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalize_word">FormalArithmetic.Datapath.graphicsNormalize_word</a></h3><div class="english-statement"><p>The widened shifted word retains the full magnitude times the
+corrected shift weight, with another factor of two if the top bit is set.</p></div><pre><code>theorem graphicsNormalize_word (magnitude : BitVec 51) (mask : BitVec 50) (sumExp : Nat)
+    (nonzero : magnitude.toNat ≠ 0) (inRange : 896 ≤ sumExp)
+    (markerOrMask : sumExp ≤ 971 ∨ mask.toNat ≠ 0)
+    (bounds : mask.toNat.log2 ≤ magnitude.toNat.log2 ∧
+      magnitude.toNat.log2 ≤ mask.toNat.log2 + 1) :
+    let normalized := graphicsNormalize magnitude mask sumExp
+    normalized.1.toNat = magnitude.toNat * 2^(normalized.2.2 + normalized.2.1.toNat)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalOperands_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalOperands_bounds">FormalArithmetic.Datapath.graphicsNormalOperands_bounds</a></h3><div class="english-statement"><p>The normal preparation orders the exponents and both coefficients
+are at least <span class="math-inline" data-math-id="math-aphicsnormaloperands-bounds-statement-leanprotectedmath6ebd288731d99813x0end-41ca4558cb" data-tex="2^{46}">2^{46}</span>.</p></div><pre><code>theorem graphicsNormalOperands_bounds (a b c : Fields singleFormat) :
+    let op := graphicsNormalOperands a b c
+    op.smallExponent ≤ op.largeExponent ∧ 2^46 ≤ op.large.toNat ∧ 2^46 ≤ op.small.toNat</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalOperands_signedValue" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalOperands_signedValue">FormalArithmetic.Datapath.graphicsNormalOperands_signedValue</a></h3><div class="english-statement"><p>The ordered terms denote the exact scaled product and addend
+when the sign of the selected term and the subtraction control are applied.</p></div><pre><code>theorem graphicsNormalOperands_signedValue (a b c : Fields singleFormat) (scale : Int)
+    (na : classify a = .normal) (nb : classify b = .normal) (nc : classify c = .normal) :
+    let op := graphicsNormalOperands a b c
+    let p := (op.large.toNat : Rat) * binaryScale (scale + op.largeExponent - 302)
+    let q := (op.small.toNat : Rat) * binaryScale (scale + op.smallExponent - 302)
+    let sub := a.negative ^^ b.negative ^^ c.negative
+    let v := if op.negative then -(if sub then p - q else p + q) else (if sub then p - q else p + q)
+    (do
+      let (_, av) ← decodeFinite a
+      let (_, bv) ← decodeFinite b
+      let (_, cv) ← decodeFinite c
+      some ((av * bv + cv) * binaryScale scale)) = some v</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalOperands_upper" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalOperands_upper">FormalArithmetic.Datapath.graphicsNormalOperands_upper</a></h3><div class="english-statement"><p>Neither prepared coefficient exceeds <span class="math-inline" data-math-id="math-raphicsnormaloperands-upper-statement-leanprotectedmath7affd43a4eca5971x0end-7e18df955e" data-tex="2^{48}-2^{24}">2^{48}-2^{24}</span>.</p></div><pre><code>theorem graphicsNormalOperands_upper (a b c : Fields singleFormat) :
+    let op := graphicsNormalOperands a b c
+    op.large.toNat ≤ 2^48 - 2^24 ∧ op.small.toNat ≤ 2^48 - 2^24</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalOperands_value" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalOperands_value">FormalArithmetic.Datapath.graphicsNormalOperands_value</a></h3><div class="english-statement"><p>In same-sign addition the prepared magnitudes add, and the
+common sign applies to their scaled sum.</p></div><pre><code>theorem graphicsNormalOperands_value (a b c : Fields singleFormat) (scale : Int)
+    (na : classify a = .normal) (nb : classify b = .normal) (nc : classify c = .normal)
+    (same : (a.negative ^^ b.negative) = c.negative) :
+    let op := graphicsNormalOperands a b c
+    let p := (op.large.toNat : Rat) * binaryScale (scale + op.largeExponent - 302)
+    let q := (op.small.toNat : Rat) * binaryScale (scale + op.smallExponent - 302)
+    let v := if op.negative then -(p + q) else p + q
+    (do
+      let (_, av) ← decodeFinite a
+      let (_, bv) ← decodeFinite b
+      let (_, cv) ← decodeFinite c
+      some ((av * bv + cv) * binaryScale scale)) = some v</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalWords_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalWords_correct">FormalArithmetic.Datapath.graphicsNormalWords_correct</a></h3><div class="english-statement"><p>The structural graphics datapath agrees with the encoded exact
+reference for every triple of normal binary32 inputs, rounding mode, and scale.</p></div><pre><code>theorem graphicsNormalWords_correct (mode : Fin 6) (enabled : Bool) (a b c d : BitVec 32) :
+    let af := unpackFields (f := singleFormat) a
+    let bf := unpackFields (f := singleFormat) b
+    let cf := unpackFields (f := singleFormat) c
+    classify af = .normal → classify bf = .normal → classify cf = .normal →
+      graphicsNormalWords mode enabled a b c d = graphicsFMAWords mode enabled a b c d</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsNormalWordsPack_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsNormalWordsPack_correct">FormalArithmetic.Datapath.graphicsNormalWordsPack_correct</a></h3><div class="english-statement"><p>The encoded same-sign normal path returns the structural circuit's word
+and agrees with binary32 normal or subnormal rounding of the exact decoded fused expression.</p></div><pre><code>theorem graphicsNormalWordsPack_correct (mode : Fin 6) (enabled : Bool) (a b c d : BitVec 32) :
+    let af := unpackFields (f := singleFormat) a
+    let bf := unpackFields (f := singleFormat) b
+    let cf := unpackFields (f := singleFormat) c
+    let (ops, rebased) := graphicsNormalWordsPreparation enabled a b c d
+    let sumExp := rebased.toNat
+    let distance := (ops.largeExponent - ops.smallExponent).toNat
+    let packet := graphicsRoundPacket ops.large ops.small distance sumExp false ops.negative
+    let r := graphicsRoundingMode mode
+    let scale := (graphicsScaleControl enabled d.toInt af bf cf).effective
+    classify af = .normal → classify bf = .normal → classify cf = .normal →
+      (af.negative ^^ bf.negative) = cf.negative → 896 ≤ rebased →
+      graphicsPacketExponent sumExp packet +
+        (packet.halfUnits.toNat / 2 % 2^23 + (graphicsPacketIncrement r packet).toNat) / 2^23 &lt; 255 →
+    graphicsNormalWordsPack mode enabled a b c d = (do
+      let (_, av) ← decodeFinite af
+      let (_, bv) ← decodeFinite bf
+      let (_, cv) ← decodeFinite cf
+      let x := (av*bv+cv)*binaryScale scale
+      let k := ISA.Arm.minNormalExponent singleFormat
+      let v := if x.abs &lt; binaryScale k then roundDenormal r singleFormat.precision k x
+        else roundPrecision r singleFormat.precision x
+      (encodeFinite singleFormat cf.negative v.value).map packFields)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsOverflowCarry_example" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsOverflowCarry_example">FormalArithmetic.Datapath.graphicsOverflowCarry_example</a></h3><div class="english-statement"><p>The exact halfway case past the largest finite encoding rounds up
+to infinity in nearest-even mode, and stays finite in toward-zero mode.</p></div><pre><code>theorem graphicsOverflowCarry_example :
+    let packet : GraphicsRoundPacket := ⟨0x1ffffff,false,false,0⟩
+    graphicsFinishPacket .nearestEven 1149 packet = some 0x7f800000 ∧
+      graphicsFinishPacket .towardZero 1149 packet = some 0x7f7fffff</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPack_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPack_correct">FormalArithmetic.Datapath.graphicsPack_correct</a></h3><div class="english-statement"><p>Incrementing the source-format output word encodes the rounded
+packet value when the post-increment exponent is finite.</p></div><pre><code>theorem graphicsPack_correct (mode : RoundingMode) (sumExp : Nat) (p : GraphicsRoundPacket)
+    (clamp : p.halfUnits.toNat &lt; 2^24 → sumExp - p.shift = 896)
+    (floorExp : 896 ≤ sumExp - p.shift)
+    (finite : graphicsPacketExponent sumExp p +
+      (p.halfUnits.toNat / 2 % 2^23 + (graphicsPacketIncrement mode p).toNat) / 2^23 &lt; 255) :
+    some (graphicsPack mode sumExp p) = (encodeFinite singleFormat p.negative
+      (graphicsRoundPacketValue mode sumExp p).value).map packFields</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPacket_overflow" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPacket_overflow">FormalArithmetic.Datapath.graphicsPacket_overflow</a></h3><div class="english-statement"><p>A graphics packet that reaches exponent field 255 after rounding
+selects the architectural overflow word. This includes a rounding carry out
+of the largest finite binade.</p></div><pre><code>theorem graphicsPacket_overflow (mode : RoundingMode) (z : Bool) (sumExp : Nat)
+    (p : GraphicsRoundPacket) (x : Rat)
+    (bounds : let u := (sumExp : Int)-1046-p.shift
+      (p.halfUnits.toNat : Rat)*binaryScale u ≤ x.abs ∧
+      x.abs &lt; ((p.halfUnits.toNat : Rat)+1)*binaryScale u)
+    (floorExp : 896 ≤ sumExp - p.shift)
+    (clamp : p.halfUnits.toNat &lt; 2^24 → sumExp - p.shift = 896)
+    (rounds : graphicsRoundPacketValue mode sumExp p =
+      roundGrid mode (binaryScale ((sumExp : Int)-1045-p.shift)) x)
+    (sign : p.negative = decide (x &lt; 0))
+    (overflow : 255 ≤ graphicsPacketExponent sumExp p +
+      (p.halfUnits.toNat / 2 % 2^23 + (graphicsPacketIncrement mode p).toNat) / 2^23) :
+    graphicsRound mode z x = graphicsOverflowResult mode p.negative</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPacketGrid_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPacketGrid_correct">FormalArithmetic.Datapath.graphicsPacketGrid_correct</a></h3><div class="english-statement"><p>The half-unit interval and exponent clamp determine the reference
+single-precision rounding step.</p></div><pre><code>theorem graphicsPacketGrid_correct (mode : RoundingMode) (sumExp : Nat)
+    (p : GraphicsRoundPacket) (x : Rat)
+    (bounds : let u := (sumExp : Int)-1046-p.shift
+      (p.halfUnits.toNat : Rat)*binaryScale u ≤ x.abs ∧
+      x.abs &lt; ((p.halfUnits.toNat : Rat)+1)*binaryScale u)
+    (floorExp : 896 ≤ sumExp - p.shift)
+    (clamp : p.halfUnits.toNat &lt; 2^24 → sumExp - p.shift = 896) :
+    roundGrid mode (binaryScale ((sumExp : Int)-1045-p.shift)) x =
+      if x.abs &lt; binaryScale (Arm.minNormalExponent singleFormat) then
+        roundDenormal mode singleFormat.precision (Arm.minNormalExponent singleFormat) x
+      else roundPrecision mode singleFormat.precision x</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.graphicsPredict_cancellation" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPredict_cancellation">FormalArithmetic.Datapath.graphicsPredict_cancellation</a></h3><div class="english-statement"><p>Complementary operands give an all-zero prediction.</p></div><pre><code>theorem graphicsPredict_cancellation (x y : BitVec 52)
     (h : x.toNat + y.toNat = 2^52 - 1) : (graphicsPredict x y).toNat = 0</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPrepared_details" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPrepared_details">FormalArithmetic.Datapath.graphicsPrepared_details</a></h3><div class="english-statement"><p>From two prepared aligned-add inputs through the rounding increment,
+the graphics datapath rounds their exact scaled signed sum on the spacing
+selected by normalization. The retained slice bounds the exact magnitude
+on the guard grid, and the sign matches that of the nonzero sum.</p></div><pre><code>theorem graphicsPrepared_details (mode : RoundingMode) (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (sub largeNegative : Bool) (sumExp : Nat)
+    (ordered : smallExponent ≤ largeExponent)
+    (rebased : (sumExp : Int) = scale + largeExponent + 794) (inRange : 896 ≤ sumExp) :
+    let distance := (largeExponent - smallExponent).toNat
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let c := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    let sum := if largeNegative then -(if sub then p - c else p + c)
+      else (if sub then p - c else p + c)
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+      (inputs.2.2 = true → packet.shift ≤ 52) →
+    let halfStep := binaryScale ((sumExp : Int) - 1046 - packet.shift)
+    (graphicsRoundPacketValue mode sumExp packet =
+      roundGrid mode (binaryScale ((sumExp : Int) - 1045 - packet.shift)) sum) ∧
+    ((packet.halfUnits.toNat : Rat) * halfStep ≤ sum.abs ∧
+      sum.abs &lt; ((packet.halfUnits.toNat : Rat) + 1) * halfStep) ∧
+    sum ≠ 0 ∧ packet.negative = decide (sum &lt; 0)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPrepared_finish" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPrepared_finish">FormalArithmetic.Datapath.graphicsPrepared_finish</a></h3><div class="english-statement"><p>Prepared exponent-ordered inputs produce the same encoded output
+as the exact scaled signed sum, including normal, subnormal and overflow results.</p></div><pre><code>theorem graphicsPrepared_finish (mode : RoundingMode) (zeroSign : Bool) (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (sub largeNegative : Bool) (sumExp : Nat)
+    (ordered : smallExponent ≤ largeExponent)
+    (rebased : (sumExp : Int) = scale + largeExponent + 794) (inRange : 896 ≤ sumExp) :
+    let distance := (largeExponent-smallExponent).toNat
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    let p := (large.toNat : Rat)*binaryScale (scale+largeExponent-302)
+    let c := (small.toNat : Rat)*binaryScale (scale+smallExponent-302)
+    let sum := if largeNegative then -(if sub then p-c else p+c)
+      else (if sub then p-c else p+c)
+    result.2.2 = false → result.1.toNat ≠ 0 →
+    (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+    (inputs.2.2 = true → packet.shift ≤ 52) →
+    graphicsFinishPacket mode sumExp packet = graphicsRound mode zeroSign sum</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPrepared_pack" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPrepared_pack">FormalArithmetic.Datapath.graphicsPrepared_pack</a></h3><div class="english-statement"><p>The packed output of the prepared graphics adder agrees with
+encoding its exact scaled signed sum rounded on the selected grid.</p></div><pre><code>theorem graphicsPrepared_pack (mode : RoundingMode) (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (sub largeNegative : Bool) (sumExp : Nat)
+    (ordered : smallExponent ≤ largeExponent)
+    (rebased : (sumExp : Int) = scale + largeExponent + 794) (inRange : 896 ≤ sumExp) :
+    let distance := (largeExponent - smallExponent).toNat
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let c := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    let sum := if largeNegative then -(if sub then p - c else p + c)
+      else (if sub then p - c else p + c)
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+      (inputs.2.2 = true → packet.shift ≤ 52) →
+      graphicsPacketExponent sumExp packet +
+        (packet.halfUnits.toNat / 2 % 2^23 + (graphicsPacketIncrement mode packet).toNat) / 2^23 &lt; 255 →
+    some (graphicsPack mode sumExp packet) = (encodeFinite singleFormat packet.negative
+      (roundGrid mode (binaryScale ((sumExp : Int) - 1045 - packet.shift)) sum).value).map packFields</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPrepared_result" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPrepared_result">FormalArithmetic.Datapath.graphicsPrepared_result</a></h3><div class="english-statement"><p>From two prepared aligned-add inputs through the rounding increment,
+the graphics datapath rounds their exact scaled signed sum on the spacing
+selected by normalization. The retained slice bounds the exact magnitude
+on the guard grid.</p></div><pre><code>theorem graphicsPrepared_result (mode : RoundingMode) (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (sub largeNegative : Bool) (sumExp : Nat)
+    (ordered : smallExponent ≤ largeExponent)
+    (rebased : (sumExp : Int) = scale + largeExponent + 794) (inRange : 896 ≤ sumExp) :
+    let distance := (largeExponent - smallExponent).toNat
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let c := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    let sum := if largeNegative then -(if sub then p - c else p + c)
+      else (if sub then p - c else p + c)
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+      (inputs.2.2 = true → packet.shift ≤ 52) →
+    let halfStep := binaryScale ((sumExp : Int) - 1046 - packet.shift)
+    (graphicsRoundPacketValue mode sumExp packet =
+      roundGrid mode (binaryScale ((sumExp : Int) - 1045 - packet.shift)) sum) ∧
+    (packet.halfUnits.toNat : Rat) * halfStep ≤ sum.abs ∧
+      sum.abs &lt; ((packet.halfUnits.toNat : Rat) + 1) * halfStep</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPrepared_roundGrid" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPrepared_roundGrid">FormalArithmetic.Datapath.graphicsPrepared_roundGrid</a></h3><div class="english-statement"><p>From two prepared aligned-add inputs through the rounding increment,
+the graphics datapath rounds their exact scaled signed sum on the spacing
+selected by normalization.</p></div><pre><code>theorem graphicsPrepared_roundGrid (mode : RoundingMode) (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (sub largeNegative : Bool) (sumExp : Nat)
+    (ordered : smallExponent ≤ largeExponent)
+    (rebased : (sumExp : Int) = scale + largeExponent + 794) (inRange : 896 ≤ sumExp) :
+    let distance := (largeExponent - smallExponent).toNat
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let c := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    let sum := if largeNegative then -(if sub then p - c else p + c)
+      else (if sub then p - c else p + c)
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+      (inputs.2.2 = true → packet.shift ≤ 52) →
+    graphicsRoundPacketValue mode sumExp packet =
+      roundGrid mode (binaryScale ((sumExp : Int) - 1045 - packet.shift)) sum</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsPrepared_tinyMagnitude" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsPrepared_tinyMagnitude">FormalArithmetic.Datapath.graphicsPrepared_tinyMagnitude</a></h3><div class="english-statement"><p>A prepared sum below the exponent cutoff has magnitude below half
+a subnormal unit, in either operand order and regardless of the selected sign.</p></div><pre><code>theorem graphicsPrepared_tinyMagnitude (large small : BitVec 48)
+    (largeExponent smallExponent scale : Int) (sub negative : Bool)
+    (ordered : smallExponent ≤ largeExponent) (early : scale + largeExponent + 794 &lt; 896) :
+    let p := (large.toNat : Rat) * binaryScale (scale + largeExponent - 302)
+    let q := (small.toNat : Rat) * binaryScale (scale + smallExponent - 302)
+    let m := if sub then p - q else p + q
+    let sum := if negative then -m else m
+    sum.abs &lt; binaryScale (-150)</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.graphicsProduct_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsProduct_correct">FormalArithmetic.Datapath.graphicsProduct_correct</a></h3><div class="english-statement"><p>The graphics multiplier and exponent handoff represent the exact input product.</p></div><pre><code>theorem graphicsProduct_correct (a b : BitVec 24) (sa sb : Bool) (ea eb : Int) :
     (graphicsProduct a b (sa ^^ sb) (ea + eb)).value =
       (graphicsOperand a sa ea).value * (graphicsOperand b sb eb).value</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRound_large" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRound_large">FormalArithmetic.Datapath.graphicsRound_large</a></h3><div class="english-statement"><p>An input at or above the next binade past binary32 always
+uses the overflow endpoint.</p></div><pre><code>theorem graphicsRound_large (mode : RoundingMode) (z : Bool) (u : Rat)
+    (hu : binaryScale 128 ≤ u.abs) :
+    graphicsRound mode z u = graphicsOverflowResult mode (decide (u &lt; 0))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRound_small" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRound_small">FormalArithmetic.Datapath.graphicsRound_small</a></h3><div class="english-statement"><p>A nonzero exact result strictly below half the subnormal step
+rounds through the tiny bypass in every graphics rounding mode.</p></div><pre><code>theorem graphicsRound_small (mode : RoundingMode) (z : Bool) (u : Rat) (nz : u ≠ 0)
+    (hu : u.abs &lt; binaryScale (-150)) :
+    graphicsRound mode z u = graphicsTinyResult mode (decide (u &lt; 0))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRound_total" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRound_total">FormalArithmetic.Datapath.graphicsRound_total</a></h3><div class="english-statement"><p>The graphics rounder returns an output word for every exact rational.</p></div><pre><code>theorem graphicsRound_total (mode : RoundingMode) (z : Bool) (u : Rat) :
+    ∃ w, graphicsRound mode z u = some w</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRoundPacket_exponentClamp" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRoundPacket_exponentClamp">FormalArithmetic.Datapath.graphicsRoundPacket_exponentClamp</a></h3><div class="english-statement"><p>The corrected shift never takes the biased exponent below the
+subnormal clamp, and a packet without a leading normal bit lies at that clamp.</p></div><pre><code>theorem graphicsRoundPacket_exponentClamp (large small : BitVec 48) (distance sumExp : Nat)
+    (sub largeNegative : Bool) (inRange : 896 ≤ sumExp) :
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+    896 ≤ sumExp - packet.shift ∧ (packet.halfUnits.toNat &lt; 2^24 → sumExp - packet.shift = 896)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRoundPacket_farSub_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRoundPacket_farSub_bounds">FormalArithmetic.Datapath.graphicsRoundPacket_farSub_bounds</a></h3><div class="english-statement"><p>At a gap of at least two, normal source bounds exclude severe cancellation and leave at least <span class="math-inline" data-math-id="math-csroundpacket-farsub-bounds-statement-leanprotectedmath7dcf67880328a416x0end-d6fabd435d" data-tex="2^{24}">2^{24}</span> retained units. The result sign is the sign of the operand at the larger exponent, and the physical shift is at most 52.</p></div><pre><code>theorem graphicsRoundPacket_farSub_bounds (large small : BitVec 48) (distance sumExp : Nat)
+    (negative : Bool) (inRange : 896 ≤ sumExp) (largeNormal : 2^46 ≤ large.toNat)
+    (smallUpper : small.toNat ≤ 2^48-2^24) (far : 2 ≤ distance) :
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true negative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp true negative
+    result.2.2 = false ∧ 2^24 ≤ result.1.toNat ∧ packet.negative = negative ∧ packet.shift ≤ 52</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRoundPacket_normalAdd_bounds" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRoundPacket_normalAdd_bounds">FormalArithmetic.Datapath.graphicsRoundPacket_normalAdd_bounds</a></h3><div class="english-statement"><p>The same-sign path is nonsevere and needs at most 28 left shifts
+when the selected first coefficient is at least <span class="math-inline" data-math-id="math-oundpacket-normaladd-bounds-statement-leanprotectedmath86d4769c6fa5b9a3x0end-ab5dc0f4ef" data-tex="2^{46}">2^{46}</span>.</p></div><pre><code>theorem graphicsRoundPacket_normalAdd_bounds (large small : BitVec 48) (distance sumExp : Nat)
+    (negative : Bool) (inRange : 896 ≤ sumExp) (largeNormal : 2^46 ≤ large.toNat) :
+    let inputs := graphicsAlignedAddends large small distance false
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 false negative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp false negative
+    result.2.2 = false ∧ result.1.toNat ≠ 0 ∧ packet.negative = negative ∧ packet.shift ≤ 28</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRoundPacketValue_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRoundPacketValue_correct">FormalArithmetic.Datapath.graphicsRoundPacketValue_correct</a></h3><div class="english-statement"><p>The hardware path's post-normalization packet rounds identically
+to the exact aligned magnitude at its selected binade spacing.</p></div><pre><code>theorem graphicsRoundPacketValue_correct (mode : RoundingMode)
+    (large small : BitVec 48) (distance sumExp : Nat) (sub largeNegative : Bool)
+    (units : Rat) (inRange : 896 ≤ sumExp) :
+    let inputs := graphicsAlignedAddends large small distance sub
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 sub largeNegative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp sub largeNegative
+    let magnitude := units * binaryScale ((sumExp : Int) - 1098)
+    let spacing := binaryScale ((sumExp : Int) - 1045 - packet.shift)
+    result.2.2 = false → result.1.toNat ≠ 0 →
+      (sub = true → result.1.toNat = 1 → sumExp ≤ 971) →
+      (inputs.2.2 = true → packet.shift ≤ 52) →
+      (result.1.toNat : Rat) ≤ units → units &lt; (result.1.toNat : Rat) + 1 →
+      ((result.1.toNat : Rat) = units ↔ inputs.2.2 = false) →
+    graphicsRoundPacketValue mode sumExp packet =
+      roundGrid mode spacing (if result.2.1 then -magnitude else magnitude)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRoundPacketValue_index" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRoundPacketValue_index">FormalArithmetic.Datapath.graphicsRoundPacketValue_index</a></h3><div class="english-statement"><p>The packet's rounded magnitude is its retained index plus the increment at the selected binary spacing.</p></div><pre><code>theorem graphicsRoundPacketValue_index (mode : RoundingMode) (sumExp : Nat)
+    (p : GraphicsRoundPacket) :
+    let rounded := p.halfUnits.toNat / 2 + (graphicsPacketIncrement mode p).toNat
+    let mag := (rounded : Rat) * binaryScale ((sumExp : Int) - 1045 - p.shift)
+    (graphicsRoundPacketValue mode sumExp p).value = if p.negative then -mag else mag</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsRoundSlice_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsRoundSlice_correct">FormalArithmetic.Datapath.graphicsRoundSlice_correct</a></h3><div class="english-statement"><p>The selected half-unit word and sticky flag are the quotient and
+inexactness of the corrected shifted magnitude at the guard position.</p></div><pre><code>theorem graphicsRoundSlice_correct (shifted : BitVec 78) (over alignmentSticky : Bool)
+    (ht : shifted.msb = over) (m q : Nat) (value : shifted.toNat = m * 2^(q + over.toNat)) :
+    let result := graphicsRoundSlice shifted over alignmentSticky
+    let corrected := m * 2^q
+    result.1.toNat = corrected / 2^52 ∧
+      result.2 = (alignmentSticky || decide (corrected % 2^52 ≠ 0))</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsScaleControl_above" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsScaleControl_above">FormalArithmetic.Datapath.graphicsScaleControl_above</a></h3><div class="english-statement"><p>A saturated positive request retains an effective scale of at least 511.</p></div><pre><code>theorem graphicsScaleControl_above (requested : Int) (a b c : Fields singleFormat)
+    (above : 511 &lt; requested) :
+    511 ≤ (graphicsScaleControl true requested a b c).effective</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsScaleControl_below" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsScaleControl_below">FormalArithmetic.Datapath.graphicsScaleControl_below</a></h3><div class="english-statement"><p>A saturated negative request gives effective scale −512.</p></div><pre><code>theorem graphicsScaleControl_below (requested : Int) (a b c : Fields singleFormat)
+    (below : requested &lt; -512) :
+    (graphicsScaleControl true requested a b c).effective = -512</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.graphicsScaleControl_fits" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsScaleControl_fits">FormalArithmetic.Datapath.graphicsScaleControl_fits</a></h3><div class="english-statement"><p>The adder's scale is always within the source's signed ten-bit range.</p></div><pre><code>theorem graphicsScaleControl_fits (enabled : Bool) (requested : Int) (a b c : Fields singleFormat) :
     -512 ≤ (graphicsScaleControl enabled requested a b c).afterLift ∧
       (graphicsScaleControl enabled requested a b c).afterLift ≤ 511</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsScaleControl_normal_addend" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsScaleControl_normal_addend">FormalArithmetic.Datapath.graphicsScaleControl_normal_addend</a></h3><div class="english-statement"><p>A normal addend disables the common 128-position lift.</p></div><pre><code>theorem graphicsScaleControl_normal_addend (enabled : Bool) (requested : Int)
+    (a b c : Fields singleFormat) (normal : classify c = .normal) :
+    (graphicsScaleControl enabled requested a b c).lift = false</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.graphicsScaleControl_unsaturated" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsScaleControl_unsaturated">FormalArithmetic.Datapath.graphicsScaleControl_unsaturated</a></h3><div class="english-statement"><p>Without saturation, the total shift is the requested shift for enabled operations,
 and is zero for disabled operations.</p></div><pre><code>theorem graphicsScaleControl_unsaturated (enabled : Bool) (requested : Int)
     (a b c : Fields singleFormat) (within : enabled = true → -512 ≤ requested ∧ requested ≤ 511) :
@@ -2265,6 +2718,21 @@ and is zero for disabled operations.</p></div><pre><code>theorem graphicsScaleCo
 <article id="decl-FormalArithmetic.Datapath.graphicsScaledSum_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsScaledSum_correct">FormalArithmetic.Datapath.graphicsScaledSum_correct</a></h3><div class="english-statement"><p>The common rescaling commutes with exact addition and the compensating exponent
 change. This covers both paths through the rescaling mux.</p></div><pre><code>theorem graphicsScaledSum_correct (p c : Dyadic) (externalShift : Int) (lift : Bool) :
     graphicsScaledSum p c externalShift lift = (p.value + c.value) * binaryScale externalShift</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsSubtract_finish" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsSubtract_finish">FormalArithmetic.Datapath.graphicsSubtract_finish</a></h3><div class="english-statement"><p>A nonzero subtraction satisfying the normalization conditions returns the structural output mux word, including overflow selection, for the exact scaled difference.</p></div><pre><code>theorem graphicsSubtract_finish (mode : RoundingMode) (zeroSign : Bool) (large small : BitVec 48)
+    (le se scale : Int) (negative : Bool) (sumExp : Nat) (order : se≤le)
+    (rebase : (sumExp : Int)=scale+le+794) (inRange : 896≤sumExp) :
+    let distance := (le-se).toNat
+    let inputs := graphicsAlignedAddends large small distance true
+    let result := graphicsAlignedMagnitude inputs.1 inputs.2.1 true negative inputs.2.2
+    let packet := graphicsRoundPacket large small distance sumExp true negative
+    result.2.2=false → result.1.toNat ≠ 0 → (result.1.toNat=1 → sumExp≤971) →
+    (inputs.2.2=true → packet.shift≤52) →
+    graphicsFinishPacket mode sumExp packet =
+      graphicsRound mode zeroSign (graphicsSubtractValue large small le se scale negative)</code></pre></article>
+<article id="decl-FormalArithmetic.Datapath.graphicsSubtractValue_zero" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.graphicsSubtractValue_zero">FormalArithmetic.Datapath.graphicsSubtractValue_zero</a></h3><div class="english-statement"><p>At any exponent distance, the signed exact difference is zero precisely when the two unsigned coefficients agree after exponent alignment.</p></div><pre><code>theorem graphicsSubtractValue_zero (large small : BitVec 48) (le se scale : Int) (negative : Bool)
+    (ordered : se ≤ le) :
+    graphicsSubtractValue large small le se scale negative = 0 ↔
+      large.toNat * 2^(le-se).toNat = small.toNat</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.product24_correct" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.product24_correct">FormalArithmetic.Datapath.product24_correct</a></h3><div class="english-statement"><p>Multiplication at the widened width keeps the whole unsigned product.</p></div><pre><code>theorem product24_correct (a b : BitVec 24) :
     (product24 a b).toNat = a.toNat * b.toNat</code></pre></article>
 <article id="decl-FormalArithmetic.Datapath.rescale_value" class="lemma-entry"><h3><a class="lemma-name" href="Chapter22.html#decl-FormalArithmetic.Datapath.rescale_value">FormalArithmetic.Datapath.rescale_value</a></h3><div class="english-statement"><p>The encoded exponent shift multiplies the dyadic value by the same power of two.</p></div><pre><code>theorem rescale_value (x : Dyadic) (shift : Int) :

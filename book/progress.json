@@ -1084,7 +1084,7 @@
     {
       "chapter": 22,
       "title": "Fused Multiply-Add of a Graphics Processor",
-      "status": "in_progress",
+      "status": "completed",
       "completed_items": [
         {
           "title": "Exact product and rescaling",
@@ -1114,14 +1114,47 @@
             "FormalArithmetic.Datapath.graphicsScaleControl_fits",
             "FormalArithmetic.Datapath.graphicsFMAWords_correct"
           ]
+        },
+        {
+          "title": "Aligned word magnitude, exact signed sum, and both-order leading-zero normalization",
+          "theorems": [
+            "FormalArithmetic.Datapath.graphicsAlignedMagnitude_correct",
+            "FormalArithmetic.Datapath.graphicsAlignment_value",
+            "FormalArithmetic.Datapath.graphicsNormalize_subtract",
+            "FormalArithmetic.Datapath.graphicsNormalize_add"
+          ]
+        },
+        {
+          "title": "Tiny and normal rounding grids, finite packing, and overflow carry",
+          "theorems": [
+            "FormalArithmetic.Datapath.graphicsPrepared_result",
+            "FormalArithmetic.Datapath.graphicsPacketGrid_correct",
+            "FormalArithmetic.Datapath.graphicsPack_correct",
+            "FormalArithmetic.Datapath.graphicsPacket_overflow",
+            "FormalArithmetic.Datapath.graphicsPrepared_finish"
+          ]
+        },
+        {
+          "title": "Near cancellation and far subtraction at the actual word widths",
+          "theorems": [
+            "FormalArithmetic.Datapath.graphicsNearSubtract_zero",
+            "FormalArithmetic.Datapath.graphicsNearSubtract_finish",
+            "FormalArithmetic.Datapath.graphicsRoundPacket_farSub_bounds",
+            "FormalArithmetic.Datapath.graphicsFarSubtract_finish"
+          ]
+        },
+        {
+          "title": "Encoded normal inputs and all numerical reference results",
+          "theorems": [
+            "FormalArithmetic.Datapath.graphicsNormalWords_correct",
+            "FormalArithmetic.Datapath.graphicsFMAWords_scale_correct",
+            "FormalArithmetic.Datapath.graphicsFMAWords_total"
+          ]
         }
       ],
-      "pending_items": [
-        "Connect the unknown-order leading-zero and alignment stages to the exact-sum model",
-        "Prove that scale saturation preserves the full output conditions of Theorem 22.1"
-      ],
+      "pending_items": [],
       "manifest": "book/chapter22.json",
-      "summary": "The graphics FMA reader verifies the full-width product, compensated rescaling, 52-bit prefix addition, and the encoded finite reference with an unsaturated scale."
+      "summary": "The numerical binary32 reference is total and agrees with the original requested scale in all six modes. The structural adder verifies alignment, unknown-order normalization, guard and sticky bits, finite packing and overflow. The structural encoded path covers every triple of normal inputs. The finite reference also covers subnormal and zero inputs."
     }
   ]
 }
