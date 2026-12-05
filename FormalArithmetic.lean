@@ -40,3 +40,6 @@ import FormalArithmetic.Float.PrecisionOdd
 import FormalArithmetic.Float.InjectedTininess
 import FormalArithmetic.Div.SingleCorrect
 import FormalArithmetic.Div.DoubleCorrect
+import FormalArithmetic.Model.Language
+import FormalArithmetic.Model.Prefix
+import FormalArithmetic.Model.Trace

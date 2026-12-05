@@ -74,6 +74,10 @@ elab "#audit_arithmetic " output:str : command => do
     for axiomName in axioms do
       unless allowedAxioms.contains axiomName do
         throwError "{name} depends on unapproved axiom {axiomName}"
+    -- Syntax declarations can have source ranges and docstrings. Keep
+    -- checking their axioms while reserving the reader for mathematical terms.
+    if info.type.isConstOf ``Lean.ParserDescr || info.type.isConstOf ``Lean.TrailingParserDescr then
+      continue
     if isPrivateName name || isTestModule moduleName then
       continue
     let doc ← liftIO <| findDocString? env name
