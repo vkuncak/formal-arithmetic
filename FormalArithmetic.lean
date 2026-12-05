@@ -55,11 +55,16 @@ import FormalArithmetic.Datapath.Add64
 import FormalArithmetic.Datapath.Normalize64
 import FormalArithmetic.Datapath.NearFar64
 import FormalArithmetic.Datapath.ScheduledAdd64
+import FormalArithmetic.Datapath.AddAdmission64
+import FormalArithmetic.Datapath.AddSchedule17
+import FormalArithmetic.Datapath.FusedAdmission64
 import FormalArithmetic.Datapath.Radix8
 import FormalArithmetic.Datapath.IntegerDivision
+import FormalArithmetic.Datapath.IntegerInstruction
 import FormalArithmetic.Datapath.SquareRoot
 import FormalArithmetic.Datapath.SquareRootInstruction
 import FormalArithmetic.Datapath.Radix2
+import FormalArithmetic.Datapath.Radix2Instruction
 import FormalArithmetic.Datapath.GraphicsFMA
 import FormalArithmetic.Datapath.Scale64
 import FormalArithmetic.Datapath.GraphicsInput
@@ -69,3 +74,4 @@ import FormalArithmetic.Datapath.Radix8Clock
 import FormalArithmetic.Datapath.Radix8Output
 import FormalArithmetic.ISA.X87Encoding
 import FormalArithmetic.Datapath.DivisionInstruction
+import FormalArithmetic.Datapath.DivisionStatus

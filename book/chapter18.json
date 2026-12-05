@@ -38,6 +38,10 @@
     {
       "path": "FormalArithmetic/Datapath/DivisionInstruction.lean",
       "title": "Encoded division with architectural exceptions"
+    },
+    {
+      "path": "FormalArithmetic/Datapath/DivisionStatus.lean",
+      "title": "64-bit data output and the independent exception flags"
     }
   ]
 }

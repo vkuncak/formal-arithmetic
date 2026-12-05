@@ -431,7 +431,12 @@ def truncated (x d : Rat) (clock : Nat) : Int × Bool :=
   let q := coefficient x d (3*clock)
   (if r < 0 then q-1 else q, decide (r=0 ∨ r = -d))
 
-private theorem floor_adjust (q : Int) (e : Rat) (lo : -1 ≤ e) (hi : e < 1) :
+/-- **Source:** Russinoff §21.4, the quotient grid in Lemma 21.17.
+**Statement:** An error in $[-1,1)$ decrements the integer floor exactly when it is
+negative, with grid exactness at the errors $-1$ and $0$.
+**Proof:** Classify the floor of the error and add the integer prefix.
+**Formalization:** The auxiliary grid lemma also applies to the finite-word circuit. -/
+theorem floorAdjust_spec (q : Int) (e : Rat) (lo : -1 ≤ e) (hi : e < 1) :
     ((q : Rat)+e).floor = (if e < 0 then q-1 else q) ∧
     (((q : Rat)+e) = (((q : Rat)+e).floor : Rat) ↔ e=0 ∨ e = -1) := by
   have ef : e.floor = if e < 0 then -1 else 0 := by
@@ -487,7 +492,7 @@ theorem truncated_spec (x d : Rat) (hd : 1 ≤ d) (xl : 0 < x) (xh : x < 2*d) (c
       s.remainder = 0 ∨ s.remainder = -d := by
     have cancel := Rat.div_mul_cancel (a := s.remainder) (b := d) (by grind)
     constructor <;> intro h <;> rcases h with h | h <;> grind
-  have floor := floor_adjust q (s.remainder/d) lo' hi'
+  have floor := floorAdjust_spec q (s.remainder/d) lo' hi'
   change (if s.remainder < 0 then q-1 else q, decide (s.remainder = 0 ∨ s.remainder = -d)) =
     ((x/d/s.place).floor, decide (x/d/s.place = (((x/d/s.place).floor : Int) : Rat)))
   rw [decoded]

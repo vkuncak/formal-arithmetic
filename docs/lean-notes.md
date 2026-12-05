@@ -425,3 +425,66 @@ at bit 105 or higher. This proves the output grid is sufficiently coarse
 on both normal and subnormal outputs. The book's additional far-subtraction
 left shift can be omitted in this word packet because the rounding theorem
 uses the coarser original alignment grid. [Bounded alignment](../FormalArithmetic/Datapath/NearFar64.lean) · [Scheduled encoding](../FormalArithmetic/Datapath/ScheduledAdd64.lean)
+
+## Chapter 19 · Six-stage power-of-two detection
+
+The source maintains an occupancy word and one flag word per completed
+stage. Prove the occupancy bit, zero-group flags, and exact-one acceptance
+against the same unbounded `Nat` count for each live position. The count
+adds across the paired position `h+j` while flags still use the source's
+bounded OR and XOR operations. Keeping a separate prefix-sum lemma lets
+the final one-bit group inherit the population count of the whole input.
+
+For the negative transform, factor the unsigned two's-complement residue
+of a negative power into `2^k * (2^(w-k) - 1)`. The existing
+`Nat.testBit_two_pow_mul` and `Nat.testBit_two_pow_sub_one` lemmas expose
+the run of one bits. For the converse, prove that shifted XOR determines
+bit zero, then recover bit `j+1` by cancelling the already recovered bit
+`j` with `Bool.xor_right_inj`. The kernel proof works for symbolic
+widths, including the minimum representable signed word. [Power-of-two detector](../FormalArithmetic/Datapath/PowerOfTwo19.lean)
+
+### Division ports, phase history, and signed quotient writeback (Chapters 18–19)
+
+The Chapter 18 input row represents the normalized dividend divided by eight, with 67 fractional bits. The divisor row represents the divisor itself on the same grid. Prove these equations before invoking the predictor proof. The six-bit ROM index can then be obtained from bits 65 through 60 without a division in the implementation. Retaining the guard grid until the subnormal shift is known avoids a second rounding at the normal boundary. The normalized power-of-two shortcut and the iterative path supply the same fine coefficient and exactness contract.
+
+A single-decision integer clock must save its incoming row pair and its selected digit. Feeding a later full clock a fictitious second update breaks the look-ahead history even when the schedule has the right total digit count. In the signed output proof the six-bit low suffix for the incremented word ranges from −35 to 40. Its sign selects the old quotient or predecessor before concatenation. Prove the maximum-width bound separately. A demand of 21 post-setup digits forces the non-power divisor to have magnitude 3, 5, 6 or 7, so its normalized value is at least five eighths and all three signed candidates fit.
+
+The physical FPSCR interface in Theorem 18.1 has a second representation boundary. A run with caller status and a run with only FZ, DN and the two rounding bits must choose identical branches. Track equality of control bits 22–25 and the equation that the caller's result status is its original FPSCR ORed with the other run's low byte. Raising any low-byte mask preserves both facts. This proves independent flag outputs even if an exception was already set at entry.
+
+## Chapter 17 · Exact and sticky product handoff
+
+The multiplier supplies a signed magnitude interval, with clear sticky
+certifying equality at the lower endpoint. For an exact handoff, use the
+same normalized, ordered 106-bit input records as FADD. Exponent fields
+zero and one share a grid, so compare both with the same effective
+exponent. The sign is forwarded separately to the architectural zero rule.
+
+An inexact multiplier handoff is tiny. Its grid is `2^-1127`. Every
+finite binary64 addend is an integer multiple of that grid. Translate the
+product's open unit interval by this integer; for a negative product,
+reverse the endpoints and use the complementary fractional part.
+The interval can extend into the lowest binade with retained magnitude
+zero. In that case the small unit gives tininess without needing a
+`Nat.log2` bound. The actual lost tail and any interior representative
+choose the same rounded value and flags. The endpoint uses the midpoint
+of that interval in the sticky branch, while the exact branch executes
+the bounded alignment and cancellation stages.
+
+The exponent-overflow bit implies an exact product of magnitude at least
+`2^1025`. A finite addend cannot cancel it down to `2^1024`. Use the
+shared rounder on the signed threshold to preserve rounding-mode-dependent
+overflow results and cumulative flags.
+
+A single accessor for the shared Arm input flush stage lets both scheduled
+instructions admit finite operands under either setting of FZ. Keep its
+effective word and updated FPSCR together while classifying each operand.
+
+## Chapter 21 radix-2 word divider
+
+- The exact selection invariant is the sum of the two signed 57-bit rows, in units of (2^{-55}). The interval for the sum makes the selector's integer estimate fall between (-5) and (3). The upper repair certificate has only two three-bit inputs. Quantify over `Fin 8`, expose a `Decidable` instance for the certificate, and use `decide +kernel`. Extend and trim the actual word values with `BitVec.getLsbD_signExtend`, `getLsbD_setWidth`, and `getLsbD_append`.
+- The pinned `bv_decide` inserts a native-evaluation axiom even for a successful bitvector proof. Kernel reduction of full-width reflected certificates consumed too much memory. Use the compressor's weighted-sum theorem, bit slices for the high fields, and `Int.bmod` arithmetic for the signed lift. All of the Chapter 21 result theorems then report only the standard Lean axioms.
+- For a truncated complement, write the aligned divisor as a multiple of (2^b), where (b) is the fixed lowest column for the format. Expand shift and complement through `BitVec.toNat` and split by format. Use `simp only [rowCutoff]` to expose the literal exponent before `omega`. Unfolding alone leaves a constructor match in the exponent that the linear solver treats as an abstract term.
+- The shifted carry has at least one more trailing zero than either input row. The carry inserted in the lowest active column can therefore be ORed into the carry word. `Nat.two_pow_add_eq_or_of_lt` gives its weighted addition law from the corresponding divisibility statement. The high bits of the repair leave those same low columns clear.
+- Keep the quotient proof in a growing integer grid until final truncation. The word invariant stores that coefficient and its predecessor modulo (2^{55}). The selected floor is guaranteed to fit in 55 bits by the normalized ratio and clock count, even if the uncorrected coefficient reaches the modular boundary. Either remainder endpoint (0) or (-D) gives an exact corrected prefix.
+- Normalize the operands by shifting the leading one to bit 55, and keep the shift in the operand exponent. The actual quotient binade uses one additional comparison of the aligned words. Select the normal or subnormal rounding grid before using the certified guard and sticky bits. The Chapter 18 dispatch and encoding helpers carry the same cumulative FPSCR convention through both divider implementations.
+- Scalar double precision and scalar or packed half and single precision share the encoded dispatcher. The word setup uses the signed pair ((X,-D)), and the quotient prefixes use integer units of the current place. The top-level equality compares data and the cumulative FPSCR to the Lean Arm architectural reference. The exact RAC initialization and individual RTL signal traces are separate comparison targets.

@@ -309,6 +309,29 @@ theorem binary_mul_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format
     rfl
   simp [binary, flush, sa', sb', ai, asn, aqn, bi, bsn, bqn, chosenNaN, valueOf, ha, hb] <;> cases sb <;> rfl
 
+/-- **Source:** Russinoff §14.1, input flushing.
+**Definition:** The effective operand word together with FPSCR after input-denormal processing.
+**Rationale:** A numerical datapath can share the architectural signed-zero and IDC handling.
+**Formalization:** Applying this function successively preserves cumulative flags for all operands. -/
+def effectiveInput (p : Precision) (r : BitVec 32) (a : BitVec p.format.width) :
+    BitVec p.format.width × BitVec 32 := flushInput p r a
+
+/-- **Source:** Russinoff §§14.2–14.3, finite effective operands for addition.
+**Statement:** Two finite post-flush operands reach the common rounding path with their exact sum and updated FPSCR.
+**Proof:** Use the decoded effective operands to exclude each NaN and infinity case.
+**Formalization:** Both settings of FZ are admitted and any IDC bits raised on input are carried to the result. -/
+theorem binary_add_effective (p : Precision) (r : BitVec 32) (a b : BitVec p.format.width)
+    (sa sb : Bool) (x y : Rat)
+    (ha : decodeFinite (unpackFields (effectiveInput p r a).1) = some (sa,x))
+    (hb : decodeFinite (unpackFields (effectiveInput p (effectiveInput p r a).2 b).1) = some (sb,y)) :
+    let finalStatus := (effectiveInput p (effectiveInput p r a).2 b).2
+    binary p .add r a b = finish p finalStatus (sumZeroSign finalStatus sa sb) (x+y) := by
+  obtain ⟨sa', ai, asn, aqn⟩ := finite_class _ sa x ha
+  obtain ⟨sb', bi, bsn, bqn⟩ := finite_class _ sb y hb
+  simp only [effectiveInput] at ha hb sa' ai asn aqn sb' bi bsn bqn
+  simp [binary, effectiveInput, sa', sb', ai, asn, aqn, bi, bsn, bqn, chosenNaN, valueOf, ha, hb] <;>
+    cases sb <;> rfl
+
 /-- **Source:** Russinoff §§14.2–14.3, finite addition path.
 **Statement:** With input flushing disabled, the common rounding path receives
 the exact sum and the sign for zero.
@@ -327,6 +350,25 @@ theorem binary_add_finite (p : Precision) (r : BitVec 32) (a b : BitVec p.format
     rfl
   simp [binary, flush, sa', sb', ai, asn, aqn, bi, bsn, bqn, chosenNaN, valueOf, ha, hb] <;>
     cases sb <;> rfl
+
+/-- **Source:** Russinoff §§14.2–14.3, finite effective operands for fused addition.
+**Statement:** Three finite post-flush operands reach a single rounding of the exact product plus addend.
+**Proof:** Use the decoded effective operands to exclude exceptional classifications before the fused calculation.
+**Formalization:** The addend is first and the final FPSCR includes input-denormal handling on all three words. -/
+theorem fused_effective (p : Precision) (r : BitVec 32) (a b c : BitVec p.format.width)
+    (sa sb sc : Bool) (x y z : Rat)
+    (ha : decodeFinite (unpackFields (effectiveInput p r a).1) = some (sa,x))
+    (hb : decodeFinite (unpackFields (effectiveInput p (effectiveInput p r a).2 b).1) = some (sb,y))
+    (hc : decodeFinite (unpackFields
+      (effectiveInput p (effectiveInput p (effectiveInput p r a).2 b).2 c).1) = some (sc,z)) :
+    let finalStatus := (effectiveInput p (effectiveInput p (effectiveInput p r a).2 b).2 c).2
+    fused p r a b c = finish p finalStatus (sumZeroSign finalStatus sa (sb ^^ sc)) (x+y*z) := by
+  obtain ⟨sa', ai, asn, aqn⟩ := finite_class _ sa x ha
+  obtain ⟨sb', bi, bsn, bqn⟩ := finite_class _ sb y hb
+  obtain ⟨sc', ci, csn, cqn⟩ := finite_class _ sc z hc
+  simp only [effectiveInput] at ha hb hc sa' ai asn aqn sb' bi bsn bqn sc' ci csn cqn
+  simp [fused, effectiveInput, sa', sb', sc', ai, asn, aqn, bi, bsn, bqn, ci, csn, cqn,
+    chosenNaN, valueOf, ha, hb, hc]
 
 /-- **Source:** Russinoff §§14.2–14.3, finite fused arithmetic.
 **Statement:** With operand flushing disabled, finite fused arithmetic
@@ -464,7 +506,11 @@ theorem squareRoot_finite (p : Precision) (r : BitVec 32) (a : BitVec p.format.w
     rfl
   simp [squareRoot,flush,sa,ai,asn,aqn,az,chosenNaN,valueOf,ha]
 
-private theorem finish_big (p : Precision) (r : BitVec 32) (z : Bool) (x y : Rat)
+/-- **Source:** Russinoff §§14.3 and 17.6, rounding on overflow.
+**Statement:** Values of the same sign whose magnitudes reach the power above the largest finite binade have identical rounded encodings and FPSCR.
+**Proof:** Each magnitude stays above the largest normal after rounding, so both use the same sign-dependent overflow result.
+**Formalization:** The result covers all rounding modes and the caller's incoming status flags. -/
+theorem finish_big (p : Precision) (r : BitVec 32) (z : Bool) (x y : Rat)
     (px : binaryScale ((p.format.bias : Int)+1) ≤ x.abs)
     (py : binaryScale ((p.format.bias : Int)+1) ≤ y.abs)
     (s : (x < 0) ↔ (y < 0)) :

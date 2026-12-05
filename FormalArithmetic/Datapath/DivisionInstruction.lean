@@ -22,13 +22,21 @@ open FormalArithmetic.Float FormalArithmetic.ISA.Arm
 private def cl {f : Format} (w : BitVec f.width) := classify (unpackFields w)
 private def signBit {f : Format} (w : BitVec f.width) := (unpackFields w).negative
 
-private def flushOperand (p : Precision) (r : BitVec 32) (w : BitVec p.format.width) :
+/-- **Source:** Russinoff §§14.3 and 18.1, finite input preprocessing.
+**Definition:** Replace a flushed subnormal operand by signed zero and record the input-denormal exception when the format requires it.
+**Rationale:** Both inputs are processed before classification for noncomputational results.
+**Formalization:** The result combines the operand word and updated status. -/
+def flushOperand (p : Precision) (r : BitVec 32) (w : BitVec p.format.width) :
     BitVec p.format.width × BitVec 32 :=
   if r.getLsbD 24 && cl w == .denormal then
     (packFields (zeroFields p.format (signBit w)), if p == .half then r else r ||| 128)
   else (w,r)
 
-private def nanResult {f : Format} (r : BitVec 32) (invalid : Bool)
+/-- **Source:** Russinoff §§14.3 and 18.1, exceptional division results.
+**Definition:** Choose signaling NaN, invalid-operation default NaN, or quiet NaN in architecture priority order.
+**Rationale:** Payload selection and the invalid flag must both honor signaling and default-NaN controls.
+**Formalization:** Returning no result lets the remaining operand classes proceed through division. -/
+def nanResult {f : Format} (r : BitVec 32) (invalid : Bool)
     (words : List (BitVec f.width)) : Option (Result f) :=
   let copy := fun w => if r.getLsbD 25 then indefiniteNaN f else quietNaN w
   match words.find? (fun w => cl w == .signalingNaN) with
